@@ -5,7 +5,7 @@ plugins {
     id 'jacoco'
 }
 
-archivesBaseName = 'wino'
+archivesBaseName = 'VineKeeper'
 group = 'seng202.team4'
 version = '1.0-SNAPSHOT'
 mainClassName = 'seng202.team4.App'
