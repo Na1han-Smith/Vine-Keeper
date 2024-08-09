@@ -5,10 +5,10 @@ plugins {
     id 'jacoco'
 }
 
-archivesBaseName = 'wino'
-group = 'seng202.team0'
+archivesBaseName = 'VineKeeper'
+group = 'seng202.team4'
 version = '1.0-SNAPSHOT'
-mainClassName = 'seng202.team0.App'
+mainClassName = 'seng202.team4.App'
 
 def javaVersion = '21'
 def javafxVersion = '20.0.1'
@@ -90,7 +90,7 @@ test {
     useJUnitPlatform()
 
     filter {
-        includeTestsMatching "seng202.team0.unittests.*"
+        includeTestsMatching "seng202.team4.unittests.*"
     }
 
     finalizedBy jacocoTestReport
@@ -103,7 +103,7 @@ tasks.register("cucumber", Test)  {
     useJUnitPlatform()
 
     filter {
-        includeTestsMatching "seng202.team0.cucumber.*"
+        includeTestsMatching "seng202.team4.cucumber.*"
     }
 
     testLogging {
