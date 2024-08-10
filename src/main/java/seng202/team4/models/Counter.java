@@ -11,7 +11,7 @@ public class Counter {
      * Constructor
      */
     public Counter() {
-        count = 0;
+        count = 1;
     }
 
     /**
