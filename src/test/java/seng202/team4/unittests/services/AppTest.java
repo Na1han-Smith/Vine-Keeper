@@ -1,4 +1,4 @@
-package seng202.team4;
+package seng202.team4.unittests.services;
 
 import org.junit.jupiter.api.Test;
 
