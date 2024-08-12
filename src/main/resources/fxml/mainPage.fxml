@@ -32,7 +32,7 @@
                   <TextField layoutX="292.0" layoutY="26.0" prefHeight="24.0" prefWidth="404.0" />
                   <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="252.0" layoutY="26.0" pickOnBounds="true" preserveRatio="true">
                      <image>
-                        <Image url="@../../../../../Downloads/search(1).png" />
+                        <Image url="@../images/searchIcon.png" />
                      </image>
                   </ImageView>
                   <Button layoutX="1039.0" layoutY="25.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="25.0" style="-fx-background-color: #cccfcd;">
@@ -42,7 +42,7 @@
                      <graphic>
                         <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
                            <image>
-                              <Image url="@../../../../../Downloads/star(1).png" />
+                              <Image url="@../images/star.png" />
                            </image>
                         </ImageView>
                      </graphic>
@@ -54,7 +54,7 @@
                      <graphic>
                         <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
                            <image>
-                              <Image url="@../../../../../Downloads/heart.png" />
+                              <Image url="@../images/heart.png" />
                            </image>
                         </ImageView>
                      </graphic>
@@ -66,7 +66,7 @@
                      <graphic>
                         <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
                            <image>
-                              <Image url="@../../../../../Downloads/menu.png" />
+                              <Image url="@../images/menu.png" />
                            </image>
                         </ImageView>
                      </graphic>
@@ -184,7 +184,7 @@
                            <graphic>
                               <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
                                  <image>
-                                    <Image url="@../../../../../Downloads/plusIcon.png" />
+                                    <Image url="@../images/plusIcon.png" />
                                  </image>
                               </ImageView>
                            </graphic>
@@ -207,7 +207,7 @@
             </VBox>
          </center>
       </BorderPane>
-      <GridPane prefHeight="600.0" prefWidth="178.0" style="-fx-border-color: BLACK; -fx-background-color: WHITE;" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="0.0">
+      <GridPane prefHeight="600.0" prefWidth="178.0" style="-fx-border-color: BLACK; -fx-background-color: WHITE;" visible="false" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="0.0">
         <columnConstraints>
           <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
         </columnConstraints>
@@ -264,7 +264,7 @@
                <graphic>
                   <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
                      <image>
-                        <Image url="@../../../../../Downloads/cancel-button.png" />
+                        <Image url="@../images/cancelButton.png" />
                      </image>
                   </ImageView>
                </graphic>
