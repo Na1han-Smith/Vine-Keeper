@@ -6,7 +6,6 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
-<?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.TitledPane?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
@@ -21,7 +20,7 @@
 <?import javafx.scene.text.Text?>
 <?import javafx.scene.text.TextFlow?>
 
-<AnchorPane prefHeight="600.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/21.0.1" xmlns:fx="http://javafx.com/fxml/1">
+<AnchorPane prefHeight="600.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/21.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.WineGuideController">
    <children>
       <BorderPane maxHeight="-Infinity" maxWidth="1200.0" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1200.0" style="-fx-background-color: WHITE;">
          <top>
@@ -32,12 +31,6 @@
                         <Font size="20.0" />
                      </font>
                   </Text>
-                  <TextField layoutX="292.0" layoutY="26.0" prefHeight="24.0" prefWidth="404.0" />
-                  <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="252.0" layoutY="26.0" pickOnBounds="true" preserveRatio="true">
-                     <image>
-                        <Image url="@../searchIcon.png" />
-                     </image>
-                  </ImageView>
                   <Button layoutX="1039.0" layoutY="25.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="25.0" style="-fx-background-color: #cccfcd;">
                      <padding>
                         <Insets top="-1.0" />
@@ -45,7 +38,7 @@
                      <graphic>
                         <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
                            <image>
-                              <Image url="@../../../../../Downloads/star(1).png" />
+                              <Image url="@../images/star.png" />
                            </image>
                         </ImageView>
                      </graphic>
@@ -57,7 +50,7 @@
                      <graphic>
                         <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
                            <image>
-                              <Image url="@../../../../../Downloads/heart.png" />
+                              <Image url="@../images/heart.png" />
                            </image>
                         </ImageView>
                      </graphic>
@@ -69,7 +62,7 @@
                      <graphic>
                         <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
                            <image>
-                              <Image url="@../../../../../Downloads/menu.png" />
+                              <Image url="@../images/menu.png" />
                            </image>
                         </ImageView>
                      </graphic>
@@ -80,7 +73,7 @@
          <center>
             <TabPane prefHeight="200.0" prefWidth="200.0" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
               <tabs>
-                <Tab text="Wine Guide Home">
+                <Tab fx:id="guideHomeTab" text="Wine Guide Home">
                      <content>
                         <BorderPane prefHeight="200.0" prefWidth="200.0">
                            <center>
@@ -145,7 +138,7 @@
                         </BorderPane>
                      </content>
                   </Tab>
-                <Tab text="Reading Wine Labels">
+                <Tab fx:id="wineLabelsTab" text="Reading Wine Labels">
                      <content>
                         <BorderPane prefHeight="200.0" prefWidth="200.0">
                            <center>
@@ -177,7 +170,7 @@
                         </BorderPane>
                      </content>
                   </Tab>
-                  <Tab text="Types of Wine">
+                  <Tab fx:id="wineTypesTab" text="Types of Wine">
                      <content>
                         <BorderPane prefHeight="200.0" prefWidth="200.0">
                            <center>
@@ -267,32 +260,32 @@
                   <Font size="16.0" />
                </font>
             </Label>
-            <Button mnemonicParsing="false" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Map" GridPane.halignment="CENTER" GridPane.rowIndex="1">
+            <Button fx:id="mapButton" mnemonicParsing="false" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Map" GridPane.halignment="CENTER" GridPane.rowIndex="1">
                <font>
                   <Font size="16.0" />
                </font>
             </Button>
-            <Button mnemonicParsing="false" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Graph Data" GridPane.halignment="CENTER" GridPane.rowIndex="2">
+            <Button fx:id="graphDataButton" mnemonicParsing="false" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Graph Data" GridPane.halignment="CENTER" GridPane.rowIndex="2">
                <font>
                   <Font size="16.0" />
                </font>
             </Button>
-            <Button mnemonicParsing="false" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Wine Guide" GridPane.halignment="CENTER" GridPane.rowIndex="3">
+            <Button fx:id="wineGuideButton" mnemonicParsing="false" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Wine Guide" GridPane.halignment="CENTER" GridPane.rowIndex="3">
                <font>
                   <Font size="16.0" />
                </font>
             </Button>
-            <Button mnemonicParsing="false" prefHeight="24.0" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Tasting Notes" GridPane.halignment="CENTER" GridPane.rowIndex="4">
+            <Button fx:id="tastingNotesButton" mnemonicParsing="false" prefHeight="24.0" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Tasting Notes" GridPane.halignment="CENTER" GridPane.rowIndex="4">
                <font>
                   <Font size="16.0" />
                </font>
             </Button>
-            <Button mnemonicParsing="false" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Favourites" GridPane.halignment="CENTER" GridPane.rowIndex="5">
+            <Button fx:id="favouritesButton" mnemonicParsing="false" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Favourites" GridPane.halignment="CENTER" GridPane.rowIndex="5">
                <font>
                   <Font size="16.0" />
                </font>
             </Button>
-            <Button mnemonicParsing="false" prefHeight="24.0" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Wishlist" GridPane.halignment="CENTER" GridPane.rowIndex="6">
+            <Button fx:id="wishlistButton" mnemonicParsing="false" prefHeight="24.0" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Wishlist" GridPane.halignment="CENTER" GridPane.rowIndex="6">
                <font>
                   <Font size="16.0" />
                </font>
@@ -301,7 +294,7 @@
                <graphic>
                   <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
                      <image>
-                        <Image url="@../../../../../Downloads/cancel-button.png" />
+                        <Image url="@../images/cancelButton.png" />
                      </image>
                   </ImageView>
                </graphic>
