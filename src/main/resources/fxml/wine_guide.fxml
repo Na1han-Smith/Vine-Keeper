@@ -35,7 +35,7 @@
                   <TextField layoutX="292.0" layoutY="26.0" prefHeight="24.0" prefWidth="404.0" />
                   <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="252.0" layoutY="26.0" pickOnBounds="true" preserveRatio="true">
                      <image>
-                        <Image url="@../../../../../Downloads/search(1).png" />
+                        <Image url="@../searchIcon.png" />
                      </image>
                   </ImageView>
                   <Button layoutX="1039.0" layoutY="25.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="25.0" style="-fx-background-color: #cccfcd;">
@@ -196,6 +196,8 @@
                                                 <Font name="System Bold" size="24.0" />
                                              </font>
                                           </Text>
+                                          <Accordion />
+                                          <Accordion />
                                           <Accordion>
                                             <panes>
                                               <TitledPane animated="false" text="White Wine">
