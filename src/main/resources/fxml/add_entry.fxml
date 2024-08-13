@@ -189,6 +189,11 @@
                         <Cursor fx:constant="OPEN_HAND" />
                      </cursor>
                   </Button>
+                  <Label fx:id="submitResultLabel" prefHeight="40.0" prefWidth="178.0" text="Error/Success Label" GridPane.columnIndex="1" GridPane.rowIndex="11">
+                     <font>
+                        <Font size="18.0" />
+                     </font>
+                  </Label>
                </children>
             </GridPane>
          </children>

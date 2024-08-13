@@ -1,31 +1,46 @@
 package seng202.team4.gui;
 
 import javafx.event.ActionEvent;
-import javafx.scene.control.Button;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
-import javafx.scene.control.MenuButton;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
 
 
 public class AddEntryController {
-    public MenuButton colourMenuButton;
-    public Button submitEntryButton;
-    public TextField wineryTextField;
-    public TextField wineNameTextField;
-    public MenuButton countryMenuButton;
-    public MenuButton regionMenuButton;
-    public MenuButton subregionMenuButton;
-    public TextField priceTextField;
-    public TextArea descriptionTextArea;
-    public TextField awardTextField;
-    public TextField scoreTextField;
-    public TextField tasterTextField;
-    public Button exitEntryButton;
-    public MenuButton vintageMenuButton;
+    @FXML
+    private MenuButton colourMenuButton;
+    @FXML
+    private Button submitEntryButton;
+    @FXML
+    private TextField wineryTextField;
+    private TextField wineNameTextField;
+    @FXML
+    private MenuButton countryMenuButton;
+    @FXML
+    private MenuButton regionMenuButton;
+    @FXML
+    private MenuButton subregionMenuButton;
+    @FXML
+    private TextField priceTextField;
+    @FXML
+    private TextArea descriptionTextArea;
+    @FXML
+    private TextField awardTextField;
+    @FXML
+    private TextField scoreTextField;
+    @FXML
+    private TextField tasterTextField;
+    @FXML
+    private Button exitEntryButton;
+    @FXML
+    private MenuButton vintageMenuButton;
+    @FXML
+    private Label submitResultLabel;
 
-    public void stopAddEntry(ActionEvent actionEvent) {
+    @FXML
+    private void stopAddEntry(ActionEvent actionEvent) {
     }
 
-    public void addEntry(ActionEvent actionEvent) {
+    @FXML
+    private void addEntry(ActionEvent actionEvent) {
     }
 }
