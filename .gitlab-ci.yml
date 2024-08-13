@@ -9,4 +9,4 @@ generate_artifacts:
     - ./gradlew clean jar
   artifacts:
     paths:
-      - build/libs/VineKeeper.jar
+      - build/libs/VineKeeper-*.jar
