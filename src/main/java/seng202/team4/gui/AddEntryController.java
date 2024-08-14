@@ -12,6 +12,7 @@ public class AddEntryController {
     private Button submitEntryButton;
     @FXML
     private TextField wineryTextField;
+    @FXML
     private TextField wineNameTextField;
     @FXML
     private MenuButton countryMenuButton;
