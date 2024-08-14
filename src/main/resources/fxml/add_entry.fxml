@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/21.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.AddEntryController">
+   <left>
+      <GridPane prefHeight="340.0" prefWidth="600.0" BorderPane.alignment="CENTER">
+        <columnConstraints>
+            <ColumnConstraints hgrow="SOMETIMES" maxWidth="94.0" minWidth="10.0" prefWidth="31.0" />
+          <ColumnConstraints hgrow="SOMETIMES" maxWidth="120.0" minWidth="10.0" prefWidth="89.0" />
+          <ColumnConstraints hgrow="SOMETIMES" maxWidth="246.0" minWidth="10.0" prefWidth="168.0" />
+            <ColumnConstraints hgrow="SOMETIMES" maxWidth="240.0" minWidth="15.0" prefWidth="15.0" />
+        </columnConstraints>
+        <rowConstraints>
+          <RowConstraints maxHeight="45.0" minHeight="45.0" prefHeight="45.0" vgrow="SOMETIMES" />
+            <RowConstraints maxHeight="15.0" minHeight="15.0" prefHeight="15.0" vgrow="SOMETIMES" />
+          <RowConstraints maxHeight="35.0" minHeight="35.0" prefHeight="35.0" vgrow="SOMETIMES" />
+          <RowConstraints maxHeight="35.0" minHeight="35.0" prefHeight="35.0" vgrow="SOMETIMES" />
+            <RowConstraints maxHeight="35.0" minHeight="35.0" prefHeight="35.0" vgrow="SOMETIMES" />
+            <RowConstraints maxHeight="35.0" minHeight="35.0" prefHeight="35.0" vgrow="SOMETIMES" />
+            <RowConstraints maxHeight="35.0" minHeight="35.0" prefHeight="35.0" vgrow="SOMETIMES" />
+            <RowConstraints maxHeight="35.0" minHeight="35.0" prefHeight="35.0" vgrow="SOMETIMES" />
+            <RowConstraints maxHeight="35.0" minHeight="35.0" prefHeight="35.0" vgrow="SOMETIMES" />
+            <RowConstraints maxHeight="35.0" minHeight="35.0" prefHeight="35.0" vgrow="SOMETIMES" />
+            <RowConstraints maxHeight="25.0" minHeight="0.0" prefHeight="0.0" vgrow="SOMETIMES" />
+            <RowConstraints maxHeight="137.0" minHeight="70.0" prefHeight="89.0" vgrow="SOMETIMES" />
+        </rowConstraints>
+         <children>
+            <Label prefHeight="33.0" prefWidth="125.0" text="Wine Info" underline="true" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.halignment="LEFT">
+               <font>
+                  <Font size="20.0" />
+               </font>
+               <GridPane.margin>
+                  <Insets />
+               </GridPane.margin>
+            </Label>
+            <Label text="Winery*" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+            <Label text="Wine Name*" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+            <Label text="Country*" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+            <Label text="Region*" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+            <Label text="Subregion" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+            <Label text="Vintage*" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+            <Label text="Colour*" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+            <Label text="Price (NZD)" GridPane.columnIndex="1" GridPane.rowIndex="9" />
+            <Label text="Description" GridPane.columnIndex="1" GridPane.rowIndex="11" GridPane.valignment="TOP">
+               <GridPane.margin>
+                  <Insets top="5.0" />
+               </GridPane.margin>
+            </Label>
+            <TextField fx:id="wineryTextField" promptText="Name of Winery" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+            <TextField fx:id="wineNameTextField" promptText="Name of Wine" GridPane.columnIndex="2" GridPane.rowIndex="3" />
+            <MenuButton fx:id="countryMenuButton" mnemonicParsing="false" prefHeight="24.0" prefWidth="246.0" text="Name of Country" GridPane.columnIndex="2" GridPane.rowIndex="4">
+              <items>
+                <MenuItem mnemonicParsing="false" text="New Zealand" />
+                <MenuItem mnemonicParsing="false" text="Australia" />
+              </items>
+            </MenuButton>
+            <MenuButton fx:id="regionMenuButton" mnemonicParsing="false" prefHeight="24.0" prefWidth="264.0" text="Name of Region" GridPane.columnIndex="2" GridPane.rowIndex="5">
+              <items>
+                <MenuItem mnemonicParsing="false" text="Action 1" />
+                <MenuItem mnemonicParsing="false" text="Action 2" />
+              </items>
+            </MenuButton>
+            <MenuButton fx:id="subregionMenuButton" mnemonicParsing="false" prefHeight="24.0" prefWidth="256.0" text="Name of Subregion" GridPane.columnIndex="2" GridPane.rowIndex="6">
+              <items>
+                <MenuItem mnemonicParsing="false" text="Action 1" />
+                <MenuItem mnemonicParsing="false" text="Action 2" />
+              </items>
+            </MenuButton>
+            <MenuButton fx:id="colourMenuButton" mnemonicParsing="false" prefHeight="24.0" prefWidth="251.0" text="Colour of Wine" GridPane.columnIndex="2" GridPane.rowIndex="8">
+              <items>
+                <MenuItem mnemonicParsing="false" text="Action 1" />
+                <MenuItem mnemonicParsing="false" text="Action 2" />
+              </items>
+            </MenuButton>
+            <TextField fx:id="priceTextField" promptText="0.00" GridPane.columnIndex="2" GridPane.rowIndex="9" />
+            <TextArea fx:id="descriptionTextArea" prefHeight="200.0" prefWidth="200.0" promptText="Description of Product" GridPane.columnIndex="2" GridPane.rowIndex="11" />
+            <Label prefHeight="16.0" prefWidth="246.0" text="Rows Marked WIth * Are Required" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="1">
+               <font>
+                  <Font size="8.0" />
+               </font>
+               <GridPane.margin>
+                  <Insets bottom="25.0" />
+               </GridPane.margin>
+            </Label>
+            <MenuButton fx:id="vintageMenuButton" mnemonicParsing="false" prefHeight="24.0" prefWidth="273.0" text="Year of Wine" GridPane.columnIndex="2" GridPane.rowIndex="7">
+              <items>
+                <MenuItem mnemonicParsing="false" text="Action 1" />
+                <MenuItem mnemonicParsing="false" text="Action 2" />
+              </items>
+            </MenuButton>
+         </children>
+      </GridPane>
+   </left>
+   <top>
+      <GridPane prefHeight="74.0" prefWidth="600.0" style="-fx-background-color: #cccfcd;" BorderPane.alignment="CENTER">
+        <columnConstraints>
+          <ColumnConstraints hgrow="SOMETIMES" maxWidth="451.0" minWidth="0.0" prefWidth="161.0" />
+          <ColumnConstraints hgrow="SOMETIMES" maxWidth="1121.0" minWidth="10.0" prefWidth="1039.0" />
+        </columnConstraints>
+        <rowConstraints>
+          <RowConstraints maxHeight="100.0" minHeight="10.0" prefHeight="100.0" vgrow="SOMETIMES" />
+          <RowConstraints maxHeight="30.0" minHeight="0.0" prefHeight="0.0" vgrow="SOMETIMES" />
+          <RowConstraints maxHeight="24.0" minHeight="0.0" prefHeight="0.0" vgrow="SOMETIMES" />
+        </rowConstraints>
+         <children>
+            <Button fx:id="exitEntryButton" mnemonicParsing="false" onAction="#stopAddEntry" style="-fx-background-color: #cccfcd;">
+               <graphic>
+                  <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@../images/left-chevron.png" />
+                     </image>
+                  </ImageView>
+               </graphic>
+               <GridPane.margin>
+                  <Insets left="50.0" />
+               </GridPane.margin>
+               <cursor>
+                  <Cursor fx:constant="OPEN_HAND" />
+               </cursor>
+            </Button>
+            <Label prefHeight="35.0" prefWidth="402.0" text="Add New Wine Entry" GridPane.columnIndex="1" GridPane.halignment="LEFT">
+               <font>
+                  <Font size="28.0" />
+               </font>
+            </Label>
+         </children>
+      </GridPane>
+   </top>
+   <right>
+      <Pane prefHeight="540.0" prefWidth="600.0" BorderPane.alignment="CENTER">
+         <children>
+            <GridPane prefHeight="540.0" prefWidth="600.0">
+               <columnConstraints>
+                  <ColumnConstraints hgrow="SOMETIMES" maxWidth="166.0" minWidth="0.0" prefWidth="0.0" />
+                  <ColumnConstraints hgrow="SOMETIMES" maxWidth="381.0" minWidth="10.0" prefWidth="89.0" />
+                  <ColumnConstraints hgrow="SOMETIMES" maxWidth="426.0" minWidth="10.0" prefWidth="146.0" />
+                  <ColumnConstraints hgrow="SOMETIMES" maxWidth="240.0" minWidth="11.0" prefWidth="11.0" />
+               </columnConstraints>
+               <rowConstraints>
+                  <RowConstraints maxHeight="45.0" minHeight="45.0" prefHeight="45.0" vgrow="SOMETIMES" />
+                  <RowConstraints maxHeight="15.0" minHeight="15.0" prefHeight="15.0" vgrow="SOMETIMES" />
+                  <RowConstraints maxHeight="35.0" minHeight="35.0" prefHeight="35.0" vgrow="SOMETIMES" />
+                  <RowConstraints maxHeight="35.0" minHeight="35.0" prefHeight="35.0" vgrow="SOMETIMES" />
+                  <RowConstraints maxHeight="35.0" minHeight="35.0" prefHeight="35.0" vgrow="SOMETIMES" />
+                  <RowConstraints maxHeight="25.0" minHeight="25.0" prefHeight="25.0" vgrow="SOMETIMES" />
+                  <RowConstraints maxHeight="25.0" minHeight="25.0" prefHeight="25.0" vgrow="SOMETIMES" />
+                  <RowConstraints maxHeight="25.0" minHeight="25.0" prefHeight="25.0" vgrow="SOMETIMES" />
+                  <RowConstraints maxHeight="25.0" minHeight="25.0" prefHeight="25.0" vgrow="SOMETIMES" />
+                  <RowConstraints maxHeight="25.0" minHeight="0.0" prefHeight="0.0" vgrow="SOMETIMES" />
+                  <RowConstraints maxHeight="137.0" minHeight="70.0" prefHeight="89.0" vgrow="SOMETIMES" />
+                  <RowConstraints maxHeight="95.0" minHeight="3.0" prefHeight="14.0" vgrow="SOMETIMES" />
+               </rowConstraints>
+               <children>
+                  <Label prefHeight="33.0" prefWidth="207.0" text="Award Info (Opt.)" underline="true" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.halignment="LEFT">
+                     <font>
+                        <Font size="20.0" />
+                     </font>
+                     <GridPane.margin>
+                        <Insets />
+                     </GridPane.margin>
+                  </Label>
+                  <Label text="Award" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                  <Label text="Score" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                  <TextField fx:id="awardTextField" promptText="Name of Award" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+                  <TextField fx:id="scoreTextField" promptText="Score" GridPane.columnIndex="2" GridPane.rowIndex="3" />
+                  <TextField fx:id="tasterTextField" promptText="Name of Taster" GridPane.columnIndex="2" GridPane.rowIndex="4" />
+                  <Label text="Taster" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                  <Button fx:id="submitEntryButton" mnemonicParsing="false" onAction="#addEntry" prefHeight="42.0" prefWidth="109.0" style="-fx-background-color: BLACK;" text="Submit" textFill="WHITE" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="11" GridPane.valignment="CENTER">
+                     <GridPane.margin>
+                        <Insets left="40.0" />
+                     </GridPane.margin>
+                     <cursor>
+                        <Cursor fx:constant="OPEN_HAND" />
+                     </cursor>
+                  </Button>
+                  <Label fx:id="submitResultLabel" prefHeight="40.0" prefWidth="178.0" text="Error/Success Label" GridPane.columnIndex="1" GridPane.rowIndex="11">
+                     <font>
+                        <Font size="18.0" />
+                     </font>
+                  </Label>
+               </children>
+            </GridPane>
+         </children>
+      </Pane>
+   </right>
+</BorderPane>
