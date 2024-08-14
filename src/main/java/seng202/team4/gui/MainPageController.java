@@ -8,6 +8,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
+import javafx.stage.Stage;
 
 import java.io.IOException;
 
@@ -66,7 +67,18 @@ public class MainPageController {
     public Button homeButton;
 
     @FXML
-    private BorderPane borderPane;  // component to inject fxml files
+    private BorderPane pagePane;
+    private Stage stage;
+
+    /**
+     * Initialises the main window to the table view
+     * @param stage stage to load
+     */
+    public void init(Stage stage) {
+        this.stage = stage;
+        setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
+        stage.sizeToScene();
+    }
 
     /**
      * Loads and displays content in the center of the {@link BorderPane}.
@@ -85,7 +97,7 @@ public class MainPageController {
             if (controllerClass.isInstance(controller)) {
                 // Perform any additional setup with the controller here
             }
-            borderPane.setCenter(content);
+            pagePane.setCenter(content);
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -102,7 +114,7 @@ public class MainPageController {
 
     // Placeholder methods for other button events, which should be implemented as needed.
     @FXML
-    private void onVinekeeperPressed() {}
+    private void onVinekeeperPressed() { setMainDisplay("/fxml/table_view.fxml", TableViewController.class); }
     @FXML
     private void onMenuPressed() {}
     @FXML
@@ -110,7 +122,7 @@ public class MainPageController {
     @FXML
     private void onWishlistIconPressed() {}
     @FXML
-    private void onHomePressed() {}
+    private void onHomePressed() { setMainDisplay("/fxml/table_view.fxml", TableViewController.class); }
     @FXML
     private void onMapPressed() {}
     @FXML
