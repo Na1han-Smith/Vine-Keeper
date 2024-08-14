@@ -1,17 +1,26 @@
 package seng202.team4.gui;
 
+import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Tab;
 
 public class WineGuideController {
-
-    public Tab guideHomeTab;
-    public Tab wineLabelsTab;
-    public Tab wineTypesTab;
-    public Button mapButton;
-    public Button graphDataButton;
-    public Button wishlistButton;
-    public Button wineGuideButton;
-    public Button tastingNotesButton;
-    public Button favouritesButton;
+    @FXML
+    private Tab guideHomeTab;
+    @FXML
+    private Tab wineLabelsTab;
+    @FXML
+    private Tab wineTypesTab;
+    @FXML
+    private Button mapButton;
+    @FXML
+    private Button graphDataButton;
+    @FXML
+    private Button wishlistButton;
+    @FXML
+    private Button wineGuideButton;
+    @FXML
+    private Button tastingNotesButton;
+    @FXML
+    private Button favouritesButton;
 }
