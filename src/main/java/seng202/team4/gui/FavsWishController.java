@@ -14,19 +14,25 @@ public class FavsWishController {
     public Text windowLabel;
     private String windowTitle;
 
+
     /**
-     * Initialization of GUI elements for either favourites or wishlist, called when this controller is used.
+     * Constructor for FavsWishController
      * @param isFavourites boolean decides to set up controller for favourites or for wishlist.
      */
-    @FXML
-    private void initialize(Boolean isFavourites) {
-
+    private FavsWishController(Boolean isFavourites) {
         if (isFavourites) {
             windowTitle = "Favourites";
         } else {
             windowTitle = "Wishlist";
         }
-        // set up GUI elements
+    }
+
+
+    /**
+     * Initialization of GUI elements for either favourites or wishlist, called when this controller is used.
+     */
+    @FXML
+    private void initialize() {
         favsWishLabel.setText(windowTitle);
         windowLabel.setText(windowTitle);
         numFavsWishLabel.setText("-1");  // -1 to indicate number of favourites/wishlist is not implemented
