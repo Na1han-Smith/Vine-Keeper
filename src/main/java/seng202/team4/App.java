@@ -4,6 +4,10 @@ import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import seng202.team4.gui.MainWindow;
+import seng202.team4.models.Wine;
+import seng202.team4.repository.DatabaseManager;
+import seng202.team4.repository.WineDAO;
+import seng202.team4.services.WineService;
 
 /**
  * Default entry point class
@@ -18,10 +22,9 @@ public class App {
      * @param args program arguments from command line
      */
     public static void main(String[] args) {
-        log.info("Hello World!");
-        log.warn("This is a warning message! Use this log type to 'warn' if something is not quite right");
-        log.error("An error has occurred, thanks logging for helping find it! (This is a terrible error log message, but is only an example!')");
-        log.log(Level.INFO, "There are many ways to log!");
+        WineService wineService = new WineService();
+        Wine wine = wineService.getOne(3);
+        System.out.println(wine);
 
         MainWindow.main(args);
     }

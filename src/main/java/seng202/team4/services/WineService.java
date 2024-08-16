@@ -1,0 +1,18 @@
+package seng202.team4.services;
+
+import seng202.team4.models.Wine;
+import seng202.team4.repository.WineDAO;
+
+public class WineService {
+    private final WineDAO wineDAO;
+
+    public WineService() {
+        wineDAO = new WineDAO();
+    }
+
+    public Wine getOne(int id){
+        return wineDAO.getOne(id);
+    }
+
+
+}

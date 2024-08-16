@@ -6,18 +6,18 @@ public class Wine {
     private String name;
     private String variety;
     private int vintage;
-    private float price;
+    private double price;
     private String country;
     private String region;
     private String winery;
     private String description;
     private List<String> awards;
     private int score;
-    private String taster;
+    private List<String> taster;
 
-    public Wine(String name, String variety, int vintage, float price, String country,
+    public Wine(String name, String variety, int vintage, double price, String country,
                 String region, String winery, String description,
-                List<String> awards, int score, String taster) {
+                List<String> awards, int score, List<String> taster) {
         this.name = name;
         this.variety = variety;
         this.vintage = vintage;
@@ -55,7 +55,7 @@ public class Wine {
         this.vintage = vintage;
     }
 
-    public float getPrice() {
+    public double getPrice() {
         return price;
     }
 
@@ -111,11 +111,28 @@ public class Wine {
         this.score = score;
     }
 
-    public String getTaster() {
+    public List<String> getTaster() {
         return taster;
     }
 
-    public void setTaster(String taster) {
+    public void setTaster(List<String> taster) {
         this.taster = taster;
+    }
+
+    @Override
+    public String toString() {
+        return "Wine {" +
+                "Name='" + name + '\'' +
+                ", Variety='" + variety + '\'' +
+                ", Vintage=" + vintage +
+                ", Price=" + price +
+                ", Country='" + country + '\'' +
+                ", Region='" + region + '\'' +
+                ", Winery='" + winery + '\'' +
+                ", Description='" + description + '\'' +
+                ", Awards=" + awards +
+                ", Score=" + score +
+                ", Taster=" + taster +
+                '}';
     }
 }
