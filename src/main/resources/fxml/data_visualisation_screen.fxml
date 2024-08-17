@@ -71,9 +71,6 @@
                            </image>
                         </ImageView>
                      </graphic>
-                     <image>
-                        <Image url="@../images/menu.png" />
-                     </image>
                   </Button>
                </children>
             </AnchorPane>
@@ -235,7 +232,7 @@
                <graphic>
                   <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
                      <image>
-                        <Image url="@../../../../../../Downloads/cancel-button.png" />
+                        <Image url="@../images/cancelButton.png" />
                      </image>
                   </ImageView>
                </graphic>

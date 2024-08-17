@@ -1,0 +1,174 @@
+package seng202.team4.gui;
+
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Pane;
+import javafx.stage.Stage;
+
+import java.io.IOException;
+
+/**
+ * Controller for the main window of VineKeeper
+ * Injects fxml files into boarderPane
+ */
+public class MainPageController {
+    @FXML
+    public Button wishlistIconButton;
+    @FXML
+    public Button favouritesIconButton;
+    @FXML
+    public Button menuButton;
+    @FXML
+    public Button vinekeeperButton;
+    @FXML
+    public ComboBox countryDropdown;
+    @FXML
+    public ComboBox varietyDropdown;
+    @FXML
+    public ComboBox yearMinDropdown;
+    @FXML
+    public ComboBox regionDropdown;
+    @FXML
+    public TextField priceMinField;
+    @FXML
+    public TextField priceMaxField;
+    @FXML
+    public ComboBox yearMaxDropdown;
+    @FXML
+    public Button uploadSourceButton;
+    @FXML
+    public ComboBox sorByDropdown;
+    @FXML
+    public Button addEntryButton;
+    @FXML
+    public TextField searchField;
+    @FXML
+    public TableView mainTableView;
+    @FXML
+    public Button mapButton;
+    @FXML
+    public Button graphButton;
+    @FXML
+    public Button wineGuideButton;
+    @FXML
+    public Button tastingNotesButton;
+    @FXML
+    public Button favouritesButton;
+    @FXML
+    public Button wishlistButton;
+    @FXML
+    public Button closeButton;
+    @FXML
+    public Button homeButton;
+    @FXML
+    public GridPane optionsBar;
+    @FXML
+    private BorderPane pagePane;
+    private boolean isFavourites;
+
+    /**
+     * Initialises the main window to the table view
+     * @param stage stage to load
+     */
+    public void init(Stage stage) {
+        setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
+        stage.sizeToScene();
+        optionsBar.setVisible(false);
+    }
+
+    /**
+     * Loads and displays content in the center of the {@link BorderPane}.
+     * Optionally performs initialization on the controller if needed.
+     * @param fxmlPath The path to the FXML file to load.
+     * @param controllerClass The class type of the controller associated with the FXML file.
+     * @param <T> The type of the controller.
+     */
+    public <T> void setMainDisplay(String fxmlPath, Class<T> controllerClass) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+            Pane content = loader.load();
+            T controller = loader.getController();
+
+            // some controllers require extra setup
+            if (controller instanceof FavsWishController favsWishController) {
+                favsWishController.setIsFavourites(isFavourites);  // Needs to know to set up for favourites or wishlist
+            } else if (controller instanceof TableViewController tableViewController) {
+                tableViewController.setMainPageController(this);  // Needs MainPageController to run new entry scene
+            }
+            pagePane.setCenter(content);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Handles the event when the "Wine Guide" button is pressed.
+     * Loads wine guide view into {@link BorderPane} with corresponding fxml file path and its controller.
+     */
+    @FXML
+    private void onWineGuidePressed() {
+        setMainDisplay("/fxml/wine_guide.fxml", WineGuideController.class);
+    }
+
+    @FXML
+    private void onVinekeeperPressed() {
+        setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
+    }
+
+    @FXML
+    private void onFavouritesIconPressed() {
+        isFavourites = true;
+        setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
+    }
+
+    @FXML
+    private void onWishlistIconPressed() {
+        isFavourites = false;
+        setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
+    }
+
+    @FXML
+    private void onHomePressed() {
+        setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
+    }
+
+    @FXML
+    private void onTastingNotesPressed() {
+        setMainDisplay("/fxml/tasting_notes.fxml", TastingNotesController.class);
+    }
+
+    @FXML
+    private void onFavouritesPressed() {
+        isFavourites = true;
+        setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
+    }
+
+    @FXML
+    private void onWishlistPressed() {
+        isFavourites = false;
+        setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
+    }
+
+    @FXML
+    private void onMenuPressed() {
+        optionsBar.setVisible(true);
+    }
+
+    @FXML
+    private void onCloseButtonPressed() {
+        optionsBar.setVisible(false);
+    }
+
+    // Placeholder methods for other button events, which should be implemented as needed.
+    @FXML
+    private void onMapPressed() {}
+
+    @FXML
+    private void onGraphPressed() {}
+}
