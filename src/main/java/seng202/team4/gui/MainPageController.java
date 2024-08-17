@@ -7,6 +7,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 
@@ -65,19 +66,20 @@ public class MainPageController {
     public Button closeButton;
     @FXML
     public Button homeButton;
-
+    @FXML
+    public GridPane optionsBar;
     @FXML
     private BorderPane pagePane;
-    private Stage stage;
+    private boolean isFavourites;
 
     /**
      * Initialises the main window to the table view
      * @param stage stage to load
      */
     public void init(Stage stage) {
-        this.stage = stage;
         setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
         stage.sizeToScene();
+        optionsBar.setVisible(false);
     }
 
     /**
@@ -93,9 +95,11 @@ public class MainPageController {
             Pane content = loader.load();
             T controller = loader.getController();
 
-            // Optionally, initialize the controller here if needed
-            if (controllerClass.isInstance(controller)) {
-                // Perform any additional setup with the controller here
+            // some controllers require extra setup
+            if (controller instanceof FavsWishController favsWishController) {
+                favsWishController.setIsFavourites(isFavourites);  // Needs to know to set up for favourites or wishlist
+            } else if (controller instanceof TableViewController tableViewController) {
+                tableViewController.setMainPageController(this);  // Needs MainPageController to run new entry scene
             }
             pagePane.setCenter(content);
         } catch (IOException e) {
@@ -105,38 +109,66 @@ public class MainPageController {
 
     /**
      * Handles the event when the "Wine Guide" button is pressed.
-     * Loads wine guide view into {@link BorderPane} with corresponding fxml file path and its controller
+     * Loads wine guide view into {@link BorderPane} with corresponding fxml file path and its controller.
      */
     @FXML
     private void onWineGuidePressed() {
         setMainDisplay("/fxml/wine_guide.fxml", WineGuideController.class);
     }
 
+    @FXML
+    private void onVinekeeperPressed() {
+        setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
+    }
+
+    @FXML
+    private void onFavouritesIconPressed() {
+        isFavourites = true;
+        setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
+    }
+
+    @FXML
+    private void onWishlistIconPressed() {
+        isFavourites = false;
+        setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
+    }
+
+    @FXML
+    private void onHomePressed() {
+        setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
+    }
+
+    @FXML
+    private void onTastingNotesPressed() {
+        setMainDisplay("/fxml/tasting_notes.fxml", TastingNotesController.class);
+    }
+
+    @FXML
+    private void onFavouritesPressed() {
+        isFavourites = true;
+        setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
+    }
+
+    @FXML
+    private void onWishlistPressed() {
+        isFavourites = false;
+        setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
+    }
+
+    @FXML
+    private void onMenuPressed() {
+        optionsBar.setVisible(true);
+    }
+
+    @FXML
+    private void onCloseButtonPressed() {
+        optionsBar.setVisible(false);
+    }
+
     // Placeholder methods for other button events, which should be implemented as needed.
     @FXML
-    private void onVinekeeperPressed() { setMainDisplay("/fxml/table_view.fxml", TableViewController.class); }
-    @FXML
-    private void onMenuPressed() {}
-    @FXML
-    private void onFavouritesIconPressed() {}
-    @FXML
-    private void onWishlistIconPressed() {}
-    @FXML
-    private void onHomePressed() { setMainDisplay("/fxml/table_view.fxml", TableViewController.class); }
-    @FXML
     private void onMapPressed() {}
+
     @FXML
     private void onGraphPressed() {}
-    @FXML
-    private void onTastingNotesPressed() {}
-    @FXML
-    private void onFavouritesPressed() {}
-    @FXML
-    private void onWishlistPressed() {}
-    @FXML
-    private void onCloseButtonPressed() {}
-    @FXML
-    private void onUploadSourcePressed() {}
-    @FXML
-    private void onAddEntryPressed() {}
 }

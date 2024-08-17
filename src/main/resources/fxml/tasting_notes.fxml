@@ -17,7 +17,7 @@
 <?import javafx.scene.text.Text?>
 
 <AnchorPane prefHeight="600.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/21.0.1"
-            xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.tastingNotesController">
+            xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.TastingNotesController">
    <BorderPane maxHeight="-Infinity" maxWidth="1200.0" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0"
                prefWidth="1200.0" style="-fx-background-color: WHITE;">
       <top>

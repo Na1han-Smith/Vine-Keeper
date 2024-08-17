@@ -5,7 +5,7 @@ import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.text.Text;
 
-public class tastingNotesController {
+public class TastingNotesController {
     public Text vinekeeperLabel;
     public Button favouritesIcon;
     public Button wishlistIcon;

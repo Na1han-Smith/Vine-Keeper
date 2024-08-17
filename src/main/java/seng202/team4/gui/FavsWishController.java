@@ -12,29 +12,21 @@ public class FavsWishController {
     public Text numFavsWishLabel;
     @FXML
     public Text windowLabel;
-    private String windowTitle;
 
 
     /**
-     * Constructor for FavsWishController
-     * @param isFavourites boolean decides to set up controller for favourites or for wishlist.
+     * Initialization of GUI elements for either favourites or wishlist, called from MainPaigeController.
      */
-    private FavsWishController(Boolean isFavourites) {
+    public void setIsFavourites(Boolean isFavourites) {
+        String windowTitle;
         if (isFavourites) {
             windowTitle = "Favourites";
         } else {
             windowTitle = "Wishlist";
         }
-    }
-
-
-    /**
-     * Initialization of GUI elements for either favourites or wishlist, called when this controller is used.
-     */
-    @FXML
-    private void initialize() {
+        // Update the UI elements
         favsWishLabel.setText(windowTitle);
         windowLabel.setText(windowTitle);
-        numFavsWishLabel.setText("-1");  // -1 to indicate number of favourites/wishlist is not implemented
+        numFavsWishLabel.setText("-1");  // Default value, shows that real number is not yet implemented
     }
 }
