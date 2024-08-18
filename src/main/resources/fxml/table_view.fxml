@@ -140,8 +140,14 @@
             </AnchorPane>
             <TableView fx:id="mainTableView" prefHeight="352.0" prefWidth="792.0">
                <columns>
-                  <TableColumn prefWidth="311.0" text="C1" />
-                  <TableColumn prefWidth="299.0" text="C2" />
+                  <TableColumn prefWidth="122" text = "Name" fx:id="NameCol"/>
+                  <TableColumn prefWidth="81" text = "Winery" fx:id="WineryCol"/>
+                  <TableColumn prefWidth="100" text = "Variety" fx:id="VarietyCol"/>
+                  <TableColumn prefWidth="81" text = "Vintage" fx:id="VintageCol"/>
+                  <TableColumn prefWidth="140" text = "Country" fx:id="CountryCol"/>
+                  <TableColumn prefWidth="140" text = "Region" fx:id="RegionCol"/>
+                  <TableColumn prefWidth="81" text = "Price" fx:id="PriceCol"/>
+                  <TableColumn prefWidth="65" text = "Score" fx:id="ScoreCol"/>
                </columns>
             </TableView>
          </VBox>

@@ -10,8 +10,10 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
+import seng202.team4.models.Wine;
 
 import java.io.IOException;
+import java.util.ArrayList;
 
 /**
  * Controller for the main window of VineKeeper
@@ -71,6 +73,8 @@ public class MainPageController {
     @FXML
     private BorderPane pagePane;
     private boolean isFavourites;
+
+    private ArrayList<Wine> wines = new ArrayList<Wine>();
 
     /**
      * Initialises the main window to the table view
