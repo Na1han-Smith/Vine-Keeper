@@ -7,10 +7,6 @@ import javafx.scene.control.*;
 
 public class AddEntryController {
     @FXML
-    private MenuButton colourMenuButton;
-    @FXML
-    private Button submitEntryButton;
-    @FXML
     private TextField wineryTextField;
     @FXML
     private TextField wineNameTextField;
@@ -19,29 +15,63 @@ public class AddEntryController {
     @FXML
     private MenuButton regionMenuButton;
     @FXML
-    private MenuButton subregionMenuButton;
+    private ComboBox vintageComboBox;
+    @FXML
+    private ComboBox varietyComboBox;
     @FXML
     private TextField priceTextField;
     @FXML
     private TextArea descriptionTextArea;
     @FXML
-    private TextField awardTextField;
-    @FXML
     private TextField scoreTextField;
     @FXML
-    private TextField tasterTextField;
+    private TextField award1TextField;
+    @FXML
+    private TextField award2TextField;
+    @FXML
+    private TextField award3TextField;
+    @FXML
+    private TextField award4TextField;
+    @FXML
+    private TextField award5TextField;
+    @FXML
+    private TextField taster1TextField;
+    @FXML
+    private TextField taster2TextField;
+    @FXML
+    private TextField taster3TextField;
+    @FXML
+    private TextField taster4TextField;
+    @FXML
+    private TextField taster5TextField;
+    @FXML
+    private Button submitEntryButton;
     @FXML
     private Button exitEntryButton;
     @FXML
-    private MenuButton vintageMenuButton;
-    @FXML
     private Label submitResultLabel;
-
     @FXML
     private void stopAddEntry(ActionEvent actionEvent) {
     }
-
     @FXML
     private void addEntry(ActionEvent actionEvent) {
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
