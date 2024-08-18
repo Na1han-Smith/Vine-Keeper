@@ -82,6 +82,7 @@ public class TableViewController {
             row.setOnMouseClicked(event -> {
                 if (event.getClickCount() == 2 && (! row.isEmpty())) {
                     Wine rowData = row.getItem();
+                    mainPageController.setWine(rowData);
                     mainPageController.setMainDisplay("/fxml/individual_wine_screen.fxml", IndividualWineController.class);
                 }
             });
@@ -90,9 +91,11 @@ public class TableViewController {
         ArrayList<String> awards = new ArrayList<>();
         ArrayList<String> tasters = new ArrayList<>();
         awards.add("Gold Star");
-        awards.add("Jeff");
+        awards.add("Silver medal");
+        tasters.add("Jeff Jones");
+        tasters.add("Bob Brookes");
         ObservableList<Wine> wines = FXCollections.observableArrayList(
-                new Wine("Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very goodS", awards,89,tasters),
+                new Wine("Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards,89,tasters),
                 new Wine("Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, 84, tasters));
         mainTableView.setItems(wines);
     }

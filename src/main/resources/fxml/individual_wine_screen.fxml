@@ -28,7 +28,7 @@
             <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
          </rowConstraints>
          <children>
-            <Label prefHeight="41.0" prefWidth="520.0" text="Wine Name" GridPane.columnSpan="4">
+            <Label prefHeight="41.0" prefWidth="520.0" text="Wine Name" GridPane.columnSpan="4" fx:id="wineName">
                <font>
                   <Font size="53.0" />
                </font>
@@ -36,7 +36,7 @@
                   <Insets left="40.0" />
                </GridPane.margin>
             </Label>
-            <Label text="XXXX (year)" GridPane.columnSpan="2" GridPane.valignment="BOTTOM">
+            <Label text="XXXX (year)" GridPane.columnSpan="2" GridPane.valignment="BOTTOM" fx:id="vintageLabel">
                <GridPane.margin>
                   <Insets left="50.0" />
                </GridPane.margin>
@@ -44,7 +44,7 @@
                   <Font size="25.0" />
                </font>
             </Label>
-            <Label text="Winery - Location [subregion etc.]" GridPane.columnSpan="4" GridPane.rowIndex="1" GridPane.valignment="TOP">
+            <Label text="Winery - Location [subregion etc.]" GridPane.columnSpan="4" GridPane.rowIndex="1" GridPane.valignment="TOP" fx:id="locationLabel">
                <font>
                   <Font size="25.0" />
                </font>
@@ -60,7 +60,8 @@
                   <Insets left="50.0" />
                </GridPane.margin>
             </Label>
-            <Label prefHeight="159.0" prefWidth="518.0" text="Contrary to popular belief, Lorem Ipsum is not simply random text. It has roots in a piece of classical Latin literature from 45 BC, making it over 2000 years old. Richard McClintock, a Latin professor at Hampden-Sydney College in Virginia, looked up one of the more obscure Latin words, consectetur, from a Lorem Ipsum passage, and going through the cites of the word in classical literature, discovered the undoubtable source. Lorem Ipsum comes from sections 1.10.32 and 1.10.33 of &quot;de Finibus Bonorum et Malorum&quot; " wrapText="true" GridPane.columnSpan="3" GridPane.rowIndex="1" GridPane.rowSpan="2" GridPane.valignment="TOP">
+            <Label prefHeight="159.0" prefWidth="518.0" fx:id="descriptionText" text="Contrary to popular belief, Lorem Ipsum is not simply random text. It has roots in a piece of classical Latin literature from 45 BC, making it over 2000 years old. Richard McClintock, a Latin professor at Hampden-Sydney College in Virginia, looked up one of the more obscure Latin words, consectetur, from a Lorem Ipsum passage, and going through the cites of the word in classical literature, discovered the undoubtable source. Lorem Ipsum comes from sections 1.10.32 and 1.10.33 of &quot;de Finibus Bonorum et Malorum&quot; " wrapText="true" GridPane.columnSpan="3" GridPane.rowIndex="1" GridPane.rowSpan="2" GridPane.valignment="TOP">
+
                <font>
                   <Font size="15.0" />
                </font>
@@ -68,7 +69,7 @@
                   <Insets left="50.0" top="100.0" />
                </GridPane.margin>
             </Label>
-            <Label text="Price: $X" GridPane.rowIndex="2">
+            <Label text="Price: $X" GridPane.rowIndex="2" fx:id="priceLabel">
                <font>
                   <Font size="20.0" />
                </font>
@@ -76,7 +77,7 @@
                   <Insets left="50.0" top="70.0" />
                </GridPane.margin>
             </Label>
-            <Button mnemonicParsing="false" text="Edit" GridPane.rowIndex="3">
+            <Button mnemonicParsing="false" text="Edit" GridPane.rowIndex="3" fx:id="editButton">
                <GridPane.margin>
                   <Insets bottom="10.0" left="50.0" />
                </GridPane.margin>
@@ -84,7 +85,7 @@
                   <Insets bottom="5.0" left="27.0" right="27.0" top="5.0" />
                </padding>
             </Button>
-            <Button mnemonicParsing="false" text="Delete" GridPane.columnSpan="2" GridPane.rowIndex="3">
+            <Button mnemonicParsing="false" text="Delete" GridPane.columnSpan="2" GridPane.rowIndex="3" fx:id="deleteButton">
                <GridPane.margin>
                   <Insets bottom="10.0" left="150.0" />
                </GridPane.margin>
@@ -102,7 +103,7 @@
             </Label>
             <ImageView fitHeight="33.0" fitWidth="27.0" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="3" GridPane.columnSpan="2" GridPane.halignment="CENTER">
                <image>
-                  <Image url="@../IdeaProjects/team-4/src/main/resources/images/heart.png" />
+                  <Image url="@../images/heart.png" />
                </image>
                <GridPane.margin>
                   <Insets left="60.0" top="60.0" />
@@ -110,7 +111,7 @@
             </ImageView>
             <ImageView fitHeight="34.0" fitWidth="29.0" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="3" GridPane.columnSpan="2" GridPane.halignment="CENTER">
                <image>
-                  <Image url="@../IdeaProjects/team-4/src/main/resources/images/star.png" />
+                  <Image url="@../images/star.png" />
                </image>
                <GridPane.margin>
                   <Insets right="60.0" top="57.0" />
@@ -135,7 +136,7 @@
                         <Font name="System Bold Italic" size="22.0" />
                      </font>
                   </Label>
-                  <Label text="Score: XXX" GridPane.valignment="TOP">
+                  <Label text="Score: XXX" GridPane.valignment="TOP" fx:id="scoreLabel">
                      <font>
                         <Font size="16.0" />
                      </font>
@@ -151,7 +152,7 @@
                         <Insets left="30.0" top="20.0" />
                      </GridPane.margin>
                   </Label>
-                  <Label text="Taster 1..." GridPane.rowIndex="1">
+                  <Label text="Taster 1..." GridPane.rowIndex="1" fx:id="tastersLabel">
                      <GridPane.margin>
                         <Insets left="30.0" />
                      </GridPane.margin>
@@ -167,7 +168,7 @@
                         <Insets left="30.0" top="20.0" />
                      </GridPane.margin>
                   </Label>
-                  <Label text="Award 1..." GridPane.halignment="LEFT" GridPane.rowIndex="2" GridPane.valignment="CENTER">
+                  <Label text="Award 1..." fx:id="awardsLabel" GridPane.halignment="LEFT" GridPane.rowIndex="2" GridPane.valignment="CENTER">
                      <font>
                         <Font size="14.0" />
                      </font>
@@ -197,7 +198,7 @@
                         <Font name="System Bold Italic" size="20.0" />
                      </font>
                   </Label>
-                  <Label prefHeight="224.0" prefWidth="181.0" text="Contrary to popular belief, Lorem Ipsum is not simply random text. It has roots in a piece of classical Latin literature from 45 BC, making it over 2000 years old. Richard McClintock, a Latin professor at Hampden-Sydney College in Virginia, looked up one of the more obscure Latin words, consectetur, from a Lorem Ipsum passage, and going through the cites of the word in classical literature, discovered the undoubtable source. Lo..." wrapText="true" GridPane.halignment="LEFT" GridPane.rowSpan="4" GridPane.valignment="TOP">
+                  <Label prefHeight="224.0" prefWidth="181.0" fx:id="tastingNotesLabel" text="Contrary to popular belief, Lorem Ipsum is not simply random text. It has roots in a piece of classical Latin literature from 45 BC, making it over 2000 years old. Richard McClintock, a Latin professor at Hampden-Sydney College in Virginia, looked up one of the more obscure Latin words, consectetur, from a Lorem Ipsum passage, and going through the cites of the word in classical literature, discovered the undoubtable source. Lo..." wrapText="true" GridPane.halignment="LEFT" GridPane.rowSpan="4" GridPane.valignment="TOP">
                      <font>
                         <Font size="12.0" />
                      </font>
@@ -205,7 +206,7 @@
                         <Insets right="10.0" top="50.0" />
                      </GridPane.margin>
                   </Label>
-                  <Button mnemonicParsing="false" text="Add/Edit Notes" GridPane.halignment="CENTER" GridPane.rowIndex="3" GridPane.valignment="CENTER">
+                  <Button mnemonicParsing="false" text="Add/Edit Notes" fx:id="editNotesButton" GridPane.halignment="CENTER" GridPane.rowIndex="3" GridPane.valignment="CENTER">
                      <padding>
                         <Insets bottom="5.0" left="27.0" right="27.0" top="5.0" />
                      </padding>
