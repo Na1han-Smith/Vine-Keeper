@@ -1,11 +1,14 @@
 package seng202.team4.gui;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.BorderPane;
+import seng202.team4.models.Wine;
+
+import java.util.ArrayList;
 
 public class TableViewController {
     @FXML
@@ -31,7 +34,23 @@ public class TableViewController {
     @FXML
     private Button addEntryButton;
     @FXML
-    private TableView mainTableView;
+    private TableView<Wine> mainTableView;
+    @FXML
+    private TableColumn<Wine, String> NameCol;
+    @FXML
+    private TableColumn<Wine, String> WineryCol;
+    @FXML
+    private TableColumn<Wine, String> VarietyCol;
+    @FXML
+    private TableColumn<Wine, Integer> VintageCol;
+    @FXML
+    private TableColumn<Wine, String> CountryCol;
+    @FXML
+    private TableColumn<Wine, String> RegionCol;
+    @FXML
+    private TableColumn<Wine, Double> PriceCol;
+    @FXML
+    private TableColumn<Wine, Integer> ScoreCol;
     private MainPageController mainPageController;
 
 
@@ -41,6 +60,9 @@ public class TableViewController {
      */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
+        setupRows();
+        setupColumns();
+
     }
 
     /**
@@ -51,7 +73,42 @@ public class TableViewController {
     private void onAddEntryPressed() {
         mainPageController.setMainDisplay("/fxml/add_entry.fxml", AddEntryController.class);
     }
-
     @FXML
     public void onUploadSourcePressed() {}
+
+    public void setupRows() {
+        mainTableView.setRowFactory(tv -> {
+            TableRow<Wine> row = new TableRow<>();
+            row.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && (! row.isEmpty())) {
+                    Wine rowData = row.getItem();
+                    mainPageController.setWine(rowData);
+                    mainPageController.setMainDisplay("/fxml/individual_wine_screen.fxml", IndividualWineController.class);
+                }
+            });
+            return row;
+        });
+        ArrayList<String> awards = new ArrayList<>();
+        ArrayList<String> tasters = new ArrayList<>();
+        awards.add("Gold Star");
+        awards.add("Silver medal");
+        tasters.add("Jeff Jones");
+        tasters.add("Bob Brookes");
+        ObservableList<Wine> wines = FXCollections.observableArrayList(
+                new Wine("Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards,89,tasters),
+                new Wine("Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, 84, tasters));
+        mainTableView.setItems(wines);
+    }
+
+    public void setupColumns() {
+        NameCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("name"));
+        WineryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("winery"));
+        VarietyCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("variety"));
+        VintageCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("vintage"));
+        CountryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("country"));
+        RegionCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("region"));
+        PriceCol.setCellValueFactory(new PropertyValueFactory<Wine, Double>("price"));
+        ScoreCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("score"));
+    }
+
 }

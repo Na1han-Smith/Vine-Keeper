@@ -10,8 +10,10 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
+import seng202.team4.models.Wine;
 
 import java.io.IOException;
+import java.util.ArrayList;
 
 /**
  * Controller for the main window of VineKeeper
@@ -72,6 +74,10 @@ public class MainPageController {
     private BorderPane pagePane;
     private boolean isFavourites;
 
+    private ArrayList<Wine> wines = new ArrayList<Wine>();
+
+    private Wine individualWine;
+
     /**
      * Initialises the main window to the table view
      * @param stage stage to load
@@ -100,6 +106,8 @@ public class MainPageController {
                 favsWishController.setIsFavourites(isFavourites);  // Needs to know to set up for favourites or wishlist
             } else if (controller instanceof TableViewController tableViewController) {
                 tableViewController.setMainPageController(this);  // Needs MainPageController to run new entry scene
+            } else if (controller instanceof IndividualWineController individualWineController) {
+                individualWineController.setLabels(individualWine);
             }
             pagePane.setCenter(content);
         } catch (IOException e) {
@@ -171,4 +179,8 @@ public class MainPageController {
 
     @FXML
     private void onGraphPressed() {}
+
+    public void setWine(Wine wine) {
+        this.individualWine = wine;
+    }
 }
