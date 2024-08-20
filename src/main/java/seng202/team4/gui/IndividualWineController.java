@@ -14,6 +14,7 @@ import java.util.List;
 public class IndividualWineController {
     public ImageView starImage;
     public ImageView heartImage;
+    public Button editNotesButton;
     @FXML
     private ToggleButton wishlistButton;
     @FXML
