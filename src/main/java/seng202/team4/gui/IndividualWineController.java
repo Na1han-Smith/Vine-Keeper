@@ -42,6 +42,10 @@ public class IndividualWineController {
         this.mainPageController = mainPageController;
     }
 
+    /**
+     * Sets labels with the details from the selected win
+     * @param wine wine object which was double-clicked on in a table
+     */
     public void setLabels(Wine wine) {
         wineName.setText(wine.getName());
         int vintage = wine.getVintage();
@@ -52,7 +56,7 @@ public class IndividualWineController {
         double price = wine.getPrice();
         String priceString = String.valueOf(price);
         priceLabel.setText("$" + priceString);
-        int score = wine.getVintage();
+        int score = wine.getScore();
         String scoreString = String.valueOf(score);
         scoreLabel.setText(scoreString);
         List<String> awards = wine.getAwards();
