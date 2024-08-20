@@ -12,10 +12,10 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.text.Font?>
 
-<fx:root prefHeight="600.0" prefWidth="1200.0" type="AnchorPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.MainPageController">
+<fx:root prefHeight="600.0" prefWidth="1200.0" type="AnchorPane" xmlns="http://javafx.com/javafx/21.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.MainPageController">
    <BorderPane maxHeight="-Infinity" maxWidth="1200.0" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1200.0" style="-fx-background-color: WHITE;">
       <top>
-         <AnchorPane prefHeight="74.0" prefWidth="1232.0" style="-fx-background-color: #cccfcd;" BorderPane.alignment="CENTER">
+         <AnchorPane prefHeight="90.0" prefWidth="1200.0" style="-fx-background-color: #cccfcd;" BorderPane.alignment="CENTER">
             <Button fx:id="wishlistIconButton" layoutX="1039.0" layoutY="25.0" mnemonicParsing="false" onAction="#onWishlistIconPressed" prefHeight="25.0" prefWidth="25.0" style="-fx-background-color: #cccfcd;">
                <padding>
                   <Insets top="-1.0" />
@@ -57,7 +57,7 @@
          <BorderPane fx:id="pagePane" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER" />
       </center>
    </BorderPane>
-   <GridPane fx:id="optionsBar" prefHeight="600.0" prefWidth="178.0" style="-fx-border-color: BLACK; -fx-background-color: WHITE;" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="0.0">
+   <GridPane fx:id="optionsBar" prefHeight="600.0" prefWidth="180.0" style="-fx-border-color: BLACK; -fx-background-color: WHITE;" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="0.0">
       <columnConstraints>
          <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
       </columnConstraints>

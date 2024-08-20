@@ -178,7 +178,9 @@ public class MainPageController {
     private void onMapPressed() {}
 
     @FXML
-    private void onGraphPressed() {}
+    private void onGraphPressed() {
+        setMainDisplay("/fxml/data_visualisation.fxml", DataVisualisationController.class);
+    }
 
     public void setWine(Wine wine) {
         this.individualWine = wine;

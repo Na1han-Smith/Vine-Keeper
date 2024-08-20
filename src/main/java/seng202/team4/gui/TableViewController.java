@@ -62,7 +62,6 @@ public class TableViewController {
         this.mainPageController = mainPageController;
         setupRows();
         setupColumns();
-
     }
 
     /**
@@ -83,7 +82,7 @@ public class TableViewController {
                 if (event.getClickCount() == 2 && (! row.isEmpty())) {
                     Wine rowData = row.getItem();
                     mainPageController.setWine(rowData);
-                    mainPageController.setMainDisplay("/fxml/individual_wine_screen.fxml", IndividualWineController.class);
+                    mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
                 }
             });
             return row;
