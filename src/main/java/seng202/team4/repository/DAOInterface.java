@@ -1,5 +1,6 @@
 package seng202.team4.repository;
 
+import java.sql.SQLException;
 import java.util.List;
 /**
  * Interface for the Data Access Objects
@@ -22,16 +23,16 @@ public interface DAOInterface<T> {
      * @param entry an entry for the database of type T
      * @return id of the object added
      */
-    int add(T entry);
+    boolean add(T entry) throws SQLException;
     /**
      * Removes a single object of type T from the database by id
-     * @param id id of te entry to be removed from the database
+     * @param id id of the entry to be removed from the database
      */
     boolean delete (int id);
     /**
      * Updates a single object of type T from the database by id
      * @param id id of the entry to be removed from the database
      */
-    void update (int id);
+    boolean update (int id);
 
 }
