@@ -76,6 +76,10 @@ public class TableViewController {
     @FXML
     public void onUploadSourcePressed() {}
 
+    /**
+     * Sets up each row or cell of the table. Makes it so each row has the ability to be double-clicked and the fills the table
+     * with wine data
+     */
     public void setupRows() {
         mainTableView.setRowFactory(tv -> {
             TableRow<Wine> row = new TableRow<>();
@@ -100,6 +104,9 @@ public class TableViewController {
         mainTableView.setItems(wines);
     }
 
+    /**
+     * Sets up columns with the values which they will be getting
+     */
     public void setupColumns() {
         NameCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("name"));
         WineryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("winery"));
