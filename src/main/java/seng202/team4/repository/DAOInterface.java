@@ -27,7 +27,7 @@ public interface DAOInterface<T> {
      * Removes a single object of type T from the database by id
      * @param id id of te entry to be removed from the database
      */
-    void delete (int id);
+    boolean delete (int id);
     /**
      * Updates a single object of type T from the database by id
      * @param id id of the entry to be removed from the database
