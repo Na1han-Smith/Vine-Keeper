@@ -107,6 +107,7 @@ public class MainPageController {
             } else if (controller instanceof TableViewController tableViewController) {
                 tableViewController.setMainPageController(this);  // Needs MainPageController to run new entry scene
             } else if (controller instanceof IndividualWineController individualWineController) {
+                individualWineController.setMainPageController(this);
                 individualWineController.setLabels(individualWine);
             }
             pagePane.setCenter(content);
