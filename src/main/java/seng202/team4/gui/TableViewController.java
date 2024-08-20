@@ -85,6 +85,7 @@ public class TableViewController {
             row.setOnMouseClicked(event -> {
                 if (event.getClickCount() == 2 && (! row.isEmpty())) {
                     Wine rowData = row.getItem();
+                    mainPageController.optionsBar.setVisible(false);
                     mainPageController.setWine(rowData);
                     mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
                 }
