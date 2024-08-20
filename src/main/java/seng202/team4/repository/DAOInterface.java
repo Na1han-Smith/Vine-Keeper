@@ -7,7 +7,7 @@ import java.util.List;
 public interface DAOInterface<T> {
 
     /**
-     * Gets a batch of objects of type T from the database by id
+     * Gets a batch of objects of type T from the database
      * @param parameters List of strings where each entry is a parameter
      * @return Object of type T that has id given
      */
@@ -22,16 +22,16 @@ public interface DAOInterface<T> {
      * @param entry an entry for the database of type T
      * @return id of the object added
      */
-    int add(T entry);
+    boolean add(T entry);
     /**
      * Removes a single object of type T from the database by id
      * @param id id of te entry to be removed from the database
      */
-    void delete (int id);
+    boolean delete (int id);
     /**
      * Updates a single object of type T from the database by id
      * @param id id of the entry to be removed from the database
      */
-    void update (int id);
+    boolean update (int id);
 
 }

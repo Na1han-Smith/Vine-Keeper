@@ -13,7 +13,11 @@ public class WineDAO implements DAOInterface{
     public List getBatch(List parameters) {
         return null;
     }
-
+    /**
+     * Concrete implementation of the getOne method defined in the wineDAO
+     * @param id the unique id of the item to be returned from the database
+     * @return wine the Wine data transfer object
+     */
     @Override
     public Wine getOne(int id) {
         String sql = "SELECT * FROM wine WHERE id=?";
@@ -46,17 +50,17 @@ public class WineDAO implements DAOInterface{
     }
 
     @Override
-    public int add(Object entry) {
-        return 0;
+    public boolean add(Object entry) {
+        return false;
     }
 
     @Override
-    public void delete(int id) {
-
+    public boolean delete(int id) {
+        return false;
     }
 
     @Override
-    public void update(int id) {
-
+    public boolean update(int id) {
+        return false;
     }
 }
