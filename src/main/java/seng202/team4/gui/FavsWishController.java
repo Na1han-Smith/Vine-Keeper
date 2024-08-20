@@ -7,8 +7,6 @@ import javafx.scene.text.Text;
 public class FavsWishController {
 
     @FXML
-    public Text favsWishLabel;
-    @FXML
     public Text numFavsWishLabel;
     @FXML
     public Text windowLabel;
@@ -25,7 +23,6 @@ public class FavsWishController {
             windowTitle = "Wishlist";
         }
         // Update the UI elements
-        favsWishLabel.setText(windowTitle);
         windowLabel.setText(windowTitle);
         numFavsWishLabel.setText("-1");  // Default value, shows that real number is not yet implemented
     }
