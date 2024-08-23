@@ -1,5 +1,8 @@
 package seng202.team4.repository;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import seng202.team4.App;
 import seng202.team4.models.Wine;
 
 import java.sql.*;
@@ -7,22 +10,23 @@ import java.util.Arrays;
 import java.util.List;
 
 public class WineDAO implements DAOInterface<Wine>{
+    private static final Logger log = LogManager.getLogger(WineDAO.class);
     DatabaseManager manager = DatabaseManager.getInstance();
     @Override
     public List getBatch(List parameters) {
         return null;
     }
+
     /**
      * Concrete implementation of the getOne method defined in the wineDAO
      * @param id the unique id of the item to be returned from the database
      * @return wine the Wine data transfer object
      */
     @Override
-    public Wine getOne(int id) {
+    public Wine getOne(int id)  {
         String sql = "SELECT * FROM wine WHERE id=?";
-        try {
-            Connection conn = manager.connect("jdbc:sqlite:./src/main/resources/wine.db");
-            PreparedStatement pstmt = conn.prepareStatement(sql);
+        try (Connection conn = manager.connect("jdbc:sqlite:./src/main/resources/wine.db");
+             PreparedStatement pstmt = conn.prepareStatement(sql)){
             pstmt.setInt(1, id);
             ResultSet rs = pstmt.executeQuery();
             while (rs.next()) {
@@ -38,12 +42,11 @@ public class WineDAO implements DAOInterface<Wine>{
                 List<String> taster = Arrays.asList("test taster the taste tester");
 
                 Wine wine = new Wine(name, variety, score, price, country, region, winery, description, awards, score, taster);
-                manager.closeConnection(conn);
                 return wine;
-
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            log.error("Error occurred while retrieving wine record with ID " + id, e);
+
         }
         return null;
     }
@@ -54,11 +57,9 @@ public class WineDAO implements DAOInterface<Wine>{
      * @return boolean of whether the current row is detected to be inserted
      */
     @Override
-    public boolean add(Wine entry) throws SQLException {
+    public boolean add(Wine entry){
 
-        try {
-            // Initialise a connection
-            Connection conn = manager.connect("jdbc:sqlite:./src/main/resources/wine.db");
+        try (Connection conn = manager.connect("jdbc:sqlite:./src/main/resources/wine.db")){
             // Declare arrays storing warehouse names and capacities
             var names = new String[]{"name", "description", "awards", "country", "region", "variety", "points", "price", "winery"};
 
@@ -89,28 +90,32 @@ public class WineDAO implements DAOInterface<Wine>{
                     // Could return or log the ID
                 }
             }
-
             // If at least one row was inserted, returns true
             return rowsAffected > 0;
 
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            log.error("Error occurred while adding a new entry", e); // TODO show this wasn't complete on the add entry page
         }
+        return false;
     }
 
+    /**
+     * Deletes a single entry of type Wine from the SQL's database by id
+     * @param id id of the wine to be deleted
+     * @return boolean of whether the current row is detected to be deleted
+     */
     @Override
     public boolean delete(int id) {
         String sql = "DELETE FROM wine WHERE id=?";
-        try {
-            Connection conn = manager.connect("jdbc:sqlite:./src/main/resources/wine.db");
-            PreparedStatement pstmt = conn.prepareStatement(sql);
+        try (Connection conn = manager.connect("jdbc:sqlite:./src/main/resources/wine.db");
+             PreparedStatement pstmt = conn.prepareStatement(sql)){
             pstmt.setInt(1, id);
             ResultSet rs = pstmt.executeQuery();
-            manager.closeConnection(conn);
             return rs.rowDeleted();
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            log.error("Error occurred while deleting wine record with ID " + id, e); // TODO display message to user
         }
+        return false;
     }
 
     @Override

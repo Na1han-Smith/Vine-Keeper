@@ -17,19 +17,14 @@ public class DatabaseManager {
         Connection conn = null;
         try {
             conn = DriverManager.getConnection(url);
-            System.out.println("Connection Successful");
             return conn;
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
     }
-    public void closeConnection(Connection conn) {
-        try {
-            conn.close();
-            System.out.println("Connection Closed Successfully");
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+
+    public void resetDB(){
+
     }
 
 }

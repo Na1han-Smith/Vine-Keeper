@@ -22,10 +22,6 @@ public class App {
      * @param args program arguments from command line
      */
     public static void main(String[] args) {
-        WineService wineService = new WineService();
-        Wine wine = wineService.getOne(3);
-        System.out.println(wine);
-
         MainWindow.main(args);
     }
 }
