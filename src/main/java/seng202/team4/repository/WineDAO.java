@@ -11,7 +11,7 @@ import java.util.List;
 
 public class WineDAO implements DAOInterface<Wine>{
     private static final Logger log = LogManager.getLogger(WineDAO.class);
-    DatabaseManager manager = DatabaseManager.getInstance();
+    DatabaseManager manager = DatabaseManager.getInstance(false);
     @Override
     public List getBatch(List parameters) {
         return null;
@@ -25,7 +25,7 @@ public class WineDAO implements DAOInterface<Wine>{
     @Override
     public Wine getOne(int id)  {
         String sql = "SELECT * FROM wine WHERE id=?";
-        try (Connection conn = manager.connect("jdbc:sqlite:./src/main/resources/wine.db");
+        try (Connection conn = manager.connect();
              PreparedStatement pstmt = conn.prepareStatement(sql)){
             pstmt.setInt(1, id);
             ResultSet rs = pstmt.executeQuery();
@@ -59,7 +59,7 @@ public class WineDAO implements DAOInterface<Wine>{
     @Override
     public boolean add(Wine entry){
 
-        try (Connection conn = manager.connect("jdbc:sqlite:./src/main/resources/wine.db")){
+        try (Connection conn = manager.connect()){
             // Declare arrays storing warehouse names and capacities
             var names = new String[]{"name", "description", "awards", "country", "region", "variety", "points", "price", "winery"};
 
@@ -107,7 +107,7 @@ public class WineDAO implements DAOInterface<Wine>{
     @Override
     public boolean delete(int id) {
         String sql = "DELETE FROM wine WHERE id=?";
-        try (Connection conn = manager.connect("jdbc:sqlite:./src/main/resources/wine.db");
+        try (Connection conn = manager.connect();
              PreparedStatement pstmt = conn.prepareStatement(sql)){
             pstmt.setInt(1, id);
             ResultSet rs = pstmt.executeQuery();

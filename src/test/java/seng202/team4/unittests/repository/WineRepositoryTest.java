@@ -1,8 +1,10 @@
 package seng202.team4.unittests.repository;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import seng202.team4.models.Wine;
+import seng202.team4.repository.DatabaseManager;
 import seng202.team4.repository.WineDAO;
 
 import java.sql.SQLException;
@@ -13,11 +15,17 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class WineRepositoryTest {
-    public WineDAO wineDAO;
-
+     static WineDAO wineDAO;
+     static DatabaseManager databaseManager;
+    @BeforeAll
+    public static void setup(){
+        wineDAO = new WineDAO();
+        databaseManager = DatabaseManager.getInstance(true);
+    }
     @BeforeEach
     public void setupTest() {
-        wineDAO = new WineDAO();
+        databaseManager.resetDB();
+        databaseManager.populateDB();
     }
 
     @Test
