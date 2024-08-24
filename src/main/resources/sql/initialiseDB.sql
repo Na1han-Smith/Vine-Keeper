@@ -1,16 +1,10 @@
 -- Drop tables if they already exist
 DROP TABLE IF EXISTS "JudgedBy";
---SPLIT
 DROP TABLE IF EXISTS "Location";
---SPLIT
 DROP TABLE IF EXISTS "Taster";
---SPLIT
 DROP TABLE IF EXISTS "TastingNote";
---SPLIT
 DROP TABLE IF EXISTS "WineAwards";
---SPLIT
 DROP TABLE IF EXISTS "WineTable";
---SPLIT
 
 -- Create tables if they do not already exist
 CREATE TABLE IF NOT EXISTS "JudgedBy" (
@@ -20,7 +14,6 @@ CREATE TABLE IF NOT EXISTS "JudgedBy" (
                                           FOREIGN KEY("WineID") REFERENCES "WineTable"("ID"),
     FOREIGN KEY("Taster_ID") REFERENCES "Taster"("ID")
     );
---SPLIT
 
 CREATE TABLE IF NOT EXISTS "Location" (
                                           "LocID" INTEGER,
@@ -28,14 +21,12 @@ CREATE TABLE IF NOT EXISTS "Location" (
                                           "Region" TEXT NOT NULL,
                                           PRIMARY KEY("LocID")
     );
---SPLIT
 
 CREATE TABLE IF NOT EXISTS "Taster" (
                                         "ID" INTEGER,
-                                        "Name" TEXT,
+                                        "TasterName" TEXT,
                                         PRIMARY KEY("ID")
     );
---SPLIT
 
 CREATE TABLE IF NOT EXISTS "TastingNote" (
                                              "Tasting_Note_ID" INTEGER,
@@ -44,14 +35,12 @@ CREATE TABLE IF NOT EXISTS "TastingNote" (
                                              FOREIGN KEY("Wine_ID") REFERENCES "WineTable"("ID"),
     PRIMARY KEY("Tasting_Note_ID")
     );
---SPLIT
 
 CREATE TABLE IF NOT EXISTS "WineAwards" (
                                             "Wine_ID" INTEGER,
                                             "Award" TEXT,
                                             PRIMARY KEY("Wine_ID", "Award")
     );
---SPLIT
 
 CREATE TABLE IF NOT EXISTS "WineTable" (
                                            "ID" INTEGER NOT NULL,

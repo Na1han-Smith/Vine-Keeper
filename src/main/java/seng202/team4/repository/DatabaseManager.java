@@ -1,5 +1,8 @@
 package seng202.team4.repository;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -12,6 +15,8 @@ import java.sql.*;
 public class DatabaseManager {
     private String url;
     private static DatabaseManager instance;
+    private static final Logger log = LogManager.getLogger(DatabaseManager.class);
+
     private DatabaseManager(boolean testing){
         if (testing){
             url = "jdbc:sqlite:./src/test/resources/testDB.db";
@@ -38,51 +43,59 @@ public class DatabaseManager {
             conn = DriverManager.getConnection(url);
             return conn;
         } catch (SQLException e) {
-            // log the error as connection failed
+            log.error("Error connecting to database " + url, e);
         }
         return conn;
-    }
-    public void populateDB(){
-        try {
-            InputStream inputStream = getClass().getResourceAsStream("/sql/populate.sql");
-            executeSQL(inputStream);
-        } catch (NullPointerException e){
-            // log the error
-        }
     }
     public void resetDB(){
         try {
             InputStream inputStream = getClass().getResourceAsStream("/sql/initialiseDB.sql");
             executeSQL(inputStream);
+            log.debug("Database Reset Successful");
         } catch (NullPointerException e){
-            // log the error
+            log.error("Error resetting database", e);
+
         }
     }
-    public void executeSQL(InputStream script){
+    public void populateDB(){
+        try {
+            InputStream inputStream = getClass().getResourceAsStream("/sql/populate.sql");
+            executeSQL(inputStream);
+            log.debug("Database population successful");
+        } catch (NullPointerException e){
+            log.error("Error populating test database", e);
+        }
+    }
+    public void executeSQL(InputStream script) {
         StringBuilder exeStatement = new StringBuilder("");
         String line;
-        try (Connection conn =  connect();
-             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(script))){
-            while ((line = bufferedReader.readLine()) != null){
-                if (line.isEmpty() || line.startsWith("--")){
-                    if (line.contentEquals("--SPLIT")) {
-                        try {
-                            Statement statement = conn.createStatement();
-                            statement.execute(exeStatement.toString());
-                        } catch (SQLException e) {
-                            // log this exception as an error executing the sql statement
-                        } finally {
-                            exeStatement.setLength(0);
-                        }
+        try (Connection conn = connect();
+             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(script))) {
+            while ((line = bufferedReader.readLine()) != null) {
+                line = line.trim();
+                if (line.isEmpty() || line.startsWith("--")) {
+                    continue;  // Skip empty lines or lines starting with comments
+                }
+
+                exeStatement.append(line);
+                if (line.endsWith(";")) {
+                    try {
+                        Statement statement = conn.createStatement();
+                        statement.execute(exeStatement.toString());
+                    } catch (SQLException e) {
+                        log.error("Error executing the SQL statement " + exeStatement, e);
+                    } finally {
+                        exeStatement.setLength(0);
                     }
-                } else {
-                    exeStatement.append(line);
                 }
             }
-        } catch (SQLException e){
-            // Log this as an error connecting to the database
-        } catch (IOException e){
-            // log this an error reading input from the sql file
+
+        } catch (SQLException e) {
+            log.error("Error connecting to database when running script", e);
+        } catch (IOException e) {
+            log.error("Error reading input from the sql file", e);
+
         }
     }
+
 }

@@ -34,7 +34,7 @@ public class WineRepositoryTest {
         awards.add("Nelson Wine Award");
         List<String> taster = new ArrayList<>();
         taster.add("Sam Kim");
-        Wine entry = new Wine("Seifried Pinot Noir", "Pinot Noir", 2023, 14.99, "New Zealand", "Nelson", "Seifried", "The palate is smooth, supple and gentle with restrained berry fruits and gentle savoury oak spice notes, leaving a long generous finish on the palate.",awards, 91, taster);
+        Wine entry = new Wine("Seifried Pinot Noir", "Pinot Noir", 2023, 14.99, "New Zealand", "Nelson", "Seifried", "The palate is smooth, supple and gentle with restrained berry fruits and gentle savoury oak spice notes, leaving a long generous finish on the palate.",awards, 91, taster, null);
         assertTrue(wineDAO.add(entry));
     }
     @Test

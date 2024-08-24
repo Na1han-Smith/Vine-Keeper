@@ -14,10 +14,11 @@ public class Wine {
     private List<String> awards;
     private int score;
     private List<String> taster;
+    private String note;
 
     public Wine(String name, String variety, int vintage, double price, String country,
                 String region, String winery, String description,
-                List<String> awards, int score, List<String> taster) {
+                List<String> awards, int score, List<String> taster, String note) {
         this.name = name;
         this.variety = variety;
         this.vintage = vintage;
@@ -29,6 +30,7 @@ public class Wine {
         this.awards = awards;
         this.score = score;
         this.taster = taster;
+        this.note = note;
     }
 
     public String getName() {

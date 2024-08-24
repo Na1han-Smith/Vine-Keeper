@@ -15,7 +15,7 @@ public class WineDAO implements DAOInterface<Wine>{
     @Override
     public List getBatch(List parameters) {
         return null;
-    }
+    } // this is only used for populating the table?
 
     /**
      * Concrete implementation of the getOne method defined in the wineDAO
@@ -24,24 +24,43 @@ public class WineDAO implements DAOInterface<Wine>{
      */
     @Override
     public Wine getOne(int id)  {
-        String sql = "SELECT * FROM wine WHERE id=?";
+        String sql = "SELECT * " +
+                "FROM WineTable join main.JudgedBy JB on WineTable.ID = JB.WineID " +
+                "join main.TastingNote TN on WineTable.ID = TN.Wine_ID " +
+                "join main.Location L on L.LocID = WineTable.LocID " +
+                "join main.Taster T on T.ID = JB.Taster_ID " +
+                "join main.WineAwards WA on WineTable.ID = WA.Wine_ID " +
+                "WHERE WineTable.ID=?";
         try (Connection conn = manager.connect();
              PreparedStatement pstmt = conn.prepareStatement(sql)){
             pstmt.setInt(1, id);
             ResultSet rs = pstmt.executeQuery();
             while (rs.next()) {
-                String name = rs.getString("name");
-                String variety = rs.getString("variety");
-                int score = rs.getInt("points");
-                float price = (float) rs.getDouble("price");
-                String country = rs.getString("country");
-                String region = rs.getString("region");
-                String winery = rs.getString("winery");
-                String description = rs.getString("description");
-                List<String> awards = Arrays.asList(rs.getString("awards").split(","));
-                List<String> taster = Arrays.asList("test taster the taste tester");
+                String name = rs.getString("Name");
+                String variety = rs.getString("Variety");
+                int score = rs.getInt("Score"); // this will need to be changed to a list
+                int vintage = rs.getInt("Vintage");
+                float price = (float) rs.getDouble("Price");
+                String country = rs.getString("Country");
+                String region = rs.getString("Region");
+                String winery = rs.getString("Winery");
+                String description = rs.getString("Description");
+                List<String> awards = Arrays.asList(rs.getString("Award")); // need to figure out how to get the all of the awards
+                List<String> taster = Arrays.asList(rs.getString("TasterName")); // same here
+                String note =  rs.getString("Note");
 
-                Wine wine = new Wine(name, variety, score, price, country, region, winery, description, awards, score, taster);
+                Wine wine = new Wine(name,
+                        variety,
+                        vintage,
+                        price,
+                        country,
+                        region,
+                        winery,
+                        description,
+                        awards,
+                        score,
+                        taster,
+                        note);
                 return wine;
             }
         } catch (SQLException e) {
@@ -63,7 +82,7 @@ public class WineDAO implements DAOInterface<Wine>{
             // Declare arrays storing warehouse names and capacities
             var names = new String[]{"name", "description", "awards", "country", "region", "variety", "points", "price", "winery"};
 
-            String sql = "INSERT INTO wine (name, description, awards, country, region, variety, points, price,  winery) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            String sql = "INSERT INTO WineTable (name, description, awards, country, region, variety, points, price,  winery) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)";
             PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
 
             String awardsList = String.join(", ", entry.getAwards());
