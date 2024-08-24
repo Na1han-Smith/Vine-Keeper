@@ -6,6 +6,7 @@ import seng202.team4.App;
 import seng202.team4.models.Wine;
 
 import java.sql.*;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -24,45 +25,69 @@ public class WineDAO implements DAOInterface<Wine>{
      */
     @Override
     public Wine getOne(int id)  {
-        String sql = "SELECT * " +
-                "FROM WineTable join main.JudgedBy JB on WineTable.ID = JB.WineID " +
-                "join main.TastingNote TN on WineTable.ID = TN.Wine_ID " +
+        String sql = "SELECT ID, Name, Vintage, Variety, Price, Winery, Wishlisted, Favourited, Description, Country, Region, Note, Score, TName, Award " +
+                "FROM WineTable " +
+                "LEFT join main.JudgedBy JB on WineTable.ID = JB.WineID " +
+                "LEFT join main.TastingNote TN on WineTable.ID = TN.Wine_ID " +
                 "join main.Location L on L.LocID = WineTable.LocID " +
-                "join main.Taster T on T.ID = JB.Taster_ID " +
-                "join main.WineAwards WA on WineTable.ID = WA.Wine_ID " +
+                "join main.Taster T on T.Taster_ID = JB.Taster_ID " +
+                "LEFT join main.WineAwards WA on WineTable.ID = WA.Wine_ID " +
                 "WHERE WineTable.ID=?";
         try (Connection conn = manager.connect();
              PreparedStatement pstmt = conn.prepareStatement(sql)){
             pstmt.setInt(1, id);
             ResultSet rs = pstmt.executeQuery();
-            while (rs.next()) {
-                String name = rs.getString("Name");
-                String variety = rs.getString("Variety");
-                int score = rs.getInt("Score"); // this will need to be changed to a list
-                int vintage = rs.getInt("Vintage");
-                float price = (float) rs.getDouble("Price");
-                String country = rs.getString("Country");
-                String region = rs.getString("Region");
-                String winery = rs.getString("Winery");
-                String description = rs.getString("Description");
-                List<String> awards = Arrays.asList(rs.getString("Award")); // need to figure out how to get the all of the awards
-                List<String> taster = Arrays.asList(rs.getString("TasterName")); // same here
-                String note =  rs.getString("Note");
 
-                Wine wine = new Wine(name,
-                        variety,
-                        vintage,
-                        price,
-                        country,
-                        region,
-                        winery,
-                        description,
-                        awards,
-                        score,
-                        taster,
-                        note);
-                return wine;
+            Wine wine = null;
+            List<Integer> scores = new ArrayList<>();
+            List<String> tasters = new ArrayList<>();
+            List<String> awards = new ArrayList<>();
+            while (rs.next()) {
+                if (wine == null){
+                    String name = rs.getString("Name");
+                    String variety = rs.getString("Variety");
+                    int vintage = rs.getInt("Vintage");
+                    float price = (float) rs.getDouble("Price");
+                    String country = rs.getString("Country");
+                    String region = rs.getString("Region");
+                    String winery = rs.getString("Winery");
+                    String description = rs.getString("Description");
+                    String note =  rs.getString("Note");
+
+                    wine = new Wine(name,
+                            variety,
+                            vintage,
+                            price,
+                            country,
+                            region,
+                            winery,
+                            description,
+                            awards,
+                            scores,
+                            tasters,
+                            note);
+                }
+
+                // Accumulate awards, scores, and tasters
+                String award = rs.getString("Award");
+                if (award != null && !awards.contains(award)) {
+                    awards.add(award);
+                }
+                int score = rs.getInt("Score");
+                String taster = rs.getString("TName");
+                if (!tasters.contains(taster)) {
+                    scores.add(score);
+                    tasters.add(taster);
+                }
+
             }
+            if (wine != null) {
+                wine.setAwards(awards);
+                wine.setScores(scores);
+                wine.setTasters(tasters);
+            }
+            log.debug(wine);
+            return wine;
         } catch (SQLException e) {
             log.error("Error occurred while retrieving wine record with ID " + id, e);
 
@@ -94,7 +119,7 @@ public class WineDAO implements DAOInterface<Wine>{
             stmt.setString(4, entry.getCountry());
             stmt.setString(5, entry.getRegion());
             stmt.setString(6, entry.getVariety());
-            stmt.setInt(7, entry.getScore());
+//            stmt.setInt(7, entry.getScore());  TODO add this back in when you have changed to the new schema
             stmt.setDouble(8, entry.getPrice());
             stmt.setString(9, entry.getWinery());
 

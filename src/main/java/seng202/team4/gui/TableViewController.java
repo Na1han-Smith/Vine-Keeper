@@ -9,6 +9,7 @@ import javafx.scene.layout.BorderPane;
 import seng202.team4.models.Wine;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class TableViewController {
     @FXML
@@ -99,8 +100,8 @@ public class TableViewController {
         tasters.add("Jeff Jones");
         tasters.add("Bob Brookes");
         ObservableList<Wine> wines = FXCollections.observableArrayList(
-                new Wine("Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards,89,tasters),
-                new Wine("Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, 84, tasters));
+                new Wine("Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards, List.of(89),tasters, "note"),
+                new Wine("Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, List.of(84), tasters, "note"));
         mainTableView.setItems(wines);
     }
 

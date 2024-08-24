@@ -69,7 +69,7 @@ public class IndividualWineController {
         String priceString = String.valueOf(price);
         priceLabel.setText("$" + priceString);
 
-        int score = wine.getScore();
+        List<Integer> score = wine.getScores(); // fix this now that
         String scoreString = String.valueOf(score);
         scoreLabel.setText("Score: "+ scoreString);
 
@@ -80,7 +80,7 @@ public class IndividualWineController {
         }
         awardsLabel.setText(awardsText.toString());
 
-        List<String> tasters = wine.getTaster();
+        List<String> tasters = wine.getTasters();
         StringBuilder tastersText = new StringBuilder();
         for (String taster:tasters) {
             tastersText.append(taster).append("\n");

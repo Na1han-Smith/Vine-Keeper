@@ -19,9 +19,9 @@ public class DatabaseManager {
 
     private DatabaseManager(boolean testing){
         if (testing){
-            url = "jdbc:sqlite:./src/test/resources/testDB.db";
+            url = "jdbc:sqlite:./src/test/resources/DBwNoData.db";
         } else {
-            url = "jdbc:sqlite:./src/main/resources/wine.db";
+            url = "jdbc:sqlite:./src/main/resources/DBwTestData.db";
             // check if the file already exists
             // if it doesn't create db file
             // call resetDB

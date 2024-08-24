@@ -12,13 +12,13 @@ public class Wine {
     private String winery;
     private String description;
     private List<String> awards;
-    private int score;
+    private List<Integer> score;
     private List<String> taster;
     private String note;
 
     public Wine(String name, String variety, int vintage, double price, String country,
                 String region, String winery, String description,
-                List<String> awards, int score, List<String> taster, String note) {
+                List<String> awards, List<Integer> score, List<String> taster, String note) {
         this.name = name;
         this.variety = variety;
         this.vintage = vintage;
@@ -105,19 +105,19 @@ public class Wine {
         this.awards = awards;
     }
 
-    public int getScore() {
+    public List<Integer> getScores() {
         return score;
     }
 
-    public void setScore(int score) {
+    public void setScores(List<Integer> score) {
         this.score = score;
     }
 
-    public List<String> getTaster() {
+    public List<String> getTasters() {
         return taster;
     }
 
-    public void setTaster(List<String> taster) {
+    public void setTasters(List<String> taster) {
         this.taster = taster;
     }
 
