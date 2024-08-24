@@ -7,6 +7,7 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.BorderPane;
 import seng202.team4.models.Wine;
+import seng202.team4.repository.DatabaseManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,6 +62,7 @@ public class TableViewController {
      */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
+        DatabaseManager databaseManager = DatabaseManager.getInstance(false);
         setupRows();
         setupColumns();
     }

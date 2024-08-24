@@ -52,7 +52,6 @@ public class IndividualWineController {
      */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
-        DatabaseManager databaseManager = DatabaseManager.getInstance(false);
     }
 
     /**
