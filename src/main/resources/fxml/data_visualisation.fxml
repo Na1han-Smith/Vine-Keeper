@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.RowConstraints?>
+
+<AnchorPane prefHeight="510.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/21.0.1"
+            xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.DataVisualisationController">
+   <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="510.0"
+               prefWidth="1200.0" style="-fx-background-color: WHITE;">
+      <left>
+         <GridPane BorderPane.alignment="CENTER">
+            <columnConstraints>
+               <ColumnConstraints hgrow="SOMETIMES" maxWidth="192.0" minWidth="10.0" prefWidth="192.0"/>
+               <ColumnConstraints hgrow="SOMETIMES" maxWidth="94.0" minWidth="8.0" prefWidth="8.0"/>
+            </columnConstraints>
+            <rowConstraints>
+               <RowConstraints maxHeight="169.0" minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES"/>
+               <RowConstraints maxHeight="326.0" minHeight="10.0" prefHeight="326.0" vgrow="SOMETIMES"/>
+               <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES"/>
+            </rowConstraints>
+            <MenuButton mnemonicParsing="false" text="Graph Settings" GridPane.rowIndex="1"
+                        GridPane.valignment="TOP">
+               <items>
+                  <MenuItem mnemonicParsing="false" text="Action 1"/>
+                  <MenuItem mnemonicParsing="false" text="Action 2"/>
+               </items>
+               <GridPane.margin>
+                  <Insets left="30.0" top="25.0"/>
+               </GridPane.margin>
+            </MenuButton>
+            <CheckBox mnemonicParsing="false" text="Legend" GridPane.rowIndex="1" GridPane.valignment="TOP">
+               <GridPane.margin>
+                  <Insets left="40.0" top="140.0"/>
+               </GridPane.margin>
+            </CheckBox>
+            <CheckBox mnemonicParsing="false" text="Gridlines" GridPane.rowIndex="1" GridPane.valignment="TOP">
+               <GridPane.margin>
+                  <Insets left="40.0" top="105.0"/>
+               </GridPane.margin>
+            </CheckBox>
+            <CheckBox mnemonicParsing="false" text="Show labels" GridPane.rowIndex="1" GridPane.valignment="TOP">
+               <GridPane.margin>
+                  <Insets left="40.0" top="70.0"/>
+               </GridPane.margin>
+            </CheckBox>
+         </GridPane>
+      </left>
+      <center>
+         <GridPane BorderPane.alignment="CENTER">
+            <columnConstraints>
+               <ColumnConstraints hgrow="SOMETIMES" maxWidth="790.0" minWidth="10.0" prefWidth="790.0"/>
+               <ColumnConstraints hgrow="SOMETIMES" maxWidth="493.0" minWidth="10.0" prefWidth="210.0"/>
+            </columnConstraints>
+            <rowConstraints>
+               <RowConstraints maxHeight="165.0" minHeight="0.0" prefHeight="0.0" vgrow="SOMETIMES"/>
+               <RowConstraints maxHeight="453.0" minHeight="10.0" prefHeight="453.0" vgrow="SOMETIMES"/>
+               <RowConstraints maxHeight="96.0" minHeight="0.0" prefHeight="0.0" vgrow="SOMETIMES"/>
+            </rowConstraints>
+            <BorderPane.margin>
+               <Insets top="50.0"/>
+            </BorderPane.margin>
+            <TabPane prefHeight="448.0" prefWidth="622.0" tabClosingPolicy="UNAVAILABLE" GridPane.rowIndex="1">
+               <Tab text="Line Chart">
+                  <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0"/>
+               </Tab>
+               <Tab text="Pie Chart">
+                  <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0"/>
+               </Tab>
+               <Tab text="Bar Chart">
+                  <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="422.0" prefWidth="706.0">
+                     <ImageView blendMode="SCREEN" fitHeight="199.0" fitWidth="554.0" layoutX="31.0"
+                                layoutY="26.0" pickOnBounds="true" preserveRatio="true">
+                        <Image url="@../images/graph.png"/>
+                     </ImageView>
+                     <Label layoutX="190.0" layoutY="225.0" prefHeight="140.0" prefWidth="573.0"
+                            text="&quot;Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.&quot;"
+                            wrapText="true"/>
+                     <MenuButton layoutX="27.0" layoutY="258.0" mnemonicParsing="false" text="Field 1">
+                        <items>
+                           <MenuItem mnemonicParsing="false" text="Action 1"/>
+                           <MenuItem mnemonicParsing="false" text="Action 2"/>
+                        </items>
+                        <padding>
+                           <Insets right="60.0"/>
+                        </padding>
+                     </MenuButton>
+                     <MenuButton layoutX="27.0" layoutY="305.0" mnemonicParsing="false" text="Field 2">
+                        <items>
+                           <MenuItem mnemonicParsing="false" text="Action 1"/>
+                           <MenuItem mnemonicParsing="false" text="Action 2"/>
+                        </items>
+                        <padding>
+                           <Insets right="60.0"/>
+                        </padding>
+                     </MenuButton>
+                  </AnchorPane>
+               </Tab>
+            </TabPane>
+         </GridPane>
+      </center>
+   </BorderPane>
+</AnchorPane>

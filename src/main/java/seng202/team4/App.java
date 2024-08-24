@@ -1,27 +1,21 @@
 package seng202.team4;
 
-import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import seng202.team4.gui.MainWindow;
-import seng202.team4.models.Wine;
-import seng202.team4.repository.DatabaseManager;
-import seng202.team4.repository.WineDAO;
-import seng202.team4.services.WineService;
+import javafx.application.Application;
 
 /**
- * Default entry point class
- * @author seng202 teaching team
+ * Basic wrapper class for running FXML application
  */
 public class App {
     private static final Logger log = LogManager.getLogger(App.class);
 
     /**
-     * Entry point which runs the javaFX application
-     * Also shows off some different logging levels
-     * @param args program arguments from command line
+     * Method to run the application
+     * @param args command line arguments
      */
     public static void main(String[] args) {
-        MainWindow.main(args);
+        log.info("Running application...");
+        Application.launch(MainWindow.class, args);
     }
 }
