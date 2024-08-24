@@ -3,12 +3,7 @@ package seng202.team4.repository;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.net.ConnectException;
-import java.security.PublicKey;
+import java.io.*;
 import java.sql.*;
 
 
@@ -22,10 +17,20 @@ public class DatabaseManager {
             url = "jdbc:sqlite:./src/test/resources/DBwNoData.db";
         } else {
             url = "jdbc:sqlite:./src/main/resources/DBwTestData.db";
-            // check if the file already exists
-            // if it doesn't create db file
-            // call resetDB
-            // call the method to read the data from te csv
+            if (!checkDatabaseExists(url)){
+                createDBFile();
+                resetDB();
+                populateDB(); // TODO change this to whatever we are going to do to handle the rest of the data
+            }
+        }
+
+    }
+
+    private void createDBFile() {
+        try (Connection ignored = DriverManager.getConnection(url)) {
+            log.info("New Database File Created");
+        } catch (SQLException e) {
+            log.error("Error Creating Database File",e);
         }
 
     }
@@ -35,6 +40,10 @@ public class DatabaseManager {
             instance = new DatabaseManager(testing);
         }
         return instance;
+    }
+    private boolean checkDatabaseExists(String url){
+        File f = new File(url.substring(12));
+        return f.exists();
     }
 
     public Connection connect(){
