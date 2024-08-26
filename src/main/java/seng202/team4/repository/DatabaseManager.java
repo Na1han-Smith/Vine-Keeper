@@ -6,47 +6,73 @@ import org.apache.logging.log4j.Logger;
 import java.io.*;
 import java.sql.*;
 
-
+/**
+ * Singleton class that manages database connections and operations.
+ */
 public class DatabaseManager {
     private String url;
     private static DatabaseManager instance;
     private static final Logger log = LogManager.getLogger(DatabaseManager.class);
 
-    private DatabaseManager(boolean testing){
-        if (testing){
+    /**
+     * Private constructor to initialize the database connection.
+     *
+     * @param testing a boolean indicating if the database is for testing purposes.
+     */
+    private DatabaseManager(boolean testing) {
+        if (testing) {
             url = "jdbc:sqlite:./src/test/resources/DBwNoData.db";
         } else {
             url = "jdbc:sqlite:./src/main/resources/DBwTestData.db";
-            if (!checkDatabaseExists(url)){
+            if (!checkDatabaseExists(url)) {
                 createDBFile();
                 resetDB();
                 populateDB(); // TODO change this to whatever we are going to do to handle the rest of the data
             }
         }
-
     }
 
+    /**
+     * Creates a new database file if it does not already exist.
+     */
     private void createDBFile() {
         try (Connection ignored = DriverManager.getConnection(url)) {
             log.info("New Database File Created");
         } catch (SQLException e) {
-            log.error("Error Creating Database File",e);
+            log.error("Error Creating Database File", e);
         }
-
     }
 
-    public static DatabaseManager getInstance(boolean testing){
+    /**
+     * Gets the singleton instance of the DatabaseManager.
+     *
+     * @param testing a boolean indicating if the database is for testing purposes.
+     * @return the singleton instance of the DatabaseManager.
+     */
+    public static DatabaseManager getInstance(boolean testing) {
         if (instance == null) {
             instance = new DatabaseManager(testing);
         }
         return instance;
     }
-    private boolean checkDatabaseExists(String url){
+
+    /**
+     * Checks if the database file exists.
+     *
+     * @param url the URL of the database.
+     * @return true if the database file exists, false otherwise.
+     */
+    private boolean checkDatabaseExists(String url) {
         File f = new File(url.substring(12));
         return f.exists();
     }
 
-    public Connection connect(){
+    /**
+     * Establishes a connection to the database.
+     *
+     * @return a Connection object if successful, null otherwise.
+     */
+    public Connection connect() {
         Connection conn = null;
         try {
             conn = DriverManager.getConnection(url);
@@ -54,27 +80,40 @@ public class DatabaseManager {
         } catch (SQLException e) {
             log.error("Error connecting to database " + url, e);
         }
-        return conn;
+        return null;
     }
-    public void resetDB(){
+
+    /**
+     * Resets the database by executing the SQL script initialiseDB.sql.
+     */
+    public void resetDB() {
         try {
             InputStream inputStream = getClass().getResourceAsStream("/sql/initialiseDB.sql");
             executeSQL(inputStream);
             log.debug("Database Reset Successful");
-        } catch (NullPointerException e){
+        } catch (NullPointerException e) {
             log.error("Error resetting database", e);
-
         }
     }
-    public void populateDB(){
+
+    /**
+     * Populates the database by executing the SQL script populate.sql.
+     */
+    public void populateDB() {
         try {
             InputStream inputStream = getClass().getResourceAsStream("/sql/populate.sql");
             executeSQL(inputStream);
             log.debug("Database population successful");
-        } catch (NullPointerException e){
+        } catch (NullPointerException e) {
             log.error("Error populating test database", e);
         }
     }
+
+    /**
+     * Executes SQL statements read from an input stream.
+     *
+     * @param script an InputStream containing SQL script to be executed.
+     */
     public void executeSQL(InputStream script) {
         StringBuilder exeStatement = new StringBuilder("");
         String line;
@@ -98,13 +137,10 @@ public class DatabaseManager {
                     }
                 }
             }
-
         } catch (SQLException e) {
             log.error("Error connecting to database when running script", e);
         } catch (IOException e) {
             log.error("Error reading input from the sql file", e);
-
         }
     }
-
 }

@@ -1,5 +1,4 @@
 package seng202.team4.repository;
-
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import seng202.team4.App;
@@ -10,13 +9,16 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * An implementation of the DAOInterface designed to access and manipulate database information related to a Wine
+ * */
 public class WineDAO implements DAOInterface<Wine>{
     private static final Logger log = LogManager.getLogger(WineDAO.class);
     DatabaseManager manager = DatabaseManager.getInstance(false);
     @Override
     public List getBatch(List parameters) {
         return null;
-    } // this is only used for populating the table?
+    }
 
     /**
      * Concrete implementation of the getOne method defined in the wineDAO
@@ -32,18 +34,21 @@ public class WineDAO implements DAOInterface<Wine>{
                 "join main.Location L on L.LocID = WineTable.LocID " +
                 "join main.Taster T on T.Taster_ID = JB.Taster_ID " +
                 "LEFT join main.WineAwards WA on WineTable.ID = WA.Wine_ID " +
-                "WHERE WineTable.ID=?";
+                "WHERE WineTable.ID=?"; // joining all the tables to access their attributes
+
         try (Connection conn = manager.connect();
              PreparedStatement pstmt = conn.prepareStatement(sql)){
             pstmt.setInt(1, id);
             ResultSet rs = pstmt.executeQuery();
 
             Wine wine = null;
+            // initialising the lists to store the tasters, score and awards
             List<Integer> scores = new ArrayList<>();
             List<String> tasters = new ArrayList<>();
             List<String> awards = new ArrayList<>();
             while (rs.next()) {
                 if (wine == null){
+                    // Collect the none list attributes
                     String name = rs.getString("Name");
                     String variety = rs.getString("Variety");
                     int vintage = rs.getInt("Vintage");
@@ -54,6 +59,7 @@ public class WineDAO implements DAOInterface<Wine>{
                     String description = rs.getString("Description");
                     String note =  rs.getString("Note");
 
+                    // Set non list attributes
                     wine = new Wine(name,
                             variety,
                             vintage,
@@ -68,7 +74,7 @@ public class WineDAO implements DAOInterface<Wine>{
                             note);
                 }
 
-                // Accumulate awards, scores, and tasters
+                // adds new award/taster/score if it hasn't been seen
                 String award = rs.getString("Award");
                 if (award != null && !awards.contains(award)) {
                     awards.add(award);
@@ -81,16 +87,15 @@ public class WineDAO implements DAOInterface<Wine>{
                 }
 
             }
+            // set the wines awards, tasters and scores attributes to aggregated values
             if (wine != null) {
                 wine.setAwards(awards);
                 wine.setScores(scores);
                 wine.setTasters(tasters);
             }
-            log.debug(wine);
             return wine;
         } catch (SQLException e) {
             log.error("Error occurred while retrieving wine record with ID " + id, e);
-
         }
         return null;
     }
