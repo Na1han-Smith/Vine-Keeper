@@ -96,7 +96,7 @@ public class TableViewController {
         ArrayList<String> tasters = new ArrayList<>();
         awards.add("Gold Star");
         awards.add("Silver medal");
-        tasters.add("Jeff Jones");
+        awards.add("Bronze");
         tasters.add("Bob Brookes");
         ObservableList<Wine> wines = FXCollections.observableArrayList(
                 new Wine("Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards,89,tasters),

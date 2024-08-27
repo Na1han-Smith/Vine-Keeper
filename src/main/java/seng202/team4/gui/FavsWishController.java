@@ -14,7 +14,9 @@ public class FavsWishController {
     private Text numFavsWishLabel;
     @FXML
     private Text windowLabel;
+    @FXML
     private TableView mainTableView;
+    @FXML
     private TableColumn<Wine, String> NameCol;
     @FXML
     private TableColumn<Wine, String> WineryCol;
