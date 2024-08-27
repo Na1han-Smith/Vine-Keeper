@@ -70,7 +70,7 @@ public class TableViewController {
      */
     @FXML
     private void onAddEntryPressed() {
-        mainPageController.setMainDisplay("/fxml/add_entry.fxml", AddEntryController.class);
+        mainPageController.launchAddEntryPage();
     }
     @FXML
     public void onUploadSourcePressed() {}
