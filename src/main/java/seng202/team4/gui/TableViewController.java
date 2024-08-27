@@ -109,13 +109,36 @@ public class TableViewController {
      */
     public void setupColumns() {
         NameCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("name"));
+        NameCol.setResizable(false);
+        NameCol.setReorderable(false);
+
         WineryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("winery"));
+        WineryCol.setResizable(false);
+        WineryCol.setReorderable(false);
+
         VarietyCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("variety"));
+        VarietyCol.setResizable(false);
+        VarietyCol.setReorderable(false);
+
         VintageCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("vintage"));
+        VintageCol.setResizable(false);
+        VintageCol.setReorderable(false);
+
         CountryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("country"));
+        CountryCol.setResizable(false);
+        CountryCol.setReorderable(false);
+
         RegionCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("region"));
+        RegionCol.setResizable(false);
+        RegionCol.setReorderable(false);
+
         PriceCol.setCellValueFactory(new PropertyValueFactory<Wine, Double>("price"));
+        PriceCol.setResizable(false);
+        PriceCol.setReorderable(false);
+
         ScoreCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("score"));
+        ScoreCol.setResizable(false);
+        ScoreCol.setReorderable(false);
     }
 
 }
