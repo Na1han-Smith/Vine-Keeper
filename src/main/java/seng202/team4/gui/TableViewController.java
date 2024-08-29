@@ -63,7 +63,6 @@ public class TableViewController {
         this.mainPageController = mainPageController;
         setupRows();
         setupColumns();
-
     }
 
     /**
@@ -77,14 +76,19 @@ public class TableViewController {
     @FXML
     public void onUploadSourcePressed() {}
 
+    /**
+     * Sets up each row or cell of the table. Makes it so each row has the ability to be double-clicked and the fills the table
+     * with wine data
+     */
     public void setupRows() {
         mainTableView.setRowFactory(tv -> {
             TableRow<Wine> row = new TableRow<>();
             row.setOnMouseClicked(event -> {
                 if (event.getClickCount() == 2 && (! row.isEmpty())) {
                     Wine rowData = row.getItem();
+                    mainPageController.optionsBar.setVisible(false);
                     mainPageController.setWine(rowData);
-                    mainPageController.setMainDisplay("/fxml/individual_wine_screen.fxml", IndividualWineController.class);
+                    mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
                 }
             });
             return row;
@@ -101,6 +105,9 @@ public class TableViewController {
         mainTableView.setItems(wines);
     }
 
+    /**
+     * Sets up columns with the values which they will be getting
+     */
     public void setupColumns() {
         NameCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("name"));
         WineryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("winery"));

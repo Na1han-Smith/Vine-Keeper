@@ -107,6 +107,7 @@ public class MainPageController {
             } else if (controller instanceof TableViewController tableViewController) {
                 tableViewController.setMainPageController(this);  // Needs MainPageController to run new entry scene
             } else if (controller instanceof IndividualWineController individualWineController) {
+                individualWineController.setMainPageController(this);
                 individualWineController.setLabels(individualWine);
             }
             pagePane.setCenter(content);
@@ -121,44 +122,52 @@ public class MainPageController {
      */
     @FXML
     private void onWineGuidePressed() {
+        optionsBar.setVisible(false);
         setMainDisplay("/fxml/wine_guide.fxml", WineGuideController.class);
     }
 
     @FXML
     private void onVinekeeperPressed() {
+        optionsBar.setVisible(false);
         setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
     }
 
     @FXML
     private void onFavouritesIconPressed() {
+        optionsBar.setVisible(false);
         isFavourites = true;
         setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
     }
 
     @FXML
     private void onWishlistIconPressed() {
+        optionsBar.setVisible(false);
         isFavourites = false;
         setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
     }
 
     @FXML
     private void onHomePressed() {
+        optionsBar.setVisible(false);
         setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
     }
 
     @FXML
     private void onTastingNotesPressed() {
+        optionsBar.setVisible(false);
         setMainDisplay("/fxml/tasting_notes.fxml", TastingNotesController.class);
     }
 
     @FXML
     private void onFavouritesPressed() {
+        optionsBar.setVisible(false);
         isFavourites = true;
         setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
     }
 
     @FXML
     private void onWishlistPressed() {
+        optionsBar.setVisible(false);
         isFavourites = false;
         setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
     }
@@ -178,7 +187,10 @@ public class MainPageController {
     private void onMapPressed() {}
 
     @FXML
-    private void onGraphPressed() {}
+    private void onGraphPressed() {
+        optionsBar.setVisible(false);
+        setMainDisplay("/fxml/data_visualisation.fxml", DataVisualisationController.class);
+    }
 
     public void setWine(Wine wine) {
         this.individualWine = wine;

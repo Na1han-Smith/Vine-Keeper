@@ -1,13 +1,24 @@
 package seng202.team4.gui;
 
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import seng202.team4.models.Wine;
 
 import java.util.List;
 
 public class IndividualWineController {
+    public ImageView starImage;
+    public ImageView heartImage;
+    public Button editNotesButton;
+    @FXML
+    private ToggleButton wishlistButton;
+    @FXML
+    private ToggleButton favouritesButton;
     @FXML
     private Label vintageLabel;
     @FXML
@@ -29,7 +40,7 @@ public class IndividualWineController {
     @FXML
     private Label tastingNotesLabel;
     @FXML
-    private Button editNotesButton;
+    private Button tastingNotesButton;
     @FXML
     private Label wineName;
     private MainPageController mainPageController;
@@ -42,6 +53,10 @@ public class IndividualWineController {
         this.mainPageController = mainPageController;
     }
 
+    /**
+     * Sets labels with the details from the selected win
+     * @param wine wine object which was double-clicked on in a table
+     */
     public void setLabels(Wine wine) {
         wineName.setText(wine.getName());
         int vintage = wine.getVintage();
@@ -49,23 +64,50 @@ public class IndividualWineController {
         vintageLabel.setText(vintageString);
         locationLabel.setText(wine.getWinery() + " - " + wine.getRegion() + " " + wine.getCountry());
         descriptionText.setText(wine.getDescription());
+
         double price = wine.getPrice();
         String priceString = String.valueOf(price);
         priceLabel.setText("$" + priceString);
-        int score = wine.getVintage();
+
+        int score = wine.getScore();
         String scoreString = String.valueOf(score);
-        scoreLabel.setText(scoreString);
+        scoreLabel.setText("Score: "+ scoreString);
+
         List<String> awards = wine.getAwards();
-        String awardsText = "";
+        StringBuilder awardsText = new StringBuilder();
         for (String award:awards) {
-            awardsText += award + "\n";
+            awardsText.append(award).append("\n");
         }
-        awardsLabel.setText(awardsText);
+        awardsLabel.setText(awardsText.toString());
+
         List<String> tasters = wine.getTaster();
-        String tastersText = "";
+        StringBuilder tastersText = new StringBuilder();
         for (String taster:tasters) {
-            tastersText += taster + "\n";
+            tastersText.append(taster).append("\n");
         }
-        tastersLabel.setText(tastersText);
+        tastersLabel.setText(tastersText.toString());
+    }
+    @FXML
+    private void onTastingNotesPressed(ActionEvent actionEvent){
+        mainPageController.optionsBar.setVisible(false);
+        mainPageController.setMainDisplay("/fxml/tasting_notes.fxml", TastingNotesController.class);
+    }
+    @FXML
+    private void onWishlistPressed(ActionEvent actionEvent) {
+
+        if (wishlistButton.isSelected()) {
+            starImage.setImage(new Image("/images/star-filled.png"));
+        } else {
+            starImage.setImage(new Image("/images/star.png"));
+        }
+
+    }
+    @FXML
+    private void onFavouritesPressed(ActionEvent actionEvent) {
+        if (favouritesButton.isSelected()) {
+            heartImage.setImage(new Image("/images/heart-filled.png"));
+        } else {
+            heartImage.setImage(new Image("/images/heart.png"));
+        }
     }
 }
