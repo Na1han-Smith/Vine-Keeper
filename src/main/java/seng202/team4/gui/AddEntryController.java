@@ -234,7 +234,7 @@ public class AddEntryController {
             return false;
         } else {
             Pattern p = Pattern.compile("[0-9]"); // matches numbers only
-            // Create a matcher from the pattern and the text from the text field
+            // Create a matcher from the pattern and the text from the stext field
             Matcher m = p.matcher(field.getText());
             boolean error = false;
             if (!m.find() || (Integer.parseInt(field.getText()) > 100) || (Integer.parseInt(field.getText()) < 0)) { // true if any non-letter characters are found
