@@ -71,7 +71,7 @@ public class TableViewController {
      */
     @FXML
     private void onAddEntryPressed() {
-        mainPageController.setMainDisplay("/fxml/add_entry.fxml", AddEntryController.class);
+        mainPageController.launchAddEntryPage();
     }
     @FXML
     public void onUploadSourcePressed() {}
@@ -97,7 +97,7 @@ public class TableViewController {
         ArrayList<String> tasters = new ArrayList<>();
         awards.add("Gold Star");
         awards.add("Silver medal");
-        tasters.add("Jeff Jones");
+        awards.add("Bronze");
         tasters.add("Bob Brookes");
         ObservableList<Wine> wines = FXCollections.observableArrayList(
                 new Wine("Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards, List.of(89),tasters),
@@ -110,13 +110,36 @@ public class TableViewController {
      */
     public void setupColumns() {
         NameCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("name"));
+        NameCol.setResizable(false);
+        NameCol.setReorderable(false);
+
         WineryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("winery"));
+        WineryCol.setResizable(false);
+        WineryCol.setReorderable(false);
+
         VarietyCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("variety"));
+        VarietyCol.setResizable(false);
+        VarietyCol.setReorderable(false);
+
         VintageCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("vintage"));
+        VintageCol.setResizable(false);
+        VintageCol.setReorderable(false);
+
         CountryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("country"));
+        CountryCol.setResizable(false);
+        CountryCol.setReorderable(false);
+
         RegionCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("region"));
+        RegionCol.setResizable(false);
+        RegionCol.setReorderable(false);
+
         PriceCol.setCellValueFactory(new PropertyValueFactory<Wine, Double>("price"));
+        PriceCol.setResizable(false);
+        PriceCol.setReorderable(false);
+
         ScoreCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("score"));
+        ScoreCol.setResizable(false);
+        ScoreCol.setReorderable(false);
     }
 
 }

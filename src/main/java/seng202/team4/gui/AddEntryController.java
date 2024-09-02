@@ -74,15 +74,15 @@ public class AddEntryController {
     public List<String> awardsList;
     public List<String> tastersList;
     public List<Integer> scoresList;
+    private MainPageController mainPageController;
 
     /**
-     * Constructor
-     * @param gameManager class containing launch and close FXML methods
+     * Sets up the mainPageController instance
+     * @param mainPageController instance of mainPageController required to inject addEntry and upload into the scene
      */
-//    public SetupScreenController(GameManager gameManager) {
-//        this.gameManager = gameManager;
-//        this.gameEnvironment = this.gameManager.getGameEnvironment();
-//    }
+    public void setMainPageController(MainPageController mainPageController) {
+        this.mainPageController = mainPageController;
+    }
     /**
      * Initializes setup screen
      */
@@ -107,9 +107,18 @@ public class AddEntryController {
             }
         }
     }
-
+    /**
+     * Handles the action event to stop the Add Entry process and return to the main table view.
+     * <p>
+     * This method resets the main page and then displays the table view.
+     * </p>
+     *
+     * @param actionEvent The action event that triggered this method.
+     */
     @FXML
     private void stopAddEntry(ActionEvent actionEvent) {
+        mainPageController.resetMainPage();
+        mainPageController.setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
     }
     @FXML
     private void addEntry(ActionEvent actionEvent) {

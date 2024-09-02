@@ -1,11 +1,16 @@
 package seng202.team4.gui;
 
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
@@ -70,9 +75,13 @@ public class MainPageController {
     public Button homeButton;
     @FXML
     public GridPane optionsBar;
+    public AnchorPane headerBar;
+    public BorderPane outerPagePane;
     @FXML
     private BorderPane pagePane;
     private boolean isFavourites;
+    private Node originalCenter;
+    private Node originalTop;
 
     private ArrayList<Wine> wines = new ArrayList<Wine>();
 
@@ -114,6 +123,47 @@ public class MainPageController {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    /**
+     * Displays the Add Entry page by loading its FXML and setting its controller.
+     * <p>
+     * This method hides the original content of the {@link BorderPane} and replaces it with the
+     * Add Entry page content. It also stores the current top and center regions of the {@link BorderPane}
+     * to restore later.
+     * </p>
+     *
+     * @throws IOException If loading the FXML file fails.
+     */
+    void launchAddEntryPage(){
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/add_entry.fxml"));
+            Pane addEntryContent = loader.load();
+            AddEntryController addEntryController = loader.getController();
+            addEntryController.setMainPageController(this);
+
+            originalTop = outerPagePane.getTop();
+            originalCenter = outerPagePane.getCenter();
+            outerPagePane.getChildren().clear();
+            outerPagePane.getChildren().add(addEntryContent);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Resets the main page to its original state by restoring the previously stored layout.
+     * <p>
+     * This method clears the current content of the {@link BorderPane} and restores the original
+     * top and center regions. It also makes the header bar visible again.
+     * </p>
+     */
+    public void resetMainPage() {
+        outerPagePane.getChildren().clear();
+        outerPagePane.setTop(originalTop);
+        outerPagePane.setCenter(originalCenter);
+        headerBar.setVisible(true);
     }
 
     /**

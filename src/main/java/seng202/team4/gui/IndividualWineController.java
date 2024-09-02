@@ -10,6 +10,7 @@ import javafx.scene.image.ImageView;
 import seng202.team4.models.Wine;
 
 import java.util.List;
+import java.util.StringJoiner;
 
 public class IndividualWineController {
     public ImageView starImage;
@@ -34,7 +35,7 @@ public class IndividualWineController {
     @FXML
     private Label scoreLabel;
     @FXML
-    private Label tastersLabel;
+    private Label tasterLabel;
     @FXML
     private Label awardsLabel;
     @FXML
@@ -74,18 +75,18 @@ public class IndividualWineController {
         scoreLabel.setText("Score: "+ scoreString);
 
         List<String> awards = wine.getAwards();
-        StringBuilder awardsText = new StringBuilder();
-        for (String award:awards) {
-            awardsText.append(award).append("\n");
+        StringJoiner awardsText = new StringJoiner(", ");
+        for (String award : awards) {
+            awardsText.add(award);
         }
         awardsLabel.setText(awardsText.toString());
 
         List<String> tasters = wine.getTaster();
-        StringBuilder tastersText = new StringBuilder();
+        StringJoiner tastersText = new StringJoiner(", ");
         for (String taster:tasters) {
-            tastersText.append(taster).append("\n");
+            tastersText.add(taster);
         }
-        tastersLabel.setText(tastersText.toString());
+        tasterLabel.setText(tastersText.toString());
     }
     @FXML
     private void onTastingNotesPressed(ActionEvent actionEvent){
