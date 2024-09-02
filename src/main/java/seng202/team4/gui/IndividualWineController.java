@@ -70,7 +70,7 @@ public class IndividualWineController {
         String priceString = String.valueOf(price);
         priceLabel.setText("$" + priceString);
 
-        int score = wine.getScore();
+        List<Integer> score = wine.getScores();
         String scoreString = String.valueOf(score);
         scoreLabel.setText("Score: "+ scoreString);
 
