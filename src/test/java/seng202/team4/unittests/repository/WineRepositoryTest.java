@@ -47,4 +47,10 @@ public class WineRepositoryTest {
         Wine wine = wineDAO.getOne(100);
         assertNull(wine);
     }
+    @Test
+    public void testDelete() {
+        int id = 15;
+        boolean result = wineDAO.delete(id);
+        assertTrue(result);
+    }
 }

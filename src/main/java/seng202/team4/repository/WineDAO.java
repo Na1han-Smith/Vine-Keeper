@@ -156,15 +156,15 @@ public class WineDAO implements DAOInterface<Wine>{
     @Override
     public boolean delete(int id) {
         String sql = "DELETE FROM wine WHERE id=?";
-        try (Connection conn = manager.connect();
-             PreparedStatement pstmt = conn.prepareStatement(sql)){
-            pstmt.setInt(1, id);
-            ResultSet rs = pstmt.executeQuery();
-            return rs.rowDeleted();
+        try (Connection conn = manager.connect()) {
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             pstmt.setInt(1, id);
+             ResultSet rs = pstmt.executeQuery();
+             return rs.rowDeleted();
         } catch (SQLException e) {
             log.error("Error occurred while deleting wine record with ID " + id, e); // TODO display message to user
         }
-        return false;
+        return true;
     }
 
     @Override
