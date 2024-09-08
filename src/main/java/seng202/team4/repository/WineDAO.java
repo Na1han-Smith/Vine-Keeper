@@ -1,12 +1,10 @@
 package seng202.team4.repository;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import seng202.team4.App;
 import seng202.team4.models.Wine;
 
 import java.sql.*;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -110,29 +108,106 @@ public class WineDAO implements DAOInterface<Wine>{
 
         try (Connection conn = manager.connect()){
             // Declare arrays storing warehouse names and capacities
-            var names = new String[]{"name", "description", "awards", "country", "region", "variety", "points", "price", "winery"};
+            var names = new String[]{
+                    "name",
+                    "variety",
+                    "vintage",
+                    "price",
+                    "country",
+                    "region",
+                    "winery",
+                    "description",
+                    "awards",
+                    "scores",
+                    "tasters",
+                    "note"
+            };
 
-            String sql = "INSERT INTO WineTable (name, description, awards, country, region, variety, points, price,  winery) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)";
-            PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            // Add to Location table
+            String sqlLocation = "INSERT INTO Location (country, region) VALUES (?, ?)";
+            PreparedStatement stmtLocation = conn.prepareStatement(sqlLocation, Statement.RETURN_GENERATED_KEYS);
+            stmtLocation.setString(1, entry.getCountry());
+            stmtLocation.setString(2, entry.getRegion());
+            stmtLocation.executeUpdate();
+
+            // Retrieve key of added location entry to add to WineTable
+            ResultSet locKeys = stmtLocation.getGeneratedKeys();
+            int locID = -1;
+            if (locKeys.next()) {
+                locID = locKeys.getInt(1);
+            }
+
+            // Insert into WineTable
+            String sqlWine = "INSERT INTO WineTable (name, vintage, variety, price, winery, wishlisted, favourited, description, locID) VALUES(?,?,?,?,?,?,?,?,?)";
+            PreparedStatement stmtWine = conn.prepareStatement(sqlWine, Statement.RETURN_GENERATED_KEYS);
 
             String awardsList = String.join(", ", entry.getAwards());
 
-            // Set fields of the wine entry
-            stmt.setString(1, entry.getName());
-            stmt.setString(2, entry.getDescription());
-            stmt.setString(3, awardsList); // TEST THIS
-            stmt.setString(4, entry.getCountry());
-            stmt.setString(5, entry.getRegion());
-            stmt.setString(6, entry.getVariety());
-//            stmt.setInt(7, entry.getScore());  TODO add this back in when you have changed to the new schema
-            stmt.setDouble(8, entry.getPrice());
-            stmt.setString(9, entry.getWinery());
+            // Set fields of the WineTable entry
+            stmtWine.setString(1, entry.getName());
+            stmtWine.setInt(2, entry.getVintage());
+            stmtWine.setString(3, entry.getVariety());
+            stmtWine.setDouble(4, entry.getPrice());
+            stmtWine.setString(5, entry.getWinery());
+            stmtWine.setBoolean(6, false); // Set wishlist bool
+            stmtWine.setBoolean(7, false); // Set favourite bool
+            stmtWine.setString(8, entry.getDescription());
+            stmtWine.setInt(9, locID);
 
             // Execute update and check the number of affected rows
-            int rowsAffected = stmt.executeUpdate();
+            int rowsAffected = stmtWine.executeUpdate();
+
+            // Add to WineAwards table
+            String sqlAwards = "INSERT INTO WineAwards (award) VALUES (?)";
+            PreparedStatement stmtAwards = conn.prepareStatement(sqlAwards, Statement.RETURN_GENERATED_KEYS);
+
+            // Loop through list of awards, inserting each as a new entry into WineAwards table
+            for (String award : entry.getAwards()) {
+                stmtAwards.setString(1, award);
+                stmtAwards.executeUpdate();
+            }
+
+            // Add to Taster table
+            String sqlTaster = "INSERT INTO Taster (tname) VALUES (?)";
+            PreparedStatement stmtTaster = conn.prepareStatement(sqlTaster, Statement.RETURN_GENERATED_KEYS);
+
+            for (String tname : entry.getTasters()) {
+                stmtTaster.setString(1, tname);
+                stmtTaster.executeUpdate();
+            }
+
+            // Add to JudgedBy table
+            String sqlJudgedBy = "INSERT INTO JudgedBy (wineID, score, tasterId) VALUES (?, ?, ?)";
+            PreparedStatement stmtJudgedBy = conn.prepareStatement(sqlJudgedBy, Statement.RETURN_GENERATED_KEYS);
+
+            // Retrieve wineID and tasterID keys to add to JudgedBy
+            ResultSet wineKeys = stmtWine.getGeneratedKeys();
+            ResultSet tasterKeys = stmtTaster.getGeneratedKeys();
+            int wineID = -1;
+            int tasterID = -1;
+            if (wineKeys.next()) {
+                wineID = wineKeys.getInt(1);
+            }
+            if (tasterKeys.next()) {
+                tasterID = tasterKeys.getInt(1);
+            }
+            stmtJudgedBy.setInt(1, wineID);
+            stmtJudgedBy.setInt(3, tasterID);
+
+            for (int score : entry.getScores()) {
+                stmtJudgedBy.setInt(2, score);
+                stmtJudgedBy.executeUpdate();
+            }
+
+            // Add to TastingNote
+            String sqlTastingNote = "INSERT INTO TastingNote (note, wineID) VALUES (?, ?, ?)";
+            PreparedStatement stmtTastingNote = conn.prepareStatement(sqlTastingNote, Statement.RETURN_GENERATED_KEYS);
+
+            stmtTastingNote.setString(1, entry.getNote());
+            stmtTastingNote.setInt(2, wineID);
 
             // Retrieve any generated keys
-            try (ResultSet rs = stmt.getGeneratedKeys()) {
+            try (ResultSet rs = stmtWine.getGeneratedKeys()) {
                 if (rs.next()) {
                     // Use rs.getGeneratedKeys() if you need the generated key
                     int generatedId = rs.getInt(1);
