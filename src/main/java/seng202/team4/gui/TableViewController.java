@@ -9,6 +9,7 @@ import javafx.scene.layout.BorderPane;
 import seng202.team4.models.Wine;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class TableViewController {
     @FXML
@@ -62,7 +63,6 @@ public class TableViewController {
         this.mainPageController = mainPageController;
         setupRows();
         setupColumns();
-
     }
 
     /**
@@ -71,19 +71,24 @@ public class TableViewController {
      */
     @FXML
     private void onAddEntryPressed() {
-        mainPageController.setMainDisplay("/fxml/add_entry.fxml", AddEntryController.class);
+        mainPageController.launchAddEntryPage();
     }
     @FXML
     public void onUploadSourcePressed() {}
 
+    /**
+     * Sets up each row or cell of the table. Makes it so each row has the ability to be double-clicked and the fills the table
+     * with wine data
+     */
     public void setupRows() {
         mainTableView.setRowFactory(tv -> {
             TableRow<Wine> row = new TableRow<>();
             row.setOnMouseClicked(event -> {
                 if (event.getClickCount() == 2 && (! row.isEmpty())) {
                     Wine rowData = row.getItem();
+                    mainPageController.optionsBar.setVisible(false);
                     mainPageController.setWine(rowData);
-                    mainPageController.setMainDisplay("/fxml/individual_wine_screen.fxml", IndividualWineController.class);
+                    mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
                 }
             });
             return row;
@@ -92,23 +97,49 @@ public class TableViewController {
         ArrayList<String> tasters = new ArrayList<>();
         awards.add("Gold Star");
         awards.add("Silver medal");
-        tasters.add("Jeff Jones");
+        awards.add("Bronze");
         tasters.add("Bob Brookes");
         ObservableList<Wine> wines = FXCollections.observableArrayList(
-                new Wine("Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards,89,tasters),
-                new Wine("Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, 84, tasters));
+                new Wine("Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards, List.of(89),tasters),
+                new Wine("Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, List.of(84), tasters));
         mainTableView.setItems(wines);
     }
 
+    /**
+     * Sets up columns with the values which they will be getting
+     */
     public void setupColumns() {
         NameCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("name"));
+        NameCol.setResizable(false);
+        NameCol.setReorderable(false);
+
         WineryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("winery"));
+        WineryCol.setResizable(false);
+        WineryCol.setReorderable(false);
+
         VarietyCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("variety"));
+        VarietyCol.setResizable(false);
+        VarietyCol.setReorderable(false);
+
         VintageCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("vintage"));
+        VintageCol.setResizable(false);
+        VintageCol.setReorderable(false);
+
         CountryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("country"));
+        CountryCol.setResizable(false);
+        CountryCol.setReorderable(false);
+
         RegionCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("region"));
+        RegionCol.setResizable(false);
+        RegionCol.setReorderable(false);
+
         PriceCol.setCellValueFactory(new PropertyValueFactory<Wine, Double>("price"));
+        PriceCol.setResizable(false);
+        PriceCol.setReorderable(false);
+
         ScoreCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("score"));
+        ScoreCol.setResizable(false);
+        ScoreCol.setReorderable(false);
     }
 
 }
