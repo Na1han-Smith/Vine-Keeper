@@ -70,7 +70,6 @@ public class AddEntryController {
     private List<TextField> scores;
     private List<TextField> tasters;
     private List<TextField> awards;
-    private List<List<TextField>> fields;
     public List<String> awardsList;
     public List<String> tastersList;
     public List<Integer> scoresList;
@@ -96,15 +95,26 @@ public class AddEntryController {
         scores = List.of(scoreTextField1, scoreTextField2, scoreTextField3, scoreTextField4, scoreTextField5);
         tasters = List.of(taster1TextField, taster2TextField, taster3TextField, taster4TextField, taster5TextField);
         awards = List.of(award1TextField, award2TextField, award3TextField, award4TextField, award5TextField);
-        fields = List.of(scores, tasters, awards);
-        for (int i = 0; i < 3; i++) {
-            List<TextField> fieldList = fields.get(i);
-            for (int j = 0; j < 4; j++) {
-                int finalJ = j;
-                fieldList.get(finalJ).setOnKeyPressed(event -> {
-                    fieldList.get(finalJ +1).setDisable(false);
-                });
-            }
+        for (int j = 0; j < 4; j++) {
+            int finalJ = j;
+            awards.get(finalJ).setOnKeyPressed(event -> {
+                awards.get(finalJ +1).setDisable(false);
+            });
+        }
+        for (int j = 0; j < 4; j++) {
+            int finalJ = j;
+            scores.get(finalJ).setOnKeyPressed(event -> {
+                if (!scores.get(finalJ).getText().equals("") && !tasters.get(finalJ).getText().equals("")) {
+                    scores.get(finalJ + 1).setDisable(false);
+                    tasters.get(finalJ + 1).setDisable(false);
+                }
+            });
+            tasters.get(finalJ).setOnKeyPressed(event -> {
+                if (!scores.get(finalJ).getText().equals("") && !tasters.get(finalJ).getText().equals("")) {
+                    scores.get(finalJ + 1).setDisable(false);
+                    tasters.get(finalJ + 1).setDisable(false);
+                }
+            });
         }
     }
     /**
