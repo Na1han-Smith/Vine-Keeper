@@ -56,9 +56,12 @@ public class WineDAO implements DAOInterface<Wine>{
                     String winery = rs.getString("Winery");
                     String description = rs.getString("Description");
                     String note =  rs.getString("Note");
+                    int wishlisted = rs.getInt("Wishlisted");
+                    int favourited = rs.getInt("Favoutited");
 
                     // Set non list attributes
-                    wine = new Wine(name,
+                    wine = new Wine(id,
+                            name,
                             variety,
                             vintage,
                             price,
@@ -69,7 +72,9 @@ public class WineDAO implements DAOInterface<Wine>{
                             awards,
                             scores,
                             tasters,
-                            note);
+                            note,
+                            wishlisted,
+                            favourited);
                 }
 
                 // adds new award/taster/score if it hasn't been seen
@@ -243,7 +248,39 @@ public class WineDAO implements DAOInterface<Wine>{
     }
 
     @Override
-    public boolean update(int id) {
+    public boolean update(int id, Wine entry) {
+        // SQL UPDATE statement with placeholders for parameters
+        String sql = "UPDATE WineTable " +
+                "SET Name = ?, Vintage = ?, Variety = ?, Price = ?, Winery = ?, Wishlisted = ?, Favourited = ?, Description = ?, Country = ?, Region = ?, Note = ? " +
+                "WHERE ID = ?";
+
+        try (Connection conn = manager.connect();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            // Set parameters for the SQL statement using values from the Wine object
+            pstmt.setString(1, entry.getName());
+            pstmt.setInt(2, entry.getVintage());
+            pstmt.setString(3, entry.getVariety());
+            pstmt.setDouble(4, entry.getPrice());
+            pstmt.setString(5, entry.getWinery());
+            pstmt.setInt(6, entry.getWishlisted());
+            pstmt.setInt(7, entry.getFavourited());
+            pstmt.setString(8, entry.getDescription());
+            pstmt.setString(9, entry.getCountry());
+            pstmt.setString(10, entry.getRegion());
+            pstmt.setString(11, entry.getNote());
+            // getScore
+            // getTasters
+            // getAwards
+            pstmt.setInt(13, id);
+
+            // Execute the update and check the number of affected rows
+            int rowsAffected = pstmt.executeUpdate();
+            return rowsAffected > 0;  // Return true if at least one row was updated
+
+        } catch (SQLException e) {
+            log.error("Error occurred while updating wine record with ID " + id, e);
+        }
         return false;
     }
 }

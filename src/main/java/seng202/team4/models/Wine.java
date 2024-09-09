@@ -15,10 +15,14 @@ public class Wine {
     private List<Integer> score;
     private List<String> taster;
     private String note;
+    private final int id;
+    private int wishlisted;
+    private int favourited;
 
-    public Wine(String name, String variety, int vintage, double price, String country,
+    public Wine(int id, String name, String variety, int vintage, double price, String country,
                 String region, String winery, String description,
-                List<String> awards, List<Integer> score, List<String> taster, String note) {
+                List<String> awards, List<Integer> score, List<String> taster, String note, int wishlisted, int favourited) {
+        this.id = id;
         this.name = name;
         this.variety = variety;
         this.vintage = vintage;
@@ -31,6 +35,11 @@ public class Wine {
         this.score = score;
         this.taster = taster;
         this.note = note;
+        this.wishlisted = wishlisted;
+        this.favourited = favourited;
+    }
+    public int getId() {
+        return id;
     }
 
     public String getName() {
@@ -127,6 +136,22 @@ public class Wine {
 
     public void setNote(String note) {
         this.note = note;
+    }
+
+    public int getWishlisted() {
+        return wishlisted;
+    }
+
+    public void setWishlisted(int wishlisted) {
+        this.wishlisted = wishlisted;
+    }
+
+    public int getFavourited() {
+        return wishlisted;
+    }
+
+    public void setFavourited(int favourited) {
+        this.favourited = favourited;
     }
 
     @Override

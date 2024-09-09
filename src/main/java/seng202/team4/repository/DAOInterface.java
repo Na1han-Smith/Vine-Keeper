@@ -33,6 +33,5 @@ public interface DAOInterface<T> {
      * Updates a single object of type T from the database by id
      * @param id id of the entry to be removed from the database
      */
-    boolean update (int id);
-
+    boolean update(int id, T entry);
 }
