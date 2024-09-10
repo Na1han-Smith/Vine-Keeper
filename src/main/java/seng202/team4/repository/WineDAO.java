@@ -235,7 +235,7 @@ public class WineDAO implements DAOInterface<Wine>{
      */
     @Override
     public boolean delete(int id) {
-        String sql = "DELETE FROM wine WHERE id=?";
+        String sql = "DELETE FROM WineTable WHERE id=?";
         try (Connection conn = manager.connect()) {
              PreparedStatement pstmt = conn.prepareStatement(sql);
              pstmt.setInt(1, id);

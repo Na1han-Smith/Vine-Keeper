@@ -115,11 +115,11 @@ public class Wine {
     }
 
     public List<Integer> getScores() {
-        return score;
+        return scores;
     }
 
     public void setScores(List<Integer> score) {
-        this.score = score;
+        this.scores = score;
     }
 
     public List<String> getTasters() {

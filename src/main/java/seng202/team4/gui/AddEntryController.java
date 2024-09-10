@@ -197,7 +197,7 @@ public class AddEntryController {
                     scoresList.add(Integer.parseInt(scores.get(i).getText()));
                 }
             }
-            Wine newEntry = new Wine(wineNameTextField.getText(),
+            Wine newEntry = new Wine(1, wineNameTextField.getText(), // Need to fix id
                     (String) varietyComboBox.getValue(),
                     (Integer) vintageComboBox.getValue(),
                     Double.parseDouble(priceTextField.getText()),
@@ -207,7 +207,10 @@ public class AddEntryController {
                     descriptionTextArea.getText(),
                     awardsList,
                     scoresList,
-                    tastersList);
+                    tastersList,
+                    "",
+                    1,
+                    1);
             //manager.closeAddEntryScreen();
         }
     }
