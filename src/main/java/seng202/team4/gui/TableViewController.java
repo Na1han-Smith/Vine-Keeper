@@ -1,5 +1,9 @@
 package seng202.team4.gui;
 
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -73,7 +77,7 @@ public class TableViewController {
      */
     @FXML
     private void onAddEntryPressed() {
-        mainPageController.setMainDisplay("/fxml/add_entry.fxml", AddEntryController.class);
+        mainPageController.launchAddEntryPage();
     }
     @FXML
     public void onUploadSourcePressed() {}
@@ -99,11 +103,11 @@ public class TableViewController {
         ArrayList<String> tasters = new ArrayList<>();
         awards.add("Gold Star");
         awards.add("Silver medal");
-        tasters.add("Jeff Jones");
+        awards.add("Bronze");
         tasters.add("Bob Brookes");
         ObservableList<Wine> wines = FXCollections.observableArrayList(
-                new Wine(3, "Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards, List.of(89),tasters, "note", 1, 1),
-                new Wine(4, "Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, List.of(84), tasters, "note", 1, 1));
+                new Wine("Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards, List.of(90, 85, 88),tasters),
+                new Wine("Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, List.of(84, 65, 73), tasters));
         mainTableView.setItems(wines);
     }
 
@@ -112,13 +116,40 @@ public class TableViewController {
      */
     public void setupColumns() {
         NameCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("name"));
+        NameCol.setResizable(false);
+        NameCol.setReorderable(false);
+
         WineryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("winery"));
+        WineryCol.setResizable(false);
+        WineryCol.setReorderable(false);
+
         VarietyCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("variety"));
+        VarietyCol.setResizable(false);
+        VarietyCol.setReorderable(false);
+
         VintageCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("vintage"));
+        VintageCol.setResizable(false);
+        VintageCol.setReorderable(false);
+
         CountryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("country"));
+        CountryCol.setResizable(false);
+        CountryCol.setReorderable(false);
+
         RegionCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("region"));
+        RegionCol.setResizable(false);
+        RegionCol.setReorderable(false);
+
         PriceCol.setCellValueFactory(new PropertyValueFactory<Wine, Double>("price"));
-        ScoreCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("score"));
+        PriceCol.setResizable(false);
+        PriceCol.setReorderable(false);
+
+        ScoreCol.setCellValueFactory(wines ->{
+            List<Integer> scores = wines.getValue().getScores();
+            Integer score = scores.stream().max(Integer::compareTo).get();
+            return (ObservableValue<Integer>) new SimpleObjectProperty<Integer>(score);
+        });
+        ScoreCol.setResizable(false);
+        ScoreCol.setReorderable(false);
     }
 
 }

@@ -13,9 +13,9 @@
 <?import javafx.scene.text.Font?>
 
 <fx:root prefHeight="600.0" prefWidth="1200.0" type="AnchorPane" xmlns="http://javafx.com/javafx/21.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.MainPageController">
-   <BorderPane maxHeight="-Infinity" maxWidth="1200.0" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1200.0" style="-fx-background-color: WHITE;">
+   <BorderPane fx:id="outerPagePane" maxHeight="-Infinity" maxWidth="1200.0" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1200.0" style="-fx-background-color: WHITE;">
       <top>
-         <AnchorPane prefHeight="90.0" prefWidth="1200.0" style="-fx-background-color: #cccfcd;" BorderPane.alignment="CENTER">
+         <AnchorPane fx:id="headerBar" prefHeight="90.0" prefWidth="1200.0" style="-fx-background-color: #cccfcd;" BorderPane.alignment="CENTER">
             <Button fx:id="wishlistIconButton" layoutX="1039.0" layoutY="25.0" mnemonicParsing="false" onAction="#onWishlistIconPressed" prefHeight="25.0" prefWidth="25.0" style="-fx-background-color: #cccfcd;">
                <padding>
                   <Insets top="-1.0" />

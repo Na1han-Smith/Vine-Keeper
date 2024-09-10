@@ -12,7 +12,7 @@ public class Wine {
     private String winery;
     private String description;
     private List<String> awards;
-    private List<Integer> score;
+    private List<Integer> scores;
     private List<String> taster;
     private String note;
     private final int id;
@@ -32,7 +32,7 @@ public class Wine {
         this.winery = winery;
         this.description = description;
         this.awards = awards;
-        this.score = score;
+        this.scores = scores;
         this.taster = taster;
         this.note = note;
         this.wishlisted = wishlisted;
@@ -166,7 +166,7 @@ public class Wine {
                 ", Winery='" + winery + '\'' +
                 ", Description='" + description + '\'' +
                 ", Awards=" + awards +
-                ", Score=" + score +
+                ", Scores=" + scores +
                 ", Taster=" + taster +
                 '}';
     }
