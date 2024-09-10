@@ -1,5 +1,9 @@
 package seng202.team4.gui;
 
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -100,8 +104,8 @@ public class TableViewController {
         awards.add("Bronze");
         tasters.add("Bob Brookes");
         ObservableList<Wine> wines = FXCollections.observableArrayList(
-                new Wine("Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards, List.of(89),tasters),
-                new Wine("Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, List.of(84), tasters));
+                new Wine("Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards, List.of(90, 85, 88),tasters),
+                new Wine("Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, List.of(84, 65, 73), tasters));
         mainTableView.setItems(wines);
     }
 
@@ -137,7 +141,11 @@ public class TableViewController {
         PriceCol.setResizable(false);
         PriceCol.setReorderable(false);
 
-        ScoreCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("score"));
+        ScoreCol.setCellValueFactory(wines ->{
+            List<Integer> scores = wines.getValue().getScores();
+            Integer score = scores.stream().max(Integer::compareTo).get();
+            return (ObservableValue<Integer>) new SimpleObjectProperty<Integer>(score);
+        });
         ScoreCol.setResizable(false);
         ScoreCol.setReorderable(false);
     }
