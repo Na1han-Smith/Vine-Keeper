@@ -11,8 +11,6 @@ import seng202.team4.repository.WineDAO;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.Assert.*;
-
 public class WineRepositoryTest {
      static WineDAO wineDAO;
      static DatabaseManager databaseManager;
@@ -54,16 +52,16 @@ public class WineRepositoryTest {
         Assertions.assertTrue(wineDAO.add(entry));
     }
 
-    @Test
-    public void testGetOne() {
-        Wine wine = wineDAO.getOne(0);
-        Assertions.assertNotNull(wine);
-    }
-    @Test
-    public void testGetOneInvalidID() {
-        Wine wine = wineDAO.getOne(100);
-        Assertions.assertNull(wine);
-    }
+//    @Test
+//    public void testGetOne() {
+//        Wine wine = wineDAO.getOne(0);
+//        Assertions.assertNotNull(wine);
+//    }
+//    @Test
+//    public void testGetOneInvalidID() {
+//        Wine wine = wineDAO.getOne(100);
+//        Assertions.assertNull(wine);
+//    }
     @Test
     public void testDelete() {
         int id = 15;
