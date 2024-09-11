@@ -148,3 +148,5 @@ jacocoTestReport {
         html.destination file("${buildDir}/reports/tests/coverage/")
     }
 }
+
+jacocoTestReport.dependsOn startScripts

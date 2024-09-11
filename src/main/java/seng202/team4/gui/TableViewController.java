@@ -118,7 +118,7 @@ public class TableViewController {
         CountryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("country"));
         RegionCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("region"));
         PriceCol.setCellValueFactory(new PropertyValueFactory<Wine, Double>("price"));
-        ScoreCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("score"));
+        ScoreCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("scores"));
     }
 
 }
