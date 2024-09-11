@@ -13,6 +13,8 @@ import java.util.List;
 
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class WineRepositoryTest {
      static WineDAO wineDAO;
@@ -54,30 +56,20 @@ public class WineRepositoryTest {
         assertTrue(result);
     }
 
-//    @Test
-//    public void testUpdate() {
-//        // Create a new Wine entry and add it to the database
-//        List<String> awards = new ArrayList<>();
-//        List<String> taster = new ArrayList<>();
-//        awards.add("Nelson Wine Award");
-//        taster.add("Sam Kim");
-//        Wine entry = new Wine(3, "Seifried Pinot Noir", "Pinot Noir", 2023, 14.99, "New Zealand", "Nelson", "Seifried",
-//                "The palate is smooth, supple and gentle with restrained berry fruits and gentle savoury oak spice notes, leaving a long generous finish on the palate.",
-//                awards, List.of(94), taster, "Great wine", 1, 1);
-//        assertTrue(wineDAO.add(entry));
-//
-//        // Update some fields of the wine entry
-//        Wine updatedEntry = new Wine(3, "Seifried Pinot Noir Updated", "Pinot Noir", 2024, 15.99, "New Zealand", "Nelson", "Seifried",
-//                "Updated description for the wine.",
-//                awards, List.of(95), taster, "Updated note", 1, 1);
-//        assertTrue(wineDAO.update(0, updatedEntry));
-//
-//        // Retrieve the updated entry and verify the changes
-//        Wine retrievedWine = wineDAO.getOne(0);
-//        assertTrue(retrievedWine != null);
-//        assertTrue(retrievedWine.getName().equals("Seifried Pinot Noir Updated"));
-//        assertTrue(retrievedWine.getVintage() == 2024);
-//        assertTrue(retrievedWine.getPrice() == 15.99);
-//        assertTrue(retrievedWine.getDescription().equals("Updated description for the wine."));
-//    }
+    @Test
+    public void testUpdate() {
+
+        // Retrieve an existing wine entry
+        Wine originalWine = wineDAO.getOne(4);
+        assertNotNull(originalWine, "The wine should exist before the update.");
+
+        // Update the wine entry
+        originalWine.setName("Updated Name");
+        int updateResult = wineDAO.update(4, originalWine);
+        assertEquals(0, updateResult, "Update method should return 0 for success.");
+
+        // Retrieve the updated wine entry
+        Wine updatedWine = wineDAO.getOne(4);
+        assertNotNull(updatedWine, "The updated wine should not be null.");
+    }
 }

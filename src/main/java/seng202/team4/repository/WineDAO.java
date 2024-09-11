@@ -247,40 +247,115 @@ public class WineDAO implements DAOInterface<Wine>{
         return true;
     }
 
+    /**
+     * Updates a wine record in the database along with its
+     * awards, tasting notes, location and a tasters' and scores pair.
+     * Updates `WineTable`, `WineAwards`, `TastingNotes`, `Taster`, and `Judged_By` tables for a given WineID
+     * with the provided information from the given `Wine` object.
+     *
+     * @param id The ID of the wine record to update.
+     * @param entry The `Wine` object containing the new details.
+     * @return 0 if the update was successful; 1 if an error occurred.
+     */
     @Override
-    public boolean update(int id, Wine entry) {
-        // SQL UPDATE statement with placeholders for parameters
-        String sql = "UPDATE WineTable " +
-                "SET Name = ?, Vintage = ?, Variety = ?, Price = ?, Winery = ?, Wishlisted = ?, Favourited = ?, Description = ?, Country = ?, Region = ?, Note = ? " +
+    public int update(int id, Wine entry) {
+
+        String sqlGetLocation = "SELECT LocID" +
+                "FROM WineTable" +
                 "WHERE ID = ?";
 
-        try (Connection conn = manager.connect();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+        String sqlSelectTasterIds = "SELECT Taster_ID" +
+                "FROM Judged_By" +
+                "WHERE WineID = ?";
 
-            // Set parameters for the SQL statement using values from the Wine object
-            pstmt.setString(1, entry.getName());
-            pstmt.setInt(2, entry.getVintage());
-            pstmt.setString(3, entry.getVariety());
-            pstmt.setDouble(4, entry.getPrice());
-            pstmt.setString(5, entry.getWinery());
-            pstmt.setInt(6, entry.getWishlisted());
-            pstmt.setInt(7, entry.getFavourited());
-            pstmt.setString(8, entry.getDescription());
-            pstmt.setString(9, entry.getCountry());
-            pstmt.setString(10, entry.getRegion());
-            pstmt.setString(11, entry.getNote());
-            // getScore
-            // getTasters
-            // getAwards
-            pstmt.setInt(13, id);
+        String sqlWineTable = "UPDATE WineTable " +
+                "SET Name = ?, Vintage = ?, Variety = ?, Price = ?, Winery = ?, Wishlisted = ?, Favourited = ?, Description = ? " +
+                "WHERE ID = ?";
 
-            // Execute the update and check the number of affected rows
-            int rowsAffected = pstmt.executeUpdate();
-            return rowsAffected > 0;  // Return true if at least one row was updated
+        String sqlWineAwards = "UPDATE WineAwards" +
+                "SET Award = ?" +
+                "WHERE Wine_ID = ?";
+
+        String sqlTastingNotes = "UPDATE TastingNotes" +
+                "SET Note = ?" +
+                "WHERE Wine_ID = ?";
+
+        String sqlTaster = "UPDATE Taster" +
+                "SET TName = ?" +
+                "WHERE Taster_ID = ?";
+
+        String sqlJudgedBy = "UPDATE Judged_By" +
+                "SET Score = ?" +
+                "WHERE WineID = ? AND Taster_ID = ?";
+
+
+        try (Connection conn = manager.connect()) {
+            PreparedStatement pstmtWineTable = conn.prepareStatement(sqlWineTable);
+            PreparedStatement pstmtWineAwards = conn.prepareStatement(sqlWineAwards);
+            PreparedStatement pstmTastingNotes = conn.prepareStatement(sqlTastingNotes);
+            PreparedStatement pstmtSelectTasterIds = conn.prepareStatement(sqlSelectTasterIds);
+            PreparedStatement pstmtTaster = conn.prepareStatement(sqlTaster);
+            PreparedStatement pstmtJudgedBy = conn.prepareStatement(sqlJudgedBy);
+
+            // Retrieve Taster_IDs
+            List<Integer> tasterIds = new ArrayList<>();
+            pstmtSelectTasterIds.setInt(1, id);
+            try (ResultSet rs = pstmtSelectTasterIds.executeQuery()) {
+                while (rs.next()) {
+                    tasterIds.add(rs.getInt("Taster_ID"));
+                }
+            }
+
+            // Set parameters for WineTable
+            pstmtWineTable.setString(1, entry.getName());
+            pstmtWineTable.setInt(2, entry.getVintage());
+            pstmtWineTable.setString(3, entry.getVariety());
+            pstmtWineTable.setDouble(4, entry.getPrice());
+            pstmtWineTable.setString(5, entry.getWinery());
+            pstmtWineTable.setInt(6, entry.getWishlisted());
+            pstmtWineTable.setInt(7, entry.getFavourited());
+            pstmtWineTable.setString(8, entry.getDescription());
+            pstmtWineTable.setInt(9, id);
+            int rowsAffectedWineTable = pstmtWineTable.executeUpdate();
+
+            // Set parameters for WineAwards
+            int rowsAffectedWineAwards = 0;
+            for (String award : entry.getAwards()) {
+                pstmtWineAwards.setInt(1, id);
+                pstmtWineAwards.setString(2, award);
+                rowsAffectedWineAwards += pstmtWineAwards.executeUpdate();
+            }
+
+            // Set parameters for TastingNotes
+            pstmTastingNotes.setString(2, entry.getNote());
+            pstmTastingNotes.setInt(3, id);
+            int rowsAffectedTastingNotes = pstmTastingNotes.executeUpdate();
+
+            // Set parameters for Tasters and Scores
+            int rowsAffectedTaster = 0;
+            int rowsAffectedJudgedBy = 0;
+            for (int i = 0; i < entry.getTasters().size(); i++) {
+                String tasterName = entry.getTasters().get(i);
+                int score = entry.getScores().get(i);
+                int tasterId = tasterIds.get(i);
+                // Update Taster
+                pstmtTaster.setString(1, tasterName);
+                pstmtTaster.setInt(2, tasterId);
+                rowsAffectedTaster += pstmtTaster.executeUpdate();
+                // Update Judged_By
+                pstmtJudgedBy.setInt(1, score);
+                pstmtJudgedBy.setInt(2, id);
+                pstmtJudgedBy.setInt(3, tasterId);
+                rowsAffectedJudgedBy += pstmtJudgedBy.executeUpdate();
+            }
+
+            // Check total rows affected
+            int totalRowsAffected = rowsAffectedWineTable + rowsAffectedWineAwards + rowsAffectedTastingNotes + rowsAffectedTaster + rowsAffectedJudgedBy;
+            return totalRowsAffected > 0 ? 0 : 1; // Return 0 for success if at least one row was updated
 
         } catch (SQLException e) {
             log.error("Error occurred while updating wine record with ID " + id, e);
+            return 1; // Return 1 for error
         }
-        return false;
     }
 }
