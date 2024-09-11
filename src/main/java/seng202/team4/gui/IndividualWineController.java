@@ -8,6 +8,7 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import seng202.team4.models.Wine;
+import seng202.team4.repository.DatabaseManager;
 
 import java.util.List;
 import java.util.StringJoiner;

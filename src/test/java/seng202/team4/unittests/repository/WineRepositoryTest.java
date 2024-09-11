@@ -1,0 +1,90 @@
+package seng202.team4.unittests.repository;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import seng202.team4.models.Wine;
+import seng202.team4.repository.DatabaseManager;
+import seng202.team4.repository.WineDAO;
+
+import java.util.ArrayList;
+import java.util.List;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+public class WineRepositoryTest {
+     static WineDAO wineDAO;
+     static DatabaseManager databaseManager;
+    @BeforeAll
+    public static void setup(){
+        wineDAO = new WineDAO();
+        databaseManager = DatabaseManager.getInstance(true);
+    }
+    @BeforeEach
+    public void setupTest() {
+        databaseManager.resetDB();
+        databaseManager.populateDB();
+    }
+
+    @Test
+    public void testAdd() {
+        List<String> awards = new ArrayList<>();
+        awards.add("Nelson Wine Award");
+        List<String> tasters = new ArrayList<>();
+        tasters.add("Sam Kim");
+        List<Integer> scores = new ArrayList<>();
+        scores.add(4);
+        Wine entry = new Wine(99, "Pinot Noir", "Pinot Noir", 2023, 14.99, "New Zealand", "Nelson", "Seifried", "The palate is smooth, supple and gentle with restrained berry fruits and gentle savoury oak spice notes, leaving a long generous finish on the palate.",awards, scores, tasters, "Good wine", 0, 0);
+        Assertions.assertTrue(wineDAO.add(entry));
+    }
+
+    @Test
+    public void testAddMultipleScores() {
+        List<String> awards = new ArrayList<>();
+        awards.add("Nelson Wine Award");
+        awards.add("People's Choice Award");
+        List<String> tasters = new ArrayList<>();
+        tasters.add("Sam Kim");
+        tasters.add("Jake Wilkinson");
+        List<Integer> scores = new ArrayList<>();
+        scores.add(87);
+        scores.add(94);
+        Wine entry = new Wine(99, "Pinot Noir", "Pinot Noir", 2023, 14.99, "New Zealand", "Nelson", "Seifried", "The palate is smooth, supple and gentle with restrained berry fruits and gentle savoury oak spice notes, leaving a long generous finish on the palate.",awards, scores, tasters, "Good wine", 0, 0);
+        Assertions.assertTrue(wineDAO.add(entry));
+    }
+
+    @Test
+    public void testGetOne() {
+        Wine wine = wineDAO.getOne(0);
+        Assertions.assertNotNull(wine);
+    }
+    @Test
+    public void testGetOneInvalidID() {
+        Wine wine = wineDAO.getOne(100);
+        Assertions.assertNull(wine);
+    }
+    @Test
+    public void testDelete() {
+        int id = 15;
+        boolean result = wineDAO.delete(id);
+        Assertions.assertTrue(result);
+    }
+
+    @Test
+    public void testUpdate() {
+
+        // Retrieve an existing wine entry
+        Wine originalWine = wineDAO.getOne(4);
+        assertNotNull(originalWine, "The wine should exist before the update.");
+
+        // Update the wine entry
+        originalWine.setName("Updated Name");
+        int updateResult = wineDAO.update(4, originalWine);
+        assertEquals(0, updateResult, "Update method should return 0 for success.");
+
+        // Retrieve the updated wine entry
+        Wine updatedWine = wineDAO.getOne(4);
+        assertNotNull(updatedWine, "The updated wine should not be null.");
+    }
+}

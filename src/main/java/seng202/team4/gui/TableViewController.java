@@ -11,6 +11,7 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.BorderPane;
 import seng202.team4.models.Wine;
+import seng202.team4.repository.DatabaseManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,6 +66,7 @@ public class TableViewController {
      */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
+        DatabaseManager databaseManager = DatabaseManager.getInstance(false);
         setupRows();
         setupColumns();
     }
@@ -104,8 +106,8 @@ public class TableViewController {
         awards.add("Bronze");
         tasters.add("Bob Brookes");
         ObservableList<Wine> wines = FXCollections.observableArrayList(
-                new Wine("Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards, List.of(90, 85, 88),tasters),
-                new Wine("Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, List.of(84, 65, 73), tasters));
+                new Wine(3, "Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards, List.of(89, 92, 85),tasters, "note", 1, 1),
+                new Wine(4, "Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, List.of(73, 70,76), tasters, "note", 1, 1));
         mainTableView.setItems(wines);
     }
 

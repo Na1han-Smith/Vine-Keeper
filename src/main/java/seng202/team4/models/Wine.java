@@ -13,11 +13,16 @@ public class Wine {
     private String description;
     private List<String> awards;
     private List<Integer> scores;
-    private List<String> taster;
+    private List<String> tasters;
+    private String note;
+    private final int id;
+    private int wishlisted;
+    private int favourited;
 
-    public Wine(String name, String variety, int vintage, double price, String country,
+    public Wine(int id, String name, String variety, int vintage, double price, String country,
                 String region, String winery, String description,
-                List<String> awards, List<Integer> scores, List<String> taster) {
+                List<String> awards, List<Integer> scores, List<String> tasters, String note, int wishlisted, int favourited) {
+        this.id = id;
         this.name = name;
         this.variety = variety;
         this.vintage = vintage;
@@ -28,7 +33,13 @@ public class Wine {
         this.description = description;
         this.awards = awards;
         this.scores = scores;
-        this.taster = taster;
+        this.tasters = tasters;
+        this.note = note;
+        this.wishlisted = wishlisted;
+        this.favourited = favourited;
+    }
+    public int getId() {
+        return id;
     }
 
     public String getName() {
@@ -107,16 +118,40 @@ public class Wine {
         return scores;
     }
 
-    public void setScore(List<Integer> scores) {
-        this.scores = scores;
+    public void setScores(List<Integer> score) {
+        this.scores = score;
     }
 
-    public List<String> getTaster() {
-        return taster;
+    public List<String> getTasters() {
+        return tasters;
     }
 
-    public void setTaster(List<String> taster) {
-        this.taster = taster;
+    public void setTasters(List<String> taster) {
+        this.tasters = taster;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
+    }
+
+    public int getWishlisted() {
+        return wishlisted;
+    }
+
+    public void setWishlisted(int wishlisted) {
+        this.wishlisted = wishlisted;
+    }
+
+    public int getFavourited() {
+        return wishlisted;
+    }
+
+    public void setFavourited(int favourited) {
+        this.favourited = favourited;
     }
 
     @Override
@@ -131,8 +166,8 @@ public class Wine {
                 ", Winery='" + winery + '\'' +
                 ", Description='" + description + '\'' +
                 ", Awards=" + awards +
-                ", Scores=" + scores +
-                ", Taster=" + taster +
+                ", Score=" + scores +
+                ", Taster=" + tasters +
                 '}';
     }
 }
