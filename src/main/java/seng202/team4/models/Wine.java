@@ -12,8 +12,8 @@ public class Wine {
     private String winery;
     private String description;
     private List<String> awards;
-    private List<Integer> score;
-    private List<String> taster;
+    private List<Integer> scores;
+    private List<String> tasters;
     private String note;
     private final int id;
     private int wishlisted;
@@ -21,7 +21,7 @@ public class Wine {
 
     public Wine(int id, String name, String variety, int vintage, double price, String country,
                 String region, String winery, String description,
-                List<String> awards, List<Integer> score, List<String> taster, String note, int wishlisted, int favourited) {
+                List<String> awards, List<Integer> scores, List<String> tasters, String note, int wishlisted, int favourited) {
         this.id = id;
         this.name = name;
         this.variety = variety;
@@ -32,8 +32,8 @@ public class Wine {
         this.winery = winery;
         this.description = description;
         this.awards = awards;
-        this.score = score;
-        this.taster = taster;
+        this.scores = scores;
+        this.tasters = tasters;
         this.note = note;
         this.wishlisted = wishlisted;
         this.favourited = favourited;
@@ -115,19 +115,19 @@ public class Wine {
     }
 
     public List<Integer> getScores() {
-        return score;
+        return scores;
     }
 
     public void setScores(List<Integer> score) {
-        this.score = score;
+        this.scores = score;
     }
 
     public List<String> getTasters() {
-        return taster;
+        return tasters;
     }
 
     public void setTasters(List<String> taster) {
-        this.taster = taster;
+        this.tasters = taster;
     }
 
     public String getNote() {
@@ -166,8 +166,8 @@ public class Wine {
                 ", Winery='" + winery + '\'' +
                 ", Description='" + description + '\'' +
                 ", Awards=" + awards +
-                ", Score=" + score +
-                ", Taster=" + taster +
+                ", Score=" + scores +
+                ", Taster=" + tasters +
                 '}';
     }
 }

@@ -110,26 +110,13 @@ public class WineDAO implements DAOInterface<Wine>{
      */
     @Override
     public boolean add(Wine entry){
-
-        try (Connection conn = manager.connect()){
-            // Declare arrays storing warehouse names and capacities
-            var names = new String[]{
-                    "name",
-                    "variety",
-                    "vintage",
-                    "price",
-                    "country",
-                    "region",
-                    "winery",
-                    "description",
-                    "awards",
-                    "scores",
-                    "tasters",
-                    "note"
-            };
+        Connection conn = null;
+        try {
+            conn = manager.connect();
+            conn.setAutoCommit(false);
 
             // Add to Location table
-            String sqlLocation = "INSERT INTO Location (country, region) VALUES (?, ?)";
+            String sqlLocation = "INSERT INTO Location (Country, Region) VALUES (?, ?)";
             PreparedStatement stmtLocation = conn.prepareStatement(sqlLocation, Statement.RETURN_GENERATED_KEYS);
             stmtLocation.setString(1, entry.getCountry());
             stmtLocation.setString(2, entry.getRegion());
@@ -143,10 +130,8 @@ public class WineDAO implements DAOInterface<Wine>{
             }
 
             // Insert into WineTable
-            String sqlWine = "INSERT INTO WineTable (name, vintage, variety, price, winery, wishlisted, favourited, description, locID) VALUES(?,?,?,?,?,?,?,?,?)";
+            String sqlWine = "INSERT INTO WineTable (Name, Vintage, Variety, Price, Winery, Wishlisted, Favourited, Description, LocID) VALUES(?,?,?,?,?,?,?,?,?)";
             PreparedStatement stmtWine = conn.prepareStatement(sqlWine, Statement.RETURN_GENERATED_KEYS);
-
-            String awardsList = String.join(", ", entry.getAwards());
 
             // Set fields of the WineTable entry
             stmtWine.setString(1, entry.getName());
@@ -163,69 +148,107 @@ public class WineDAO implements DAOInterface<Wine>{
             int rowsAffected = stmtWine.executeUpdate();
 
             // Add to WineAwards table
-            String sqlAwards = "INSERT INTO WineAwards (award) VALUES (?)";
+            String sqlAwards = "INSERT INTO WineAwards (Wine_ID, Award) VALUES (?, ?)";
             PreparedStatement stmtAwards = conn.prepareStatement(sqlAwards, Statement.RETURN_GENERATED_KEYS);
+
+            ResultSet wineKeys = stmtWine.getGeneratedKeys();
+            int wineID = -1;
+            if (wineKeys.next()) {
+                wineID = wineKeys.getInt(1); // Retrieve wineID key
+            }
 
             // Loop through list of awards, inserting each as a new entry into WineAwards table
             for (String award : entry.getAwards()) {
-                stmtAwards.setString(1, award);
+                stmtAwards.setInt(1, wineID);
+                stmtAwards.setString(2, award);
                 stmtAwards.executeUpdate();
             }
 
-            // Add to Taster table
-            String sqlTaster = "INSERT INTO Taster (tname) VALUES (?)";
+            // Add each taster in list to Taster table, then use its key to add to JudgedBy table
+            String sqlFindTaster = "SELECT Taster_ID FROM Taster WHERE Tname = ?";
+            PreparedStatement stmtFindTaster = conn.prepareStatement(sqlFindTaster);
+
+            String sqlTaster = "INSERT INTO Taster (Tname) VALUES (?)";
             PreparedStatement stmtTaster = conn.prepareStatement(sqlTaster, Statement.RETURN_GENERATED_KEYS);
 
-            for (String tname : entry.getTasters()) {
-                stmtTaster.setString(1, tname);
-                stmtTaster.executeUpdate();
-            }
-
-            // Add to JudgedBy table
-            String sqlJudgedBy = "INSERT INTO JudgedBy (wineID, score, tasterId) VALUES (?, ?, ?)";
+            // Statement to insert into JudgedBy table
+            String sqlJudgedBy = "INSERT INTO JudgedBy (WineID, Score, Taster_ID) VALUES (?, ?, ?)";
             PreparedStatement stmtJudgedBy = conn.prepareStatement(sqlJudgedBy, Statement.RETURN_GENERATED_KEYS);
 
-            // Retrieve wineID and tasterID keys to add to JudgedBy
-            ResultSet wineKeys = stmtWine.getGeneratedKeys();
-            ResultSet tasterKeys = stmtTaster.getGeneratedKeys();
-            int wineID = -1;
-            int tasterID = -1;
-            if (wineKeys.next()) {
-                wineID = wineKeys.getInt(1);
-            }
-            if (tasterKeys.next()) {
-                tasterID = tasterKeys.getInt(1);
-            }
-            stmtJudgedBy.setInt(1, wineID);
-            stmtJudgedBy.setInt(3, tasterID);
+            // Ensure the sizes of the tasters and scores lists are the same
+            List<String> tasters = entry.getTasters();
+            List<Integer> scores = entry.getScores();
 
-            for (int score : entry.getScores()) {
-                stmtJudgedBy.setInt(2, score);
-                stmtJudgedBy.executeUpdate();
+            if (tasters.size() == scores.size()) {
+                for (int i = 0; i < tasters.size(); i++) {
+                    int tasterID = -1;
+                    stmtFindTaster.setString(1, tasters.get(i));
+                    ResultSet rsTaster = stmtFindTaster.executeQuery();
+                    if (rsTaster.next()) {
+                        tasterID = rsTaster.getInt("Taster_ID");
+                    } else {
+                        // Insert the taster into the Taster table
+                        stmtTaster.setString(1, tasters.get(i));
+                        stmtTaster.executeUpdate();
+
+                        // Retrieve the generated tasterID key
+                        ResultSet tasterKeys = stmtTaster.getGeneratedKeys();
+                        if (tasterKeys.next()) {
+                            tasterID = tasterKeys.getInt(1);
+                    }
+
+                    // Insert the wineID, score, and tasterID into the JudgedBy table
+                    stmtJudgedBy.setInt(1, wineID);
+                    stmtJudgedBy.setInt(2, scores.get(i));  // Match score with taster
+                    stmtJudgedBy.setInt(3, tasterID);
+                    stmtJudgedBy.executeUpdate();
+                    }
+                }
+            } else {
+                // Handle the case where the lists are not the same size
+                throw new SQLException("Mismatch between the number of tasters and scores");
             }
 
             // Add to TastingNote
-            String sqlTastingNote = "INSERT INTO TastingNote (note, wineID) VALUES (?, ?, ?)";
+            String sqlTastingNote = "INSERT INTO TastingNote (note, wine_ID) VALUES (?, ?)";
             PreparedStatement stmtTastingNote = conn.prepareStatement(sqlTastingNote, Statement.RETURN_GENERATED_KEYS);
 
             stmtTastingNote.setString(1, entry.getNote());
             stmtTastingNote.setInt(2, wineID);
+            stmtTastingNote.executeUpdate();
 
-            // Retrieve any generated keys
-            try (ResultSet rs = stmtWine.getGeneratedKeys()) {
-                if (rs.next()) {
-                    // Use rs.getGeneratedKeys() if you need the generated key
-                    int generatedId = rs.getInt(1);
-                    // Could return or log the ID
+            conn.commit();
+
+            // If at least one row was inserted, returns true
+            if (rowsAffected == 0) {
+                conn.rollback();
+                System.out.println("Nothing changed :(");
+                return false;
+            } else {
+                return true; // Insert successful
+            }
+        } catch (SQLException e) {
+            // Rollback in case of an error
+            if (conn != null) {
+                try {
+                    conn.rollback();
+                } catch (SQLException ex) {
+                    log.error("Failed to rollback transaction", ex);
                 }
             }
-            // If at least one row was inserted, returns true
-            return rowsAffected > 0;
-
-        } catch (SQLException e) {
             log.error("Error occurred while adding a new entry", e); // TODO show this wasn't complete on the add entry page
+            return false;
         }
-        return false;
+        finally {
+            // Close the connection if it's not null
+            if (conn != null) {
+                try {
+                    conn.close();
+                } catch (SQLException e) {
+                    log.error("Failed to close connection", e);
+                }
+            }
+        }
     }
 
     /**
