@@ -53,7 +53,7 @@ public class TableViewController {
     @FXML
     private TableColumn<Wine, String> RegionCol;
     @FXML
-    private TableColumn<Wine, Double> PriceCol;
+    private TableColumn<Wine, String> PriceCol;
     @FXML
     private TableColumn<Wine, Integer> ScoreCol;
     private MainPageController mainPageController;
@@ -137,7 +137,13 @@ public class TableViewController {
         RegionCol.setResizable(false);
         RegionCol.setReorderable(false);
 
-        PriceCol.setCellValueFactory(new PropertyValueFactory<Wine, Double>("price"));
+        PriceCol.setCellValueFactory(wines ->{
+            String price = "N/A";
+            if (wines.getValue().getPrice() != 0) {
+                price = Double.toString(wines.getValue().getPrice());
+            }
+            return (ObservableValue<String>) new SimpleObjectProperty<String>(price);
+        });
         PriceCol.setResizable(false);
         PriceCol.setReorderable(false);
 

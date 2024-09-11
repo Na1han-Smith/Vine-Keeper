@@ -1,5 +1,13 @@
 package seng202.team4.gui;
 
+import javafx.application.Platform;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -70,9 +78,9 @@ public class AddEntryController {
     private List<TextField> scores;
     private List<TextField> tasters;
     private List<TextField> awards;
-    public List<String> awardsList;
-    public List<String> tastersList;
-    public List<Integer> scoresList;
+    public List<String> awardsList = new ArrayList<>();
+    public List<String> tastersList = new ArrayList<>();
+    public List<Integer> scoresList = new ArrayList<>();
     private MainPageController mainPageController;
 
     /**
@@ -82,16 +90,39 @@ public class AddEntryController {
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
     }
+
     /**
      * Initializes setup screen
      */
     public void initialize() {
         regionMenuButton.setDisable(true);
         submitResultLabel.setText("");
+
         countryMenuButton.setOnAction(event -> {
             submitResultLabel.setText("");
             regionMenuButton.setDisable(false);
+            // region DAO
         });
+        ObservableList<String> countries = FXCollections.observableArrayList("Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo (Congo-Brazzaville)", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czechia (Czech Republic)", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar (Burma)", "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Korea", "North Macedonia", "Norway", "Oman", "Pakistan", "Palau", "Palestine State", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", "Romania", "Russia", "Rwanda", "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Turkey", "Turkmenistan", "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe");
+        FilteredList<String> filteredCountries = new FilteredList<String>(countries);
+        countryMenuButton.getEditor().textProperty().addListener(new InputFilter(countryMenuButton, filteredCountries, false));
+        countryMenuButton.setItems(countries);
+
+        ObservableList<String> regionsInCountry = FXCollections.observableArrayList("Canterbury", "Marlborough"); // will do region DAO for regions in country from database
+        FilteredList<String> filteredRegions = new FilteredList<String>(regionsInCountry);
+        regionMenuButton.getEditor().textProperty().addListener(new InputFilter(regionMenuButton, filteredRegions, false));
+        regionMenuButton.setItems(filteredRegions);
+
+        ObservableList<String> vintages = FXCollections.observableArrayList("1990", "2000"); // will do region DAO for regions in country from database
+        FilteredList<String> filteredVintages = new FilteredList<String>(vintages);
+        vintageComboBox.getEditor().textProperty().addListener(new InputFilter(vintageComboBox, filteredVintages, false));
+        vintageComboBox.setItems(filteredVintages);
+
+        ObservableList<String> varieties = FXCollections.observableArrayList("Rosé", "Pinot Gris"); // will do region DAO for regions in country from database
+        FilteredList<String> filteredVarieties = new FilteredList<String>(varieties);
+        varietyComboBox.getEditor().textProperty().addListener(new InputFilter(varietyComboBox, filteredVarieties, false));
+        varietyComboBox.setItems(filteredVarieties);
+
         scores = List.of(scoreTextField1, scoreTextField2, scoreTextField3, scoreTextField4, scoreTextField5);
         tasters = List.of(taster1TextField, taster2TextField, taster3TextField, taster4TextField, taster5TextField);
         awards = List.of(award1TextField, award2TextField, award3TextField, award4TextField, award5TextField);
@@ -100,17 +131,14 @@ public class AddEntryController {
             awards.get(finalJ).setOnKeyPressed(event -> {
                 awards.get(finalJ +1).setDisable(false);
             });
-        }
-        for (int j = 0; j < 4; j++) {
-            int finalJ = j;
             scores.get(finalJ).setOnKeyPressed(event -> {
-                if (!scores.get(finalJ).getText().equals("") && !tasters.get(finalJ).getText().equals("")) {
+                if (!scores.get(finalJ).getText().isEmpty() && !tasters.get(finalJ).getText().isEmpty()) {
                     scores.get(finalJ + 1).setDisable(false);
                     tasters.get(finalJ + 1).setDisable(false);
                 }
             });
             tasters.get(finalJ).setOnKeyPressed(event -> {
-                if (!scores.get(finalJ).getText().equals("") && !tasters.get(finalJ).getText().equals("")) {
+                if (!scores.get(finalJ).getText().isEmpty() && !tasters.get(finalJ).getText().isEmpty()) {
                     scores.get(finalJ + 1).setDisable(false);
                     tasters.get(finalJ + 1).setDisable(false);
                 }
@@ -134,45 +162,43 @@ public class AddEntryController {
     private void addEntry(ActionEvent actionEvent) {
         boolean error = false;
         resetErrors();
-        for (int i = 0; i < 5; i++) {
-            TextField score = scores.get(i);
-            TextField taster = tasters.get(i);
-            if (score.getText().equals("") != taster.getText().equals("")) {
-                score.setStyle("-fx-border-color: #EE4B2B;");
-                taster.setStyle("-fx-border-color: #EE4B2B;");
-                submitResultLabel.setText("Every score must have a corresponding taster."); // error in taster and score pair
-                error = true;
-            }
+        if (countryMenuButton.getValue() != null && !countryMenuButton.equals("")) {
+            regionMenuButton.setDisable(false);
         }
-        if (scoreError(scoreTextField1)) {
-            submitResultLabel.setText("Please enter a Wine Score between 0 and 100."); // error in score value
-            scoreTextField1.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
-            error = true;
-        }
+//        for (int i = 0; i < 5; i++) {
+//            TextField score = scores.get(i);
+//            TextField taster = tasters.get(i);
+//            if ((score.getText().equals("") != taster.getText().equals("")) || scoreError(score) || nameError(taster)); {
+//                score.setStyle("-fx-border-color: #EE4B2B;");
+//                taster.setStyle("-fx-border-color: #EE4B2B;");
+//                submitResultLabel.setText("Every score must be between 0-100 and have a corresponding taster."); // error in taster and score pair
+//                error = true;
+//            }
+//        }
         if (priceError(priceTextField)) {
             submitResultLabel.setText("Please enter a valid Wine Price."); // no wine price
             priceTextField.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
             error = true;
         }
-        if (varietyComboBox.getItems().isEmpty()) {
+        if (varietyComboBox.getValue() == null) {
             submitResultLabel.setText("Please select a Wine Variety."); // no wine variety
             varietyComboBox.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
             error = true;
         }
-        if (vintageComboBox.getItems().isEmpty()) {
+        if (vintageComboBox.getValue() == null) {
             submitResultLabel.setText("Please select a Wine Vintage."); // no wine vintage
             vintageComboBox.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
             error = true;
         }
-        if (regionMenuButton.isDisabled()) {
-            if (regionMenuButton.getValue() == null) {
+        if (!regionMenuButton.isDisabled()) {
+            if (regionMenuButton.getValue() == null || regionMenuButton.getValue().equals("")) {
                 submitResultLabel.setText("Please enter a Region."); // no wine region
                 regionMenuButton.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
                 error = true;
             }
         }
         if (countryMenuButton.getValue() == null) {
-            submitResultLabel.setText("Please select a Country."); // no wine country
+            submitResultLabel.setText("Please select a Country from the dropdown."); // no wine country
             countryMenuButton.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
             error = true;
         }
@@ -187,7 +213,7 @@ public class AddEntryController {
             error = true;
         }
 
-        if (error == false) {
+        if (!error) {
             for (int i = 0; i < 5; i++) {
                 if (!awards.get(i).getText().equals("")) {
                     awardsList.add(awards.get(i).getText());
@@ -197,10 +223,15 @@ public class AddEntryController {
                     scoresList.add(Integer.parseInt(scores.get(i).getText()));
                 }
             }
+            int vintageInt = Integer.parseInt(vintageComboBox.getValue().toString());
+            double price = 0;
+            if (priceTextField.getText() != null && !priceTextField.getText().equals("")) {
+                price = Double.parseDouble(priceTextField.getText());
+            }
             Wine newEntry = new Wine(wineNameTextField.getText(),
                     (String) varietyComboBox.getValue(),
-                    (Integer) vintageComboBox.getValue(),
-                    Double.parseDouble(priceTextField.getText()),
+                    vintageInt,
+                    price,
                     (String) countryMenuButton.getValue(),
                     (String) regionMenuButton.getValue(),
                     wineryTextField.getText(),
@@ -208,7 +239,11 @@ public class AddEntryController {
                     awardsList,
                     scoresList,
                     tastersList);
-            //manager.closeAddEntryScreen();
+            //add wine to database
+            System.out.println("test");
+            mainPageController.setWine(newEntry);
+            mainPageController.resetMainPage();
+            mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
         }
     }
 
@@ -226,6 +261,7 @@ public class AddEntryController {
             tasters.get(i).setStyle("");
             awards.get(i).setStyle("");
         }
+        regionMenuButton.setDisable(true);
     }
     public static boolean nameError(TextField field) {
         if (field.getText().equals("")) {
@@ -262,7 +298,122 @@ public class AddEntryController {
             return error;
         }
     }
-    @FXML
+    class InputFilter implements ChangeListener<String> {
+
+        private ComboBox<String> box;
+        private FilteredList<String> items;
+        private boolean upperCase;
+        private int maxLength;
+        private String restriction;
+
+        /**
+         * @param box
+         *            The combo box to whose textProperty this listener is
+         *            added.
+         * @param items
+         *            The {@link FilteredList} containing the items in the list.
+         */
+        public InputFilter(ComboBox<String> box, FilteredList<String> items, boolean upperCase, int maxLength,
+                           String restriction) {
+            this.box = box;
+            this.items = items;
+            this.upperCase = upperCase;
+            this.maxLength = maxLength;
+            this.restriction = restriction;
+        }
+
+        public InputFilter(ComboBox<String> box, FilteredList<String> items, boolean upperCase, int maxLength) {
+            this(box, items, upperCase, maxLength, null);
+        }
+
+        public InputFilter(ComboBox<String> box, FilteredList<String> items, boolean upperCase) {
+            this(box, items, upperCase, -1, null);
+        }
+
+        public InputFilter(ComboBox<String> box, FilteredList<String> items) {
+            this(box, items, false);
+        }
+
+        @Override
+        public void changed(ObservableValue<? extends String> observable, String oldValue, String newValue) {
+            StringProperty value = new SimpleStringProperty(newValue);
+
+            // If any item is selected we save that reference.
+            String selected = box.getSelectionModel().getSelectedItem() != null
+                    ? box.getSelectionModel().getSelectedItem() : null;
+
+            String selectedString = null;
+            // We save the String of the selected item.
+            if (selected != null) {
+                selectedString = (String) selected;
+            }
+
+            if (upperCase) {
+                value.set(value.get().toUpperCase());
+            }
+
+            if (maxLength >= 0 && value.get().length() > maxLength) {
+                value.set(oldValue);
+            }
+
+            if (restriction != null) {
+                if (!value.get().matches(restriction + "*")) {
+                    value.set(oldValue);
+                }
+            }
+
+            // If an item is selected and the value in the editor is the same
+            // as the selected item we don't filter the list.
+            if (selected != null && value.get().equals(selectedString)) {
+                // This will place the caret at the end of the string when
+                // something is selected.
+                Platform.runLater(() -> box.getEditor().end());
+            } else {
+                items.setPredicate(item -> {
+                    String itemString = item;
+                    if (itemString.toUpperCase().contains(value.get().toUpperCase())) {
+                        return true;
+                    } else {
+                        return false;
+                    }
+                });
+            }
+
+            // If the popup isn't already showing we show it.
+            if (!box.isShowing()) {
+                // If the new value is empty we don't want to show the popup,
+                // since
+                // this will happen when the combo box gets manually reset.
+                if (!newValue.isEmpty() && box.isFocused()) {
+                    box.show();
+                }
+            }
+            // If it is showing and there's only one item in the popup, which is
+            // an
+            // exact match to the text, we hide the dropdown.
+            else {
+                if (items.size() == 1) {
+                    // We need to get the String differently depending on the
+                    // nature
+                    // of the object.
+                    String item = items.get(0);
+
+                    // To get the value we want to compare with the written
+                    // value, we need to crop the value according to the current
+                    // selectionCrop.
+                    String comparableItem = item;
+
+                    if (value.get().equals(comparableItem)) {
+                        Platform.runLater(() -> box.hide());
+                    }
+                }
+            }
+
+            box.getEditor().setText(value.get());
+        }
+    }
+
+        @FXML
     private void wineryClicked() {
         wineryTextField.setStyle("");
     }
@@ -298,7 +449,6 @@ public class AddEntryController {
     private void scoreClicked1() {
         scoreTextField1.setStyle("");
     }
-
 
 
 
