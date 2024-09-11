@@ -112,7 +112,7 @@ public class WineDAO implements DAOInterface<Wine>{
     public boolean add(Wine entry){
 
         try (Connection conn = manager.connect()){
-            // Declare arrays storing warehouse names and capacities
+
             var names = new String[]{
                     "name",
                     "variety",
@@ -248,7 +248,7 @@ public class WineDAO implements DAOInterface<Wine>{
     }
 
     @Override
-    public boolean update(int id, Wine entry) {
+    public int update(int id, Wine entry) {
         // SQL UPDATE statement with placeholders for parameters
         String sql = "UPDATE WineTable " +
                 "SET Name = ?, Vintage = ?, Variety = ?, Price = ?, Winery = ?, Wishlisted = ?, Favourited = ?, Description = ?, Country = ?, Region = ?, Note = ? " +
@@ -276,11 +276,11 @@ public class WineDAO implements DAOInterface<Wine>{
 
             // Execute the update and check the number of affected rows
             int rowsAffected = pstmt.executeUpdate();
-            return rowsAffected > 0;  // Return true if at least one row was updated
+            return 1;  // Return true if at least one row was updated
 
         } catch (SQLException e) {
             log.error("Error occurred while updating wine record with ID " + id, e);
         }
-        return false;
+        return 0;
     }
 }

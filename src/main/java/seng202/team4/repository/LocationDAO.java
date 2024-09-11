@@ -2,61 +2,98 @@ package seng202.team4.repository;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import seng202.team4.models.Wine;
+import seng202.team4.models.Location;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
-public class LocationDAO implements DAOInterface<Wine>{
-    private static final Logger log = LogManager.getLogger(WineDAO.class);
+public class LocationDAO implements DAOInterface<Location> {
+    private static final Logger log = LogManager.getLogger(LocationDAO.class);
     DatabaseManager manager = DatabaseManager.getInstance(false);
 
     @Override
-    public List<Wine> getBatch(List<String> parameters) {
-
-        return null;
+    public List<Location> getBatch(List<String> parameters) {
+        String request = parameters.get(0);
+        if (Objects.equals(request, "Country")) {
+            List<Location> locations = getCountries();
+            return locations;
+        } else {
+            List<Location> locations = getRegions(parameters.get(1));
+            return locations;
+        }
     }
 
-    public ArrayList<String> getCountries() {
-        String sql = "SELECT DISTINCT Country FROM Location";
+    public ArrayList<Location> getRegions(String country) {
+        String sql = "SELECT Country, Region FROM Location WHERE Location.Country=?";
 
         try (Connection conn = manager.connect();
-             PreparedStatement pstmt = conn.prepareStatement(sql)){
+            PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, country);
             ResultSet rs = pstmt.executeQuery();
 
-            ResultSetMetaData rsmd = rs.getMetaData();
-            int columns = rsmd.getColumnCount();
 
-            ArrayList<String> countries = new ArrayList<>(columns);
+            ArrayList<Location> regions = new ArrayList<>();
             while (rs.next()) {
-                int i = 1;
-                while (i <= columns) {
-                    countries.add(rs.getString(i++));
-                }
+                Location location = new Location(rs.getString("Country"), rs.getString("Region"));
+                regions.add(location);
             }
-            return countries;
-        }
-        catch (SQLException e) {
+            return regions;
+
+        } catch (SQLException e) {
             log.error("Error occurred while retrieving countries " + e);
         }
         return null;
     }
-    @Override
-    public Wine getOne(int id) {
+
+    public ArrayList<Location> getCountries() {
+        String sql = "SELECT DISTINCT Country FROM Location";
+
+        try (Connection conn = manager.connect();
+            PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            ResultSet rs = pstmt.executeQuery();
+
+            ArrayList<Location> countries = new ArrayList<>();
+            while (rs.next()) {
+                Location location = new Location(rs.getString("Country"), "Filler");
+                countries.add(location);
+            }
+            return countries;
+
+        } catch (SQLException e) {
+            log.error("Error occurred while retrieving countries " + e);
+        }
         return null;
     }
 
     @Override
-    public boolean add(Wine entry) throws SQLException {
+    public Location getOne(int id) {
+        return null;
+    }
+
+    @Override
+    public boolean add(Location entry) {
+        String sql = "INSERT INTO Location (Country, Region) VALUES (?, ?)";
+
+        try (Connection conn = manager.connect();
+            PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, entry.getCountry());
+            pstmt.setString(2, entry.getRegion());
+            int rowsAffected = pstmt.executeUpdate();
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            log.error("Error occurred when adding location to location table", e);
+        }
         return false;
     }
 
     @Override
     public boolean delete(int id) {
         String sql = "DELETE FROM WineTable WHERE id=?";
-        try (Connection conn = manager.connect()) {
-            PreparedStatement pstmt = conn.prepareStatement(sql);
+
+        try (Connection conn = manager.connect();
+            PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, id);
             ResultSet rs = pstmt.executeQuery();
             return rs.rowDeleted();
@@ -67,7 +104,54 @@ public class LocationDAO implements DAOInterface<Wine>{
     }
 
     @Override
-    public boolean update(int id, Wine entry) {
-        return false;
+    public int update(int id, Location entry) {
+        String sqlMakeLocation = "SELECT Country, Region FROM Location WHERE LocID=?";
+
+        try (Connection conn = manager.connect()) {
+            PreparedStatement pstmtMake = conn.prepareStatement(sqlMakeLocation);
+            pstmtMake.setInt(1, id);
+            ResultSet rsMake = pstmtMake.executeQuery();
+            while (rsMake.next()) {
+                String country = rsMake.getString("Country");
+                String region = rsMake.getString("Region");
+                Location idLocation = new Location(country, region);
+                if (idLocation.equals(entry)) {
+                    return id;
+                } else {
+                    return updateNew(entry.getCountry(), entry.getRegion());
+                }
+            }
+        } catch (SQLException e) {
+            log.error("Error occurred while updating location for wine record ", e);
+        }
+        return 0;
+    }
+
+    public int updateNew(String country, String region) {
+        String sqlFindEntry = "SELECT LocID FROM Location WHERE Country=? AND Region=?";
+
+        try (Connection conn = manager.connect()) {
+            PreparedStatement pstmtFind = conn.prepareStatement(sqlFindEntry);
+            pstmtFind.setString(1, country);
+            pstmtFind.setString(2, region);
+            ResultSet rsFind = pstmtFind.executeQuery();
+            if (rsFind.next()) {
+                int newID = rsFind.getInt("LocID");
+                return newID;
+            } else {
+                Location idLocation = new Location(country, region);
+                boolean worked = add(idLocation);
+                PreparedStatement pstmtFindAgain = conn.prepareStatement(sqlFindEntry);
+                pstmtFindAgain.setString(1, country);
+                pstmtFindAgain.setString(2, region);
+                ResultSet rsFindAgain = pstmtFindAgain.executeQuery();
+                if (rsFindAgain.next()) {
+                    return rsFindAgain.getInt("LocID");
+                }
+            }
+        } catch (SQLException e) {
+            log.error("Error occurred while updating location for wine record ", e);
+        }
+        return 0;
     }
 }
