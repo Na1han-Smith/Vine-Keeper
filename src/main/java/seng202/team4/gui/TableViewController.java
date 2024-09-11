@@ -56,7 +56,7 @@ public class TableViewController {
     @FXML
     private TableColumn<Wine, Double> PriceCol;
     @FXML
-    private TableColumn<Wine, Integer> ScoreCol;
+    private TableColumn<Wine, String> ScoreCol;
     private MainPageController mainPageController;
 
 
@@ -66,7 +66,6 @@ public class TableViewController {
      */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
-        DatabaseManager databaseManager = DatabaseManager.getInstance(false);
         setupRows();
         setupColumns();
     }
@@ -105,8 +104,10 @@ public class TableViewController {
         awards.add("Silver medal");
         awards.add("Bronze");
         tasters.add("Bob Brookes");
+        tasters.add("John Doe");
+        tasters.add("Jane Doe");
         ObservableList<Wine> wines = FXCollections.observableArrayList(
-                new Wine(3, "Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards, List.of(89, 92, 85),tasters, "note", 1, 1),
+                new Wine(3, "Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards, List.of(), List.of(), "note", 1, 1),
                 new Wine(4, "Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, List.of(73, 70,76), tasters, "note", 1, 1));
         mainTableView.setItems(wines);
     }
@@ -145,8 +146,11 @@ public class TableViewController {
 
         ScoreCol.setCellValueFactory(wines ->{
             List<Integer> scores = wines.getValue().getScores();
+            if (scores.isEmpty()) {
+                return new SimpleStringProperty("NA");
+            }
             Integer score = scores.stream().max(Integer::compareTo).get();
-            return (ObservableValue<Integer>) new SimpleObjectProperty<Integer>(score);
+            return new SimpleStringProperty(score.toString());
         });
         ScoreCol.setResizable(false);
         ScoreCol.setReorderable(false);

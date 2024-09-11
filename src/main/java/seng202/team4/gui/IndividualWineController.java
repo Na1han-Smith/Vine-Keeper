@@ -2,21 +2,28 @@ package seng202.team4.gui;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.GridPane;
 import seng202.team4.models.Wine;
 import seng202.team4.repository.DatabaseManager;
 
 import java.util.List;
 import java.util.StringJoiner;
 
+import static java.lang.reflect.Array.get;
+import static javafx.geometry.VPos.CENTER;
+
 public class IndividualWineController {
     public ImageView starImage;
     public ImageView heartImage;
     public Button editNotesButton;
+    public GridPane scoreTasterGrid;
     @FXML
     private ToggleButton wishlistButton;
     @FXML
@@ -33,10 +40,6 @@ public class IndividualWineController {
     private Button editButton;
     @FXML
     private Button deleteButton;
-    @FXML
-    private Label scoreLabel;
-    @FXML
-    private Label tasterLabel;
     @FXML
     private Label awardsLabel;
     @FXML
@@ -55,6 +58,18 @@ public class IndividualWineController {
         this.mainPageController = mainPageController;
     }
 
+    private void createScoreTasterLabels(String score, String taster, int i) {
+        Label scoreLabel = new Label(score);
+        Label tasterLabel = new Label(taster);
+
+        scoreLabel.setAlignment(Pos.CENTER_LEFT);
+        GridPane.setMargin(scoreLabel, new Insets(0, 0, 0, 35));
+        tasterLabel.setAlignment(Pos.CENTER_LEFT);
+        GridPane.setMargin(tasterLabel, new Insets(0, 0, 0, 35));
+
+        scoreTasterGrid.add(scoreLabel, 1,i + 2);
+        scoreTasterGrid.add(tasterLabel, 0,i + 2);
+    }
     /**
      * Sets labels with the details from the selected win
      * @param wine wine object which was double-clicked on in a table
@@ -71,10 +86,6 @@ public class IndividualWineController {
         String priceString = String.valueOf(price);
         priceLabel.setText("$" + priceString);
 
-        List<Integer> score = wine.getScores();
-        String scoreString = String.valueOf(score);
-        scoreLabel.setText("Score: "+ scoreString);
-
         List<String> awards = wine.getAwards();
         StringJoiner awardsText = new StringJoiner(", ");
         for (String award : awards) {
@@ -82,12 +93,11 @@ public class IndividualWineController {
         }
         awardsLabel.setText(awardsText.toString());
 
+        List <Integer> scores =  wine.getScores();
         List<String> tasters = wine.getTasters();
-        StringJoiner tastersText = new StringJoiner(", ");
-        for (String taster:tasters) {
-            tastersText.add(taster);
+        for (int i = 0; i < scores.size(); i++) {
+            createScoreTasterLabels(String.valueOf(scores.get(i)), tasters.get(i), i);
         }
-        tasterLabel.setText(tastersText.toString());
     }
     @FXML
     private void onTastingNotesPressed(ActionEvent actionEvent){
