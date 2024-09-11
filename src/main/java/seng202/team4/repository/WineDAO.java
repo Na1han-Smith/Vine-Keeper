@@ -57,7 +57,7 @@ public class WineDAO implements DAOInterface<Wine>{
                     String description = rs.getString("Description");
                     String note =  rs.getString("Note");
                     int wishlisted = rs.getInt("Wishlisted");
-                    int favourited = rs.getInt("Favoutited");
+                    int favourited = rs.getInt("Favourited");
 
                     // Set non list attributes
                     wine = new Wine(id,
@@ -258,16 +258,16 @@ public class WineDAO implements DAOInterface<Wine>{
      */
     @Override
     public boolean delete(int id) {
-        String sql = "DELETE FROM wine WHERE id=?";
+        String sql = "DELETE FROM main.WineTable WHERE id=?";
         try (Connection conn = manager.connect()) {
              PreparedStatement pstmt = conn.prepareStatement(sql);
              pstmt.setInt(1, id);
-             ResultSet rs = pstmt.executeQuery();
-             return rs.rowDeleted();
+             int rowsAffected = pstmt.executeUpdate();
+             return rowsAffected == 1;
         } catch (SQLException e) {
             log.error("Error occurred while deleting wine record with ID " + id, e); // TODO display message to user
         }
-        return true;
+        return false;
     }
 
     /**
@@ -283,31 +283,31 @@ public class WineDAO implements DAOInterface<Wine>{
     @Override
     public int update(int id, Wine entry) {
 
-        String sqlGetLocation = "SELECT LocID" +
-                "FROM WineTable" +
+        String sqlGetLocation = "SELECT LocID " +
+                "FROM WineTable " +
                 "WHERE ID = ?";
 
-        String sqlSelectTasterIds = "SELECT Taster_ID" +
-                "FROM Judged_By" +
+        String sqlSelectTasterIds = "SELECT Taster_ID " +
+                "FROM main.JudgedBy " +
                 "WHERE WineID = ?";
 
         String sqlWineTable = "UPDATE WineTable " +
                 "SET Name = ?, Vintage = ?, Variety = ?, Price = ?, Winery = ?, Wishlisted = ?, Favourited = ?, Description = ? " +
                 "WHERE ID = ?";
 
-        String sqlWineAwards = "UPDATE WineAwards" +
+        String sqlWineAwards = "UPDATE WineAwards " +
                 "SET Award = ?" +
                 "WHERE Wine_ID = ?";
 
-        String sqlTastingNotes = "UPDATE TastingNotes" +
+        String sqlTastingNotes = "UPDATE TastingNote " +
                 "SET Note = ?" +
                 "WHERE Wine_ID = ?";
 
-        String sqlTaster = "UPDATE Taster" +
+        String sqlTaster = "UPDATE Taster " +
                 "SET TName = ?" +
                 "WHERE Taster_ID = ?";
 
-        String sqlJudgedBy = "UPDATE Judged_By" +
+        String sqlJudgedBy = "UPDATE main.JudgedBy " +
                 "SET Score = ?" +
                 "WHERE WineID = ? AND Taster_ID = ?";
 
@@ -350,8 +350,8 @@ public class WineDAO implements DAOInterface<Wine>{
             }
 
             // Set parameters for TastingNotes
-            pstmTastingNotes.setString(2, entry.getNote());
-            pstmTastingNotes.setInt(3, id);
+            pstmTastingNotes.setString(1, entry.getNote());
+            pstmTastingNotes.setInt(2, id);
             int rowsAffectedTastingNotes = pstmTastingNotes.executeUpdate();
 
             // Set parameters for Tasters and Scores

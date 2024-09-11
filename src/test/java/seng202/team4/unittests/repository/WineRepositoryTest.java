@@ -54,16 +54,16 @@ public class WineRepositoryTest {
         Assertions.assertTrue(wineDAO.add(entry));
     }
 
-//    @Test
-//    public void testGetOne() {
-//        Wine wine = wineDAO.getOne(0);
-//        Assertions.assertNotNull(wine);
-//    }
-//    @Test
-//    public void testGetOneInvalidID() {
-//        Wine wine = wineDAO.getOne(100);
-//        Assertions.assertNull(wine);
-//    }
+    @Test
+    public void testGetOne() {
+        Wine wine = wineDAO.getOne(0);
+        Assertions.assertNotNull(wine);
+    }
+    @Test
+    public void testGetOneInvalidID() {
+        Wine wine = wineDAO.getOne(100);
+        Assertions.assertNull(wine);
+    }
     @Test
     public void testDelete() {
         int id = 15;
@@ -71,20 +71,20 @@ public class WineRepositoryTest {
         Assertions.assertTrue(result);
     }
 
-//    @Test
-//    public void testUpdate() {
-//
-//        // Retrieve an existing wine entry
-//        Wine originalWine = wineDAO.getOne(4);
-//        assertNotNull(originalWine, "The wine should exist before the update.");
-//
-//        // Update the wine entry
-//        originalWine.setName("Updated Name");
-//        int updateResult = wineDAO.update(4, originalWine);
-//        assertEquals(0, updateResult, "Update method should return 0 for success.");
-//
-//        // Retrieve the updated wine entry
-//        Wine updatedWine = wineDAO.getOne(4);
-//        assertNotNull(updatedWine, "The updated wine should not be null.");
-//    }
+    @Test
+    public void testUpdate() {
+
+        // Retrieve an existing wine entry
+        Wine originalWine = wineDAO.getOne(4);
+        assertNotNull(originalWine, "The wine should exist before the update.");
+
+        // Update the wine entry
+        originalWine.setName("Updated Name");
+        int updateResult = wineDAO.update(4, originalWine);
+        assertEquals(0, updateResult, "Update method should return 0 for success.");
+
+        // Retrieve the updated wine entry
+        Wine updatedWine = wineDAO.getOne(4);
+        assertNotNull(updatedWine, "The updated wine should not be null.");
+    }
 }
