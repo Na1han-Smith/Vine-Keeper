@@ -82,7 +82,7 @@ public class IndividualWineController {
         }
         awardsLabel.setText(awardsText.toString());
 
-        List<String> tasters = wine.getTaster();
+        List<String> tasters = wine.getTasters();
         StringJoiner tastersText = new StringJoiner(", ");
         for (String taster:tasters) {
             tastersText.add(taster);
