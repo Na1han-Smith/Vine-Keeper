@@ -5,6 +5,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import org.w3c.dom.Text;
 import seng202.team4.models.Wine;
+import seng202.team4.services.AddEntryService;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -125,12 +126,12 @@ public class AddEntryController {
                 error = true;
             }
         }
-        if (scoreError(scoreTextField1)) {
+        if (AddEntryService.scoreError(scoreTextField1.getText())) {
             submitResultLabel.setText("Please enter a Wine Score between 0 and 100."); // error in score value
             scoreTextField1.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
             error = true;
         }
-        if (priceError(priceTextField)) {
+        if (AddEntryService.priceError(priceTextField.getText())) {
             submitResultLabel.setText("Please enter a valid Wine Price."); // no wine price
             priceTextField.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
             error = true;
@@ -157,12 +158,12 @@ public class AddEntryController {
             countryMenuButton.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
             error = true;
         }
-        if (nameError(wineNameTextField)) {
+        if (AddEntryService.nameError(wineNameTextField.getText())) {
             submitResultLabel.setText("Wine name must be between 3 and 15 letters. Special characters are not allowed."); // error in Wine name
             wineNameTextField.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
             error = true;
         }
-        if (nameError(wineryTextField)) {
+        if (AddEntryService.nameError(wineryTextField.getText())) {
             submitResultLabel.setText("Winery name must be between 3 and 15 letters. Special characters are not allowed."); // error in Winery name
             wineryTextField.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
             error = true;
@@ -208,41 +209,7 @@ public class AddEntryController {
             awards.get(i).setStyle("");
         }
     }
-    public static boolean nameError(TextField field) {
-        if (field.getText().equals("")) {
-            return true;
-        } else {
-            // Compile a regex pattern that matches any non-letter character
-            Pattern p = Pattern.compile("[A-Za-z0-9 ]");
-            // Create a matcher from the pattern and the text from the text field
-            Matcher m = p.matcher(field.getText());
-            // Return true if any non-letter, non-number, or non-space characters are found
-            return !m.find() || field.getText().length() < 3 || field.getText().length() > 15;
-        }
-    }
 
-    public static boolean priceError(TextField field) {
-        Pattern p = Pattern.compile("[0-9]*\\.?[0-9]*"); // only decimals or whole numbers, non-negative
-        // Create a matcher from the pattern and the text from the text field
-        Matcher m = p.matcher(field.getText());
-        // Return true if it matches the pattern, so false if there is an error
-        return !m.matches();
-    }
-
-    public static boolean scoreError(TextField field) {
-        if (field.getText().equals("")) {
-            return false;
-        } else {
-            Pattern p = Pattern.compile("[0-9]"); // matches numbers only
-            // Create a matcher from the pattern and the text from the stext field
-            Matcher m = p.matcher(field.getText());
-            boolean error = false;
-            if (!m.find() || (Integer.parseInt(field.getText()) > 100) || (Integer.parseInt(field.getText()) < 0)) { // true if any non-letter characters are found
-                error = true; // return true if format error or out of bounds (0-100)
-            }
-            return error;
-        }
-    }
     @FXML
     private void wineryClicked() {
         wineryTextField.setStyle("");

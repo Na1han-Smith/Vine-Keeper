@@ -92,7 +92,6 @@ test {
     filter {
         includeTestsMatching "seng202.team4.unittests.*"
     }
-
     finalizedBy jacocoTestReport
 }
 
