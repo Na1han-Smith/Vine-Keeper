@@ -12,6 +12,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import seng202.team4.models.Wine;
 import seng202.team4.repository.DatabaseManager;
+import seng202.team4.services.WineService;
 
 import java.util.List;
 import java.util.StringJoiner;
@@ -49,13 +50,14 @@ public class IndividualWineController {
     @FXML
     private Label wineName;
     private MainPageController mainPageController;
+    private Wine wine;
+    private WineService wineService;
 
-    /**
-     * Sets up the mainPageController instance
-     * @param mainPageController instance of mainPageController required to inject addEntry and upload into the scene
-     */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
+        wine = mainPageController.getWine();
+        setLabels();
+        this.wineService = new WineService();
     }
 
     private void createScoreTasterLabels(String score, String taster, int i) {
@@ -72,9 +74,8 @@ public class IndividualWineController {
     }
     /**
      * Sets labels with the details from the selected win
-     * @param wine wine object which was double-clicked on in a table
      */
-    public void setLabels(Wine wine) {
+    public void setLabels() {
         wineName.setText(wine.getName());
         int vintage = wine.getVintage();
         String vintageString = String.valueOf(vintage);
@@ -121,5 +122,11 @@ public class IndividualWineController {
         } else {
             heartImage.setImage(new Image("/images/heart.png"));
         }
+    }
+    public void onDeletePressed(ActionEvent actionEvent) {
+        wineService.delete(wine.getId());
+    }
+
+    public void onEditPressed(ActionEvent actionEvent) {
     }
 }
