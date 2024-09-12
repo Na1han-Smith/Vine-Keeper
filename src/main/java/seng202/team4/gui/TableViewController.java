@@ -6,17 +6,24 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.BorderPane;
 import seng202.team4.models.Wine;
 import seng202.team4.repository.DatabaseManager;
+import seng202.team4.repository.WineDAO;
+import seng202.team4.services.WineService;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class TableViewController {
+    public Button getNextButton;
+    public Button getPreviousButton;
+    @FXML
+    private Button searchButton;
     @FXML
     private ComboBox countryDropdown;
     @FXML
@@ -58,7 +65,14 @@ public class TableViewController {
     @FXML
     private TableColumn<Wine, String> ScoreCol;
     private MainPageController mainPageController;
+    private int batchNumber = 1;
+    private WineService wineService;
 
+
+    public TableViewController() {
+        wineService = new WineService();
+
+    }
 
     /**
      * Sets up the mainPageController instance
@@ -156,4 +170,21 @@ public class TableViewController {
         ScoreCol.setReorderable(false);
     }
 
+    private List<String> collateParameters() {
+        return List.of("dgdf");
+    }
+
+    public void onSearchPressed(ActionEvent actionEvent) {
+//        wineService.geBtch(collateParameters());
+    }
+
+    public void onGetPreviousPressed(ActionEvent actionEvent) {
+        batchNumber -= 1;
+        // execute the query
+    }
+
+    public void onGetNextPressed(ActionEvent actionEvent) {
+        batchNumber += 1;
+        //execute the query
+    }
 }
