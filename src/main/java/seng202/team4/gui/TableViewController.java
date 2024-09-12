@@ -1,5 +1,9 @@
 package seng202.team4.gui;
 
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -49,7 +53,7 @@ public class TableViewController {
     @FXML
     private TableColumn<Wine, String> RegionCol;
     @FXML
-    private TableColumn<Wine, Double> PriceCol;
+    private TableColumn<Wine, String> PriceCol;
     @FXML
     private TableColumn<Wine, Integer> ScoreCol;
     private MainPageController mainPageController;
@@ -63,7 +67,6 @@ public class TableViewController {
         this.mainPageController = mainPageController;
         setupRows();
         setupColumns();
-
     }
 
     /**
@@ -72,19 +75,24 @@ public class TableViewController {
      */
     @FXML
     private void onAddEntryPressed() {
-        mainPageController.setMainDisplay("/fxml/add_entry.fxml", AddEntryController.class);
+        mainPageController.launchAddEntryPage();
     }
     @FXML
     public void onUploadSourcePressed() {}
 
+    /**
+     * Sets up each row or cell of the table. Makes it so each row has the ability to be double-clicked and the fills the table
+     * with wine data
+     */
     public void setupRows() {
         mainTableView.setRowFactory(tv -> {
             TableRow<Wine> row = new TableRow<>();
             row.setOnMouseClicked(event -> {
                 if (event.getClickCount() == 2 && (! row.isEmpty())) {
                     Wine rowData = row.getItem();
+                    mainPageController.optionsBar.setVisible(false);
                     mainPageController.setWine(rowData);
-                    mainPageController.setMainDisplay("/fxml/individual_wine_screen.fxml", IndividualWineController.class);
+                    mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
                 }
             });
             return row;
@@ -93,23 +101,59 @@ public class TableViewController {
         ArrayList<String> tasters = new ArrayList<>();
         awards.add("Gold Star");
         awards.add("Silver medal");
-        tasters.add("Jeff Jones");
+        awards.add("Bronze");
         tasters.add("Bob Brookes");
         ObservableList<Wine> wines = FXCollections.observableArrayList(
-                new Wine("Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards, List.of(89),tasters),
-                new Wine("Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, List.of(84), tasters));
+                new Wine("Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards, List.of(90, 85, 88),tasters),
+                new Wine("Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, List.of(84, 65, 73), tasters));
         mainTableView.setItems(wines);
     }
 
+    /**
+     * Sets up columns with the values which they will be getting
+     */
     public void setupColumns() {
         NameCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("name"));
+        NameCol.setResizable(false);
+        NameCol.setReorderable(false);
+
         WineryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("winery"));
+        WineryCol.setResizable(false);
+        WineryCol.setReorderable(false);
+
         VarietyCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("variety"));
+        VarietyCol.setResizable(false);
+        VarietyCol.setReorderable(false);
+
         VintageCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("vintage"));
+        VintageCol.setResizable(false);
+        VintageCol.setReorderable(false);
+
         CountryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("country"));
+        CountryCol.setResizable(false);
+        CountryCol.setReorderable(false);
+
         RegionCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("region"));
-        PriceCol.setCellValueFactory(new PropertyValueFactory<Wine, Double>("price"));
-        ScoreCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("score"));
+        RegionCol.setResizable(false);
+        RegionCol.setReorderable(false);
+
+        PriceCol.setCellValueFactory(wines ->{
+            String price = "N/A";
+            if (wines.getValue().getPrice() != 0) {
+                price = Double.toString(wines.getValue().getPrice());
+            }
+            return (ObservableValue<String>) new SimpleObjectProperty<String>(price);
+        });
+        PriceCol.setResizable(false);
+        PriceCol.setReorderable(false);
+
+        ScoreCol.setCellValueFactory(wines ->{
+            List<Integer> scores = wines.getValue().getScores();
+            Integer score = scores.stream().max(Integer::compareTo).get();
+            return (ObservableValue<Integer>) new SimpleObjectProperty<Integer>(score);
+        });
+        ScoreCol.setResizable(false);
+        ScoreCol.setReorderable(false);
     }
 
 }

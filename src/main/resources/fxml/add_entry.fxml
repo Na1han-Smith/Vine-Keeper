@@ -16,7 +16,7 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/21.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.AddEntryController">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.AddEntryController">
     <left>
         <GridPane prefHeight="631.0" prefWidth="600.0" BorderPane.alignment="CENTER">
             <columnConstraints>
@@ -73,8 +73,8 @@
                 </Label>
                 <ComboBox fx:id="varietyComboBox" editable="true" onAction="#varietyClicked" prefHeight="25.0" prefWidth="253.0" promptText="Variety of Wine" GridPane.columnIndex="2" GridPane.rowIndex="7" />
                 <ComboBox fx:id="vintageComboBox" editable="true" onAction="#vintageClicked" prefHeight="25.0" prefWidth="262.0" promptText="Year Wine was Produced (YYYY)" GridPane.columnIndex="2" GridPane.rowIndex="6" />
-            <ComboBox fx:id="countryMenuButton" prefHeight="24.0" prefWidth="265.0" GridPane.columnIndex="2" GridPane.rowIndex="4" />
-            <ComboBox fx:id="regionMenuButton" layoutX="224.0" layoutY="146.0" prefHeight="24.0" prefWidth="265.0" GridPane.columnIndex="2" GridPane.rowIndex="5" />
+            <ComboBox fx:id="regionMenuButton" editable="true" layoutX="224.0" layoutY="146.0" prefHeight="24.0" prefWidth="265.0" GridPane.columnIndex="2" GridPane.rowIndex="5" />
+            <ComboBox fx:id="countryMenuButton" editable="true" prefHeight="26.0" prefWidth="251.0" GridPane.columnIndex="2" GridPane.rowIndex="4" />
             </children>
         </GridPane>
     </left>
