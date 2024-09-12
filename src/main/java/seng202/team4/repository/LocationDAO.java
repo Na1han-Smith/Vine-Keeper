@@ -15,60 +15,54 @@ public class LocationDAO implements DAOInterface<Location> {
 
     @Override
     public List<Location> getBatch(List<String> parameters) {
+        String sqlRegion = "SELECT Country, Region FROM Location WHERE Country=?";
+        String sqlCountry = "SELECT DISTINCT Country FROM Location";
+
         String request = parameters.get(0);
-        if (Objects.equals(request, "Country")) {
-            List<Location> locations = getCountries();
-            return locations;
-        } else {
-            List<Location> locations = getRegions(parameters.get(1));
-            return locations;
-        }
-    }
+        PreparedStatement pstmt;
 
-    public ArrayList<Location> getRegions(String country) {
-        String sql = "SELECT Country, Region FROM Location WHERE Location.Country=?";
-
-        try (Connection conn = manager.connect();
-            PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, country);
-            ResultSet rs = pstmt.executeQuery();
-
-
-            ArrayList<Location> regions = new ArrayList<>();
-            while (rs.next()) {
-                Location location = new Location(rs.getString("Country"), rs.getString("Region"));
-                regions.add(location);
+        try (Connection conn = manager.connect()) {
+            if (Objects.equals(request, "Country")) {
+                pstmt = conn.prepareStatement(sqlCountry);
+            } else {
+                pstmt = conn.prepareStatement(sqlRegion);
+                pstmt.setString(1, parameters.get(1));
             }
-            return regions;
 
+            ResultSet rs = pstmt.executeQuery();
+            ArrayList<Location> locations = new ArrayList<>();
+            Location location;
+            while (rs.next()) {
+                if (Objects.equals(request, "Country")) {
+                    location = new Location(rs.getString("Country"), "Filler");
+
+                } else {
+                    location = new Location(rs.getString("Country"), rs.getString("Region"));
+                }
+                locations.add(location);
+            }
+            return locations;
         } catch (SQLException e) {
             log.error("Error occurred while retrieving countries " + e);
         }
-        return null;
-    }
-
-    public ArrayList<Location> getCountries() {
-        String sql = "SELECT DISTINCT Country FROM Location";
-
-        try (Connection conn = manager.connect();
-            PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            ResultSet rs = pstmt.executeQuery();
-
-            ArrayList<Location> countries = new ArrayList<>();
-            while (rs.next()) {
-                Location location = new Location(rs.getString("Country"), "Filler");
-                countries.add(location);
-            }
-            return countries;
-
-        } catch (SQLException e) {
-            log.error("Error occurred while retrieving countries " + e);
-        }
-        return null;
+       return null;
     }
 
     @Override
     public Location getOne(int id) {
+        String sql = "SELECT Country, Region FROM Location WHERE LocID=?";
+
+        try (Connection conn = manager.connect();
+            PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, id);
+            ResultSet rs = pstmt.executeQuery();
+            if (rs.next()) {
+                Location location = new Location(rs.getString("Country"), rs.getString("Region"));
+                return location;
+            }
+        } catch (SQLException e) {
+            log.error("Error occurred when adding location to location table", e);
+        }
         return null;
     }
 

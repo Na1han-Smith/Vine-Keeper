@@ -23,6 +23,9 @@ public class LocationService {
         return newID;
     }
 
+    public Location getOne(int id) {
+        return locationDAO.getOne(id);
+    }
     public ArrayList<String> getCountries() {
         ArrayList<String> parameters = new ArrayList<>();
         parameters.add("Country");

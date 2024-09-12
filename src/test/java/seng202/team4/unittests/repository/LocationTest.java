@@ -5,10 +5,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import seng202.team4.models.Location;
-import seng202.team4.models.Wine;
 import seng202.team4.repository.DatabaseManager;
 import seng202.team4.repository.LocationDAO;
-import seng202.team4.repository.WineDAO;
 import seng202.team4.services.LocationService;
 
 import java.sql.SQLException;
@@ -67,6 +65,13 @@ public class LocationTest {
         Location location = new Location("New Zealand", "Nelson");
         int newID = locationService.update(9, location);
         Assertions.assertEquals(6, newID);
+    }
+
+    @Test
+    public void testGetOne() {
+        int id = 1;
+        Location location = locationService.getOne(id);
+        Assertions.assertTrue(location != null);
     }
     @Test
     public void testGetCountries() {
