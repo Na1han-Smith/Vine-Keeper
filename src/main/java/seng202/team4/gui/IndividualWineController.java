@@ -4,21 +4,15 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ToggleButton;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import seng202.team4.models.Wine;
-import seng202.team4.repository.DatabaseManager;
 import seng202.team4.services.WineService;
-
 import java.util.List;
+import java.util.Optional;
 import java.util.StringJoiner;
-
-import static java.lang.reflect.Array.get;
-import static javafx.geometry.VPos.CENTER;
 
 public class IndividualWineController {
     public ImageView starImage;
@@ -124,7 +118,18 @@ public class IndividualWineController {
         }
     }
     public void onDeletePressed(ActionEvent actionEvent) {
-        wineService.delete(wine.getId());
+        Alert deleteAlert = new Alert(Alert.AlertType.CONFIRMATION);
+        deleteAlert.setContentText("Are you sure you would like to delete this wine? This operation is permanent and cannot be undone");
+        Optional<ButtonType> result = deleteAlert.showAndWait();
+        if (result.get() == ButtonType.OK) {
+            if (!wineService.delete(wine.getId())) {
+                deleteAlert.setAlertType(Alert.AlertType.ERROR);
+                deleteAlert.setContentText("An error occurred trying to delete this item");
+                deleteAlert.show();
+            } else {
+                mainPageController.setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
+            }
+        }
     }
 
     public void onEditPressed(ActionEvent actionEvent) {
