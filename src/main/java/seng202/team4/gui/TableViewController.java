@@ -58,7 +58,7 @@ public class TableViewController {
     @FXML
     private TableColumn<Wine, String> ScoreCol;
     private MainPageController mainPageController;
-    private WineService wineService;
+
 
 
 
@@ -68,7 +68,6 @@ public class TableViewController {
      */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
-        wineService = new WineService();
         setupRows();
         setupColumns();
     }
