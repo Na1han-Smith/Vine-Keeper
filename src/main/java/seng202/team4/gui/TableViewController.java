@@ -6,20 +6,28 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.BorderPane;
 import seng202.team4.models.Wine;
 import seng202.team4.repository.DatabaseManager;
 import seng202.team4.repository.WineDAO;
+import seng202.team4.services.InputFilterService;
+import seng202.team4.services.LocationService;
 import seng202.team4.services.WineService;
 
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.ResourceBundle;
 
-public class TableViewController {
+import static java.lang.System.in;
+
+public class TableViewController implements Initializable {
     public Button getNextButton;
     public Button getPreviousButton;
     @FXML
@@ -66,12 +74,28 @@ public class TableViewController {
     private TableColumn<Wine, String> ScoreCol;
     private MainPageController mainPageController;
     private int batchNumber = 1;
-    private WineService wineService;
+    private LocationService locationService;
 
+    @Override
+    public void initialize(URL url, ResourceBundle resourceBundle) {
+        locationService = new LocationService();
+        getPreviousButton.setDisable(true);
 
-    public TableViewController() {
-        wineService = new WineService();
+        ObservableList<String> countries = FXCollections.observableArrayList(locationService.getCountries());
+        FilteredList<String> filteredCountries = new FilteredList<String>(countries);
+        countryDropdown.getEditor().textProperty().addListener(new InputFilterService(countryDropdown, filteredCountries));
+        countryDropdown.setItems(filteredCountries);
 
+        countryDropdown.setOnAction(event -> {
+            ObservableList<String> regions = FXCollections.observableArrayList(locationService.getRegions(countryDropdown.getEditor().getText()));
+            FilteredList<String> filteredRegions = new FilteredList<String>(regions);
+            regionDropdown.getEditor().textProperty().addListener(new InputFilterService(regionDropdown, filteredRegions));
+            regionDropdown.setItems(filteredRegions);
+        });
+        countryDropdown.setItems(FXCollections.observableList(locationService.getCountries()));
+
+        setupRows();
+        setupColumns();
     }
 
     /**
@@ -80,8 +104,6 @@ public class TableViewController {
      */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
-        setupRows();
-        setupColumns();
     }
 
     /**
@@ -171,20 +193,30 @@ public class TableViewController {
     }
 
     private List<String> collateParameters() {
-        return List.of("dgdf");
+        List<String> parameters = new ArrayList<String>();
+        parameters.add(searchField.getText().strip());
+        if (locationService.getCountries().contains(countryDropdown.getValue().toString())) {
+            parameters.add(countryDropdown.getValue().toString());
+        } else if (countryDropdown.getValue() != null){
+            // SHow error message: Please enter a valid country or select one from the dropdown
+        }
+        return parameters;
     }
 
     public void onSearchPressed(ActionEvent actionEvent) {
-//        wineService.geBtch(collateParameters());
+        System.out.println(collateParameters());
+//        wineService.geBatch(collateParameters());
     }
 
     public void onGetPreviousPressed(ActionEvent actionEvent) {
         batchNumber -= 1;
+        getPreviousButton.setDisable(batchNumber == 1);
         // execute the query
     }
 
     public void onGetNextPressed(ActionEvent actionEvent) {
         batchNumber += 1;
+        getPreviousButton.setDisable(batchNumber == 1);
         //execute the query
     }
 }
