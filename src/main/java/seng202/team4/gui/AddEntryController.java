@@ -14,10 +14,10 @@ import javafx.scene.control.*;
 import org.w3c.dom.Text;
 import seng202.team4.models.Wine;
 import seng202.team4.services.AddEntryService;
+import seng202.team4.services.LocationService;
+import seng202.team4.services.WineService;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -83,6 +83,9 @@ public class AddEntryController {
     public List<String> tastersList = new ArrayList<>();
     public List<Integer> scoresList = new ArrayList<>();
     private MainPageController mainPageController;
+    private LocationService locationService;
+    private WineService wineService;
+
 
     /**
      * Sets up the mainPageController instance
@@ -90,6 +93,8 @@ public class AddEntryController {
      */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
+        locationService = new LocationService();
+        wineService = new WineService();
     }
 
     /**
@@ -156,8 +161,14 @@ public class AddEntryController {
      */
     @FXML
     private void stopAddEntry(ActionEvent actionEvent) {
-        mainPageController.resetMainPage();
-        mainPageController.setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
+        Alert backAlert = new Alert(Alert.AlertType.CONFIRMATION);
+        backAlert.setContentText("Are you sure you want to go back, your current progress will be removed");
+        Optional<ButtonType> result = backAlert.showAndWait();
+        if (result.get() == ButtonType.OK) {
+            mainPageController.resetMainPage();
+            mainPageController.setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
+        }
+
     }
     @FXML
     private void addEntry(ActionEvent actionEvent) {
