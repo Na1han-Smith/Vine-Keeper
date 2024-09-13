@@ -1,9 +1,6 @@
 package seng202.team4.gui;
 
-import javafx.beans.property.SimpleIntegerProperty;
-import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -13,9 +10,11 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.BorderPane;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.jetbrains.annotations.NotNull;
+import seng202.team4.exceptions.InvalidParameterException;
 import seng202.team4.models.Wine;
-import seng202.team4.repository.DatabaseManager;
-import seng202.team4.repository.WineDAO;
 import seng202.team4.services.InputFilterService;
 import seng202.team4.services.LocationService;
 import seng202.team4.services.WineService;
@@ -24,36 +23,40 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
-
-import static java.lang.System.in;
+import java.util.function.UnaryOperator;
 
 public class TableViewController implements Initializable {
-    public Button getNextButton;
-    public Button getPreviousButton;
+    private static final Log log = LogFactory.getLog(TableViewController.class);
+    @FXML
+    private Button getNextButton;
+    @FXML
+    private Button getPreviousButton;
+    @FXML
+    private TextField searchField;
     @FXML
     private Button searchButton;
     @FXML
+    private ComboBox sortByDropdown;
+    @FXML
+    private Button uploadSourceButton;
+    @FXML
+    private Button addEntryButton;
+    @FXML
     private ComboBox countryDropdown;
+    @FXML
+    private ComboBox regionDropdown;
+    @FXML
+    private ComboBox varietyDropdown;
     @FXML
     private ComboBox yearMinDropdown;
     @FXML
-    private ComboBox varietyDropdown;
+    private ComboBox yearMaxDropdown;
     @FXML
     private TextField priceMinField;
     @FXML
     private TextField priceMaxField;
     @FXML
-    private Button uploadSourceButton;
-    @FXML
-    private ComboBox sorByDropdown;
-    @FXML
-    private ComboBox yearMaxDropdown;
-    @FXML
-    private TextField searchField;
-    @FXML
-    private ComboBox regionDropdown;
-    @FXML
-    private Button addEntryButton;
+    private Label errorLabel;
     @FXML
     private TableView<Wine> mainTableView;
     @FXML
@@ -71,28 +74,21 @@ public class TableViewController implements Initializable {
     @FXML
     private TableColumn<Wine, Double> PriceCol;
     @FXML
+
     private TableColumn<Wine, String> ScoreCol;
     private MainPageController mainPageController;
+    private WineService wineService;
     private int batchNumber = 1;
     private LocationService locationService;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         locationService = new LocationService();
+        wineService = new WineService();
         getPreviousButton.setDisable(true);
-
-        ObservableList<String> countries = FXCollections.observableArrayList(locationService.getCountries());
-        FilteredList<String> filteredCountries = new FilteredList<String>(countries);
-        countryDropdown.getEditor().textProperty().addListener(new InputFilterService(countryDropdown, filteredCountries));
-        countryDropdown.setItems(filteredCountries);
-
-        countryDropdown.setOnAction(event -> {
-            ObservableList<String> regions = FXCollections.observableArrayList(locationService.getRegions(countryDropdown.getEditor().getText()));
-            FilteredList<String> filteredRegions = new FilteredList<String>(regions);
-            regionDropdown.getEditor().textProperty().addListener(new InputFilterService(regionDropdown, filteredRegions));
-            regionDropdown.setItems(filteredRegions);
-        });
-        countryDropdown.setItems(FXCollections.observableList(locationService.getCountries()));
+        regionDropdown.setDisable(true);
+        addPriceFormatters();
+        setFilteredLists();
 
         setupRows();
         setupColumns();
@@ -105,21 +101,54 @@ public class TableViewController implements Initializable {
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
     }
-
     /**
-     * Handles the event when the "Add Entry" button is pressed.
-     * Loads add entry view into {@link BorderPane} with corresponding fxml file path and its controller.
+     * Adds the text formatters to the price fields to
+     * only allow no input or standard price format eg 1.12, 1 and 1.
      */
-    @FXML
-    private void onAddEntryPressed() {
-        mainPageController.launchAddEntryPage();
+    private void addPriceFormatters() {
+        // Create a filter that only allows digits and a single decimal point
+        UnaryOperator<TextFormatter.Change> priceFilter = change -> {
+            String newText = change.getControlNewText();
+            // Regular expression allows digits, optional decimal point, and up to two decimal places
+            if (newText.matches("|\\d+(\\.\\d{0,2})?|\\.\\d{1,2}")) {
+                return change; // Accept input if it matches the pattern
+            }
+            return null; // Reject invalid input
+        };
+
+        // Create text formatters using the price filter
+        TextFormatter<String> priceMinTextFormatter = new TextFormatter<>(priceFilter);
+        TextFormatter<String> priceMaxTextFormatter = new TextFormatter<>(priceFilter);
+
+        // Set the text formatters to the respective text fields
+        priceMinField.setTextFormatter(priceMinTextFormatter);
+        priceMaxField.setTextFormatter(priceMaxTextFormatter);
     }
-    @FXML
-    public void onUploadSourcePressed() {}
 
     /**
-     * Sets up each row or cell of the table. Makes it so each row has the ability to be double-clicked and the fills the table
-     * with wine data
+     * Sets the filtered lists for the editable dropdowns and
+     */
+    public void setFilteredLists() {
+        ObservableList<String> countries = FXCollections.observableArrayList(locationService.getCountries());
+        FilteredList<String> filteredCountries = new FilteredList<String>(countries);
+        countryDropdown.getEditor().textProperty().addListener(new InputFilterService(countryDropdown, filteredCountries));
+        countryDropdown.setItems(filteredCountries);
+
+        countryDropdown.setOnAction(event -> {
+            if (countryDropdown.getEditor().getText().isBlank() || countryDropdown.getSelectionModel().getSelectedItem() == null) {
+                regionDropdown.setDisable(true);
+            } else {
+                regionDropdown.setDisable(false);
+            }
+
+            ObservableList<String> regions = FXCollections.observableArrayList(locationService.getRegions(countryDropdown.getEditor().getText()));
+            FilteredList<String> filteredRegions = new FilteredList<String>(regions);
+            regionDropdown.getEditor().textProperty().addListener(new InputFilterService(regionDropdown, filteredRegions));
+            regionDropdown.setItems(filteredRegions);
+        });
+    }
+    /**
+     * Configures filtered lists for editable dropdowns and sets up action events for updates.
      */
     public void setupRows() {
         mainTableView.setRowFactory(tv -> {
@@ -192,31 +221,98 @@ public class TableViewController implements Initializable {
         ScoreCol.setReorderable(false);
     }
 
-    private List<String> collateParameters() {
+    /**
+     * Collects and validates parameters from various UI fields.
+     * <p>
+     * Throws {@link InvalidParameterException} if any validation fails,
+     * </p>
+     * @return A {@code List<String>} of valid parameters.
+     * @throws InvalidParameterException If validation fails.
+     */
+    @NotNull
+    private List<String> collateParameters() throws InvalidParameterException {
         List<String> parameters = new ArrayList<String>();
-        parameters.add(searchField.getText().strip());
-        if (locationService.getCountries().contains(countryDropdown.getValue().toString())) {
-            parameters.add(countryDropdown.getValue().toString());
-        } else if (countryDropdown.getValue() != null){
-            // SHow error message: Please enter a valid country or select one from the dropdown
+        parameters.add(String.valueOf(batchNumber));
+
+        if (!searchField.getText().isBlank()) {
+            parameters.add(searchField.getText());
+        }
+
+        Object country = countryDropdown.getValue();
+        if (country != null && !country.toString().isBlank()) {
+            if (locationService.getCountries().contains(country.toString())) {
+                errorLabel.setVisible(false);
+                parameters.add(country.toString());
+            }  else {
+                throw new InvalidParameterException("Please enter a valid country or select one from the dropdown.");
+            }
+        }
+
+        Object region = regionDropdown.getValue();
+        if (region != null && !region.toString().isBlank()) {
+            if (locationService.getRegions(country.toString()).contains(region.toString())) {
+                errorLabel.setVisible(false);
+                parameters.add(region.toString());
+            } else {
+                throw new InvalidParameterException("Please enter a valid region or select one from the dropdown.");
+            }
+        }
+
+        String priceMin = priceMinField.getText();
+        String priceMax = priceMaxField.getText();
+        if (priceMin != null && !priceMin.isBlank() && priceMax != null && !priceMax.isBlank()) {
+            double min = Double.parseDouble(priceMin);
+            double max = Double.parseDouble(priceMax);
+
+            if (max >= min) {
+                errorLabel.setVisible(false);
+                parameters.add(priceMin);
+                parameters.add(priceMax);
+            } else {
+                throw new InvalidParameterException("Maximum price should be greater than or equal to the minimum price.");
+            }
+        } else {
+            if (priceMin != null && !priceMin.isBlank()) {
+                errorLabel.setVisible(false);
+                parameters.add(priceMin);
+            }
+            if (priceMax != null && !priceMax.isBlank()) {
+                errorLabel.setVisible(false);
+                parameters.add(priceMax);
+            }
         }
         return parameters;
     }
 
-    public void onSearchPressed(ActionEvent actionEvent) {
-        System.out.println(collateParameters());
-//        wineService.geBatch(collateParameters());
+    /**
+     * Handles the event when the "Add Entry" button is pressed.
+     * Loads add entry view into {@link BorderPane} with corresponding fxml file path and its controller.
+     */
+    @FXML
+    private void onAddEntryPressed() {
+        mainPageController.launchAddEntryPage();
     }
+    @FXML
+    public void onUploadSourcePressed() {}
 
+    public void onSearchPressed(ActionEvent actionEvent) {
+        try {
+            // execute query with collated parameters
+        } catch (InvalidParameterException e) {
+            errorLabel.setVisible(true);
+            errorLabel.setText(e.getMessage());
+        }
+
+    }
     public void onGetPreviousPressed(ActionEvent actionEvent) {
         batchNumber -= 1;
         getPreviousButton.setDisable(batchNumber == 1);
-        // execute the query
+        // execute query with collated parameters
     }
 
     public void onGetNextPressed(ActionEvent actionEvent) {
         batchNumber += 1;
         getPreviousButton.setDisable(batchNumber == 1);
-        //execute the query
+        // execute query with collated parameters
     }
 }
