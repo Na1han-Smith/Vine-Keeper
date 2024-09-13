@@ -58,6 +58,8 @@ public class TableViewController {
     @FXML
     private TableColumn<Wine, String> ScoreCol;
     private MainPageController mainPageController;
+    private WineService wineService;
+
 
 
     /**
@@ -66,6 +68,7 @@ public class TableViewController {
      */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
+        wineService = new WineService();
         setupRows();
         setupColumns();
     }
@@ -106,10 +109,12 @@ public class TableViewController {
         tasters.add("Bob Brookes");
         tasters.add("John Doe");
         tasters.add("Jane Doe");
+
         ObservableList<Wine> wines = FXCollections.observableArrayList(
                 new Wine(3, "Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards, List.of(), List.of(), "note", 1, 1),
                 new Wine(4, "Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, List.of(73, 70,76), tasters, "note", 1, 1));
         mainTableView.setItems(wines);
+
     }
 
     /**

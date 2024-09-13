@@ -258,15 +258,61 @@ public class WineDAO implements DAOInterface<Wine>{
      */
     @Override
     public boolean delete(int id) {
-        String sql = "DELETE FROM main.WineTable WHERE id=?";
+        // Statements for upcoming DB Actions
+        String deleteFromWineTable = "DELETE FROM main.WineTable WHERE id=?";
+        String storeLocID = "SELECT LocID FROM main.WineTable WHERE id=?";
+        String checkRemaining = "SELECT COUNT(*) FROM main.WineTable WHERE LocID=?";
+        String deleteFromLocationTable = "DELETE FROM Location WHERE LocID=?";
+        String deleteFromWineAwardsTable = "DELETE FROM WineAwards WHERE Wine_ID=?";
+
+        // Try to connect to the DB
         try (Connection conn = manager.connect()) {
-             PreparedStatement pstmt = conn.prepareStatement(sql);
-             pstmt.setInt(1, id);
-             int rowsAffected = pstmt.executeUpdate();
-             return rowsAffected == 1;
+            // Find the Location ID for the given Wine ID and store it for future use
+            int locID = -1;
+            try (PreparedStatement storePstmt = conn.prepareStatement(storeLocID)) {
+                storePstmt.setInt(1,id);
+                try(ResultSet rs = storePstmt.executeQuery()) {
+                    if (rs.next()) {
+                        locID = rs.getInt("LocID");
+                    } else {
+                        return false;
+                    }
+                }
+            }
+            // Delete Wine of given ID from WineTable and Tables that connect to it through foreign keys
+            try (PreparedStatement deletePstmt = conn.prepareStatement(deleteFromWineTable)) {
+                deletePstmt.setInt(1, id);
+                deletePstmt.executeUpdate();
+            }
+
+            // Check if there are still wines that have the stored Location ID
+            boolean hasRemainingEntries;
+            try (PreparedStatement checkPstmt = conn.prepareStatement(checkRemaining)) {
+                checkPstmt.setInt(1,locID);
+                try(ResultSet rs = checkPstmt.executeQuery()) {
+                    hasRemainingEntries = rs.getLong(1) > 0;
+                }
+            }
+
+            // If no Remaining Entries, remove LocID from the Location Table
+            if (!hasRemainingEntries) {
+                try (PreparedStatement removeLocationPstmt = conn.prepareStatement(deleteFromLocationTable)) {
+                    removeLocationPstmt.setInt(1, locID);
+                    removeLocationPstmt.executeUpdate();
+                }
+            }
+
+            // Delete from the WineAwards Table all awards associated with deleted wine
+            try (PreparedStatement removeAwardsPstmt = conn.prepareStatement(deleteFromWineAwardsTable)) {
+                removeAwardsPstmt.setInt(1, id);
+                removeAwardsPstmt.executeUpdate();
+            }
+
+            return true;
         } catch (SQLException e) {
             log.error("Error occurred while deleting wine record with ID " + id, e); // TODO display message to user
         }
+
         return false;
     }
 
