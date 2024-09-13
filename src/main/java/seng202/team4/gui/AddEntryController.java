@@ -14,10 +14,10 @@ import javafx.scene.control.*;
 import org.w3c.dom.Text;
 import seng202.team4.models.Wine;
 import seng202.team4.services.AddEntryService;
+import seng202.team4.services.LocationService;
+import seng202.team4.services.WineService;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -83,6 +83,9 @@ public class AddEntryController {
     public List<String> tastersList = new ArrayList<>();
     public List<Integer> scoresList = new ArrayList<>();
     private MainPageController mainPageController;
+    private LocationService locationService;
+    private WineService wineService;
+
 
     /**
      * Sets up the mainPageController instance
@@ -90,6 +93,8 @@ public class AddEntryController {
      */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
+        locationService = new LocationService();
+        wineService = new WineService();
     }
 
     /**
@@ -156,8 +161,14 @@ public class AddEntryController {
      */
     @FXML
     private void stopAddEntry(ActionEvent actionEvent) {
-        mainPageController.resetMainPage();
-        mainPageController.setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
+        Alert backAlert = new Alert(Alert.AlertType.CONFIRMATION);
+        backAlert.setContentText("Are you sure you want to go back, your current progress will be removed");
+        Optional<ButtonType> result = backAlert.showAndWait();
+        if (result.get() == ButtonType.OK) {
+            mainPageController.resetMainPage();
+            mainPageController.setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
+        }
+
     }
     @FXML
     private void addEntry(ActionEvent actionEvent) {
@@ -231,7 +242,7 @@ public class AddEntryController {
             if (priceTextField.getText() != null && !priceTextField.getText().equals("")) {
                 price = Double.parseDouble(priceTextField.getText());
             }
-            Wine newEntry = new Wine(wineNameTextField.getText(),
+            Wine newEntry = new Wine(1, wineNameTextField.getText(),
                     (String) varietyComboBox.getValue(),
                     vintageInt,
                     price,
@@ -241,8 +252,11 @@ public class AddEntryController {
                     descriptionTextArea.getText(),
                     awardsList,
                     scoresList,
-                    tastersList);
-            //add wine to database
+                    tastersList,
+                    "",
+                    0,
+                    0);
+            wineService.add(newEntry);
             System.out.println("test");
             mainPageController.setWine(newEntry);
             mainPageController.resetMainPage();
@@ -280,7 +294,7 @@ public class AddEntryController {
             return false;
         } else {
             Pattern p = Pattern.compile("[0-9]"); // matches numbers only
-            // Create a matcher from the pattern and the text from the stext field
+            // Create a matcher from the pattern and the text from the stexImplemented the get on function and a test for it in locationDAO .Changed the get batch method to have less repeated code.t field
             Matcher m = p.matcher(field.getText());
             boolean error = false;
             if (!m.find() || (Integer.parseInt(field.getText()) > 100) || (Integer.parseInt(field.getText()) < 0)) { // true if any non-letter characters are found
