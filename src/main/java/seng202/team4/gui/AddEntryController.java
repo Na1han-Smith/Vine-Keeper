@@ -230,7 +230,7 @@ public class AddEntryController {
             if (priceTextField.getText() != null && !priceTextField.getText().equals("")) {
                 price = Double.parseDouble(priceTextField.getText());
             }
-            Wine newEntry = new Wine(wineNameTextField.getText(),
+            Wine newEntry = new Wine(0, wineNameTextField.getText(),
                     (String) varietyComboBox.getValue(),
                     vintageInt,
                     price,
@@ -240,7 +240,10 @@ public class AddEntryController {
                     descriptionTextArea.getText(),
                     awardsList,
                     scoresList,
-                    tastersList);
+                    tastersList,
+                    "",
+                    0,
+                    0);
             //add wine to database
             mainPageController.setWine(newEntry);
             mainPageController.resetMainPage();
