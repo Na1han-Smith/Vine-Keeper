@@ -26,7 +26,6 @@ public class AddEntryService {
             Pattern p = Pattern.compile("^[A-Za-z0-9 ]+$");
             // Create a matcher from the pattern and the text from the text field
             Matcher m = p.matcher(field);
-            System.out.println(m.matches());
             // Return true if any non-letter, non-number, or non-space characters are found
             return !m.matches() || field.length() < 3 || field.length() > 15;
         }
@@ -39,7 +38,7 @@ public class AddEntryService {
      * @return {@code true} if the field does not match the pattern for decimal or whole numbers; {@code false} otherwise.
      */
     public static boolean priceError(String field) {
-        Pattern p = Pattern.compile("[0-9]*\\.?[0-9]*"); // only decimals or whole numbers, non-negative
+        Pattern p = Pattern.compile("^([0-9]+(\\.?[0-9]+)?)?$"); // only decimals or whole numbers, non-negative
         // Create a matcher from the pattern and the text from the text field
         Matcher m = p.matcher(field);
         // Return true if it matches the pattern, so false if there is an error
