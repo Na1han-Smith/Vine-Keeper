@@ -143,7 +143,7 @@ public class TableViewController {
         PriceCol.setCellValueFactory(wines ->{
             String price = "N/A";
             if (wines.getValue().getPrice() != 0) {
-                price = Double.toString(wines.getValue().getPrice());
+                price = String.format("%.2f", wines.getValue().getPrice());
             }
             return (ObservableValue<String>) new SimpleObjectProperty<String>(price);
         });

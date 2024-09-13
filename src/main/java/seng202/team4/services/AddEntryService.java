@@ -52,18 +52,18 @@ public class AddEntryService {
      * @return {@code true} if the field is not a number, is out of the 0-100 range,
      *         or contains invalid characters; {@code false} otherwise.
      */
-    public static boolean scoreError(String field) {
-        if (field.equals("")) {
+    public static boolean scoreError(TextField field) {
+        if (field.getText() == null || field.getText().equals("")) {
             return false;
         } else {
-            Pattern p = Pattern.compile("[0-9]"); // matches numbers only
-            // Create a matcher from the pattern and the text from the text field
-            Matcher m = p.matcher(field);
-            boolean error = false;
-            if (!m.find() || (Integer.parseInt(field) > 100) || (Integer.parseInt(field) < 0)) { // true if any non-letter characters are found
-                error = true; // return true if format error or out of bounds (0-100)
+            String numString = field.getText();
+            if (!numString.matches("\\d*")) {
+                return true;
             }
-            return error;
+            if ((Integer.parseInt(field.getText()) > 100) || (Integer.parseInt(field.getText()) < 0)) { // true if any non-letter characters are found
+                return true;
+            }
+            return false;
         }
     }
 }

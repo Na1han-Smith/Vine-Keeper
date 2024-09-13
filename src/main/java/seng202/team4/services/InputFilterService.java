@@ -21,7 +21,8 @@ public class InputFilterService implements ChangeListener<String> {
      *            The {@link FilteredList} containing the items in the list.
      */
     public InputFilterService(ComboBox<String> box, FilteredList<String> items) {
-        this(box, items);
+        this.box = box;
+        this.items = items;
     }
 
 

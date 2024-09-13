@@ -105,7 +105,7 @@
                         <Cursor fx:constant="OPEN_HAND" />
                     </cursor>
                 </Button>
-                <Label prefHeight="35.0" prefWidth="402.0" text="Add New Wine Entry" GridPane.columnIndex="1" GridPane.halignment="LEFT">
+                <Label fx:id="headerLabel" prefHeight="35.0" prefWidth="402.0" text="Add New Wine Entry" GridPane.columnIndex="1" GridPane.halignment="LEFT">
                     <font>
                         <Font size="28.0" />
                     </font>
