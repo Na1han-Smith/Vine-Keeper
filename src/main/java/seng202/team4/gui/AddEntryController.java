@@ -163,20 +163,21 @@ public class AddEntryController {
     private void addEntry(ActionEvent actionEvent) {
         boolean error = false;
         resetErrors();
-        if (countryMenuButton.getValue() != null && !countryMenuButton.equals("")) {
-            regionMenuButton.setDisable(false);
+        for (int i = 0; i < 5; i++) {
+            TextField score = scores.get(i);
+            TextField taster = tasters.get(i);
+            score.setStyle("");
+            taster.setStyle("");
+            if (score.isDisabled()) {
+                break;
+            }
+            if ((score.getText().equals("") != taster.getText().equals("")) || scoreError(score)) {
+                score.setStyle("-fx-border-color: #EE4B2B;");
+                taster.setStyle("-fx-border-color: #EE4B2B;");
+                submitResultLabel.setText("Every score must be between 0-100 and have a corresponding taster."); // error in taster and score pair
+                error = true;
+            }
         }
-
-        //        for (int i = 0; i < 5; i++) {
-//            TextField score = scores.get(i);
-//            TextField taster = tasters.get(i);
-//            if ((score.getText().equals("") != taster.getText().equals("")) || scoreError(score) || nameError(taster)); {
-//                score.setStyle("-fx-border-color: #EE4B2B;");
-//                taster.setStyle("-fx-border-color: #EE4B2B;");
-//                submitResultLabel.setText("Every score must be between 0-100 and have a corresponding taster."); // error in taster and score pair
-//                error = true;
-//            }
-//        }
 
         if (AddEntryService.priceError(priceTextField.getText())) {
             submitResultLabel.setText("Please enter a valid Wine Price."); // no wine price
@@ -193,12 +194,10 @@ public class AddEntryController {
             vintageComboBox.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
             error = true;
         }
-        if (!regionMenuButton.isDisabled()) {
-            if (regionMenuButton.getValue() == null || regionMenuButton.getValue().equals("")) {
-                submitResultLabel.setText("Please enter a Region."); // no wine region
-                regionMenuButton.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
-                error = true;
-            }
+        if (regionMenuButton.isDisabled() || regionMenuButton.getValue() == null || regionMenuButton.getValue().equals("")) {
+            submitResultLabel.setText("Please enter a Region."); // no wine region
+            regionMenuButton.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
+            error = true;
         }
         if (countryMenuButton.getValue() == null) {
             submitResultLabel.setText("Please select a Country from the dropdown."); // no wine country
@@ -243,7 +242,6 @@ public class AddEntryController {
                     scoresList,
                     tastersList);
             //add wine to database
-            System.out.println("test");
             mainPageController.setWine(newEntry);
             mainPageController.resetMainPage();
             mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
@@ -264,7 +262,7 @@ public class AddEntryController {
             tasters.get(i).setStyle("");
             awards.get(i).setStyle("");
         }
-        regionMenuButton.setDisable(true);
+        //regionMenuButton.setDisable(true);
     }
 
     public static boolean priceError(TextField field) {
@@ -276,17 +274,17 @@ public class AddEntryController {
     }
 
     public static boolean scoreError(TextField field) {
-        if (field.getText().equals("")) {
+        if (field.getText() == null || field.getText().equals("")) {
             return false;
         } else {
-            Pattern p = Pattern.compile("[0-9]"); // matches numbers only
-            // Create a matcher from the pattern and the text from the stext field
-            Matcher m = p.matcher(field.getText());
-            boolean error = false;
-            if (!m.find() || (Integer.parseInt(field.getText()) > 100) || (Integer.parseInt(field.getText()) < 0)) { // true if any non-letter characters are found
-                error = true; // return true if format error or out of bounds (0-100)
+            String numString = field.getText();
+            if (!numString.matches("\\d*")) {
+                return true;
             }
-            return error;
+            if ((Integer.parseInt(field.getText()) > 100) || (Integer.parseInt(field.getText()) < 0)) { // true if any non-letter characters are found
+                return true;
+            }
+            return false;
         }
     }
     class InputFilter implements ChangeListener<String> {
