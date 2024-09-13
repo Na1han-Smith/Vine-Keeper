@@ -118,7 +118,7 @@ public class LocationDAO implements DAOInterface<Location> {
         } catch (SQLException e) {
             log.error("Error occurred while updating location for wine record ", e);
         }
-        return 0;
+        return -1;
     }
 
     public int updateNew(String country, String region) throws SQLException {

@@ -1,6 +1,7 @@
 package seng202.team4.repository;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import seng202.team4.models.Location;
 import seng202.team4.models.Wine;
 
 import java.sql.*;
@@ -12,6 +13,7 @@ import java.util.List;
  * */
 public class WineDAO implements DAOInterface<Wine>{
     private static final Logger log = LogManager.getLogger(WineDAO.class);
+    private final LocationDAO locationDAO = new LocationDAO();
     DatabaseManager manager = DatabaseManager.getInstance(false);
     @Override
     public List getBatch(List parameters) {
@@ -288,7 +290,7 @@ public class WineDAO implements DAOInterface<Wine>{
                 "WHERE ID = ?";
 
         String sqlSelectTasterIds = "SELECT Taster_ID " +
-                "FROM main.JudgedBy " +
+                "FROM main.JudgedBy entry" +
                 "WHERE WineID = ?";
 
         String sqlWineTable = "UPDATE WineTable " +
@@ -328,6 +330,10 @@ public class WineDAO implements DAOInterface<Wine>{
                     tasterIds.add(rs.getInt("Taster_ID"));
                 }
             }
+
+            // update country and region from LocationDAO
+            Location location = new Location(entry.getCountry(), entry.getRegion());
+            int newLocID = locationDAO.update(Integer.parseInt(sqlGetLocation), location);
 
             // Set parameters for WineTable
             pstmtWineTable.setString(1, entry.getName());
