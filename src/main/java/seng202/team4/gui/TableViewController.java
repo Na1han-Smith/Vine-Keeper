@@ -17,6 +17,7 @@ import seng202.team4.exceptions.InvalidParameterException;
 import seng202.team4.models.Wine;
 import seng202.team4.services.InputFilterService;
 import seng202.team4.services.LocationService;
+import seng202.team4.services.TableViewService;
 import seng202.team4.services.WineService;
 
 import java.net.URL;
@@ -79,10 +80,12 @@ public class TableViewController implements Initializable {
     private MainPageController mainPageController;
     private WineService wineService;
     private int batchNumber = 1;
+    private TableViewService tableViewService;
     private LocationService locationService;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        tableViewService = new TableViewService();
         locationService = new LocationService();
         wineService = new WineService();
         getPreviousButton.setDisable(true);
@@ -230,57 +233,42 @@ public class TableViewController implements Initializable {
      * @throws InvalidParameterException If validation fails.
      */
     @NotNull
-    private List<String> collateParameters() throws InvalidParameterException {
+    private List<String> collateParameters() throws InvalidParameterException{
+        errorLabel.setVisible(false);
         List<String> parameters = new ArrayList<String>();
-        parameters.add(String.valueOf(batchNumber));
-
-        if (!searchField.getText().isBlank()) {
-            parameters.add(searchField.getText());
-        }
-
         Object country = countryDropdown.getValue();
-        if (country != null && !country.toString().isBlank()) {
-            if (locationService.getCountries().contains(country.toString())) {
-                errorLabel.setVisible(false);
-                parameters.add(country.toString());
-            }  else {
-                throw new InvalidParameterException("Please enter a valid country or select one from the dropdown.");
-            }
-        }
-
         Object region = regionDropdown.getValue();
-        if (region != null && !region.toString().isBlank()) {
-            if (locationService.getRegions(country.toString()).contains(region.toString())) {
-                errorLabel.setVisible(false);
-                parameters.add(region.toString());
-            } else {
-                throw new InvalidParameterException("Please enter a valid region or select one from the dropdown.");
-            }
-        }
-
         String priceMin = priceMinField.getText();
         String priceMax = priceMaxField.getText();
-        if (priceMin != null && !priceMin.isBlank() && priceMax != null && !priceMax.isBlank()) {
-            double min = Double.parseDouble(priceMin);
-            double max = Double.parseDouble(priceMax);
+        String validCountry;
+        String validRegion;
+        List<String> priceRange;
 
-            if (max >= min) {
-                errorLabel.setVisible(false);
-                parameters.add(priceMin);
-                parameters.add(priceMax);
-            } else {
-                throw new InvalidParameterException("Maximum price should be greater than or equal to the minimum price.");
+        try {
+            parameters.add(String.valueOf(batchNumber));
+
+            if (!searchField.getText().isBlank()) {
+                parameters.add(searchField.getText());
             }
-        } else {
-            if (priceMin != null && !priceMin.isBlank()) {
-                errorLabel.setVisible(false);
-                parameters.add(priceMin);
-            }
-            if (priceMax != null && !priceMax.isBlank()) {
-                errorLabel.setVisible(false);
-                parameters.add(priceMax);
-            }
+            validCountry = tableViewService.validateCountry(country);
+            validRegion = tableViewService.validateRegion(region, country.toString());
+            priceRange = tableViewService.validatePriceRange(priceMin, priceMax);
+        } catch (InvalidParameterException e) {
+            errorLabel.setVisible(true);
+            errorLabel.setText(e.getMessage());
+           throw new InvalidParameterException(e.getMessage());
         }
+        
+        if (validCountry != null) {
+            parameters.add(validCountry);
+        }
+        if (validRegion != null) {
+            parameters.add(validRegion);
+        }
+        for (String price : priceRange) {
+            parameters.add(price);
+        }
+
         return parameters;
     }
 
@@ -297,12 +285,11 @@ public class TableViewController implements Initializable {
 
     public void onSearchPressed(ActionEvent actionEvent) {
         try {
-            // execute query with collated parameters
+            List<String> parameters = collateParameters();
+            System.out.println(parameters);
         } catch (InvalidParameterException e) {
-            errorLabel.setVisible(true);
-            errorLabel.setText(e.getMessage());
-        }
 
+        }
     }
     public void onGetPreviousPressed(ActionEvent actionEvent) {
         batchNumber -= 1;
