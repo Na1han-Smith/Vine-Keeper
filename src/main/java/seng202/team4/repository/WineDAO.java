@@ -1,6 +1,7 @@
 package seng202.team4.repository;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import seng202.team4.models.Location;
 import seng202.team4.models.Wine;
 
 import java.sql.*;
@@ -12,6 +13,7 @@ import java.util.List;
  * */
 public class WineDAO implements DAOInterface<Wine>{
     private static final Logger log = LogManager.getLogger(WineDAO.class);
+    private final LocationDAO locationDAO = new LocationDAO();
     DatabaseManager manager = DatabaseManager.getInstance(false);
     @Override
     public List getBatch(List parameters) {
@@ -365,6 +367,7 @@ public class WineDAO implements DAOInterface<Wine>{
             PreparedStatement pstmtSelectTasterIds = conn.prepareStatement(sqlSelectTasterIds);
             PreparedStatement pstmtTaster = conn.prepareStatement(sqlTaster);
             PreparedStatement pstmtJudgedBy = conn.prepareStatement(sqlJudgedBy);
+            PreparedStatement pstmtLocation = conn.prepareStatement(sqlGetLocation);
 
             // Retrieve Taster_IDs
             List<Integer> tasterIds = new ArrayList<>();
@@ -374,6 +377,17 @@ public class WineDAO implements DAOInterface<Wine>{
                     tasterIds.add(rs.getInt("Taster_ID"));
                 }
             }
+
+            // update country and region from LocationDAO
+            int currentLocID = -1;
+            pstmtLocation.setInt(1, id);
+            try (ResultSet rs = pstmtLocation.executeQuery()) {
+                if (rs.next()) {
+                    currentLocID = rs.getInt("LocID");
+                }
+            }
+            Location location = new Location(entry.getCountry(), entry.getRegion());
+            int newLocID = locationDAO.update(currentLocID, location);
 
             // Set parameters for WineTable
             pstmtWineTable.setString(1, entry.getName());
@@ -390,8 +404,8 @@ public class WineDAO implements DAOInterface<Wine>{
             // Set parameters for WineAwards
             int rowsAffectedWineAwards = 0;
             for (String award : entry.getAwards()) {
-                pstmtWineAwards.setInt(1, id);
-                pstmtWineAwards.setString(2, award);
+                pstmtWineAwards.setInt(2, id);
+                pstmtWineAwards.setString(1, award);
                 rowsAffectedWineAwards += pstmtWineAwards.executeUpdate();
             }
 
@@ -419,6 +433,9 @@ public class WineDAO implements DAOInterface<Wine>{
             }
 
             // Check total rows affected
+            if (currentLocID != newLocID) {
+                return 0;
+            }
             int totalRowsAffected = rowsAffectedWineTable + rowsAffectedWineAwards + rowsAffectedTastingNotes + rowsAffectedTaster + rowsAffectedJudgedBy;
             return totalRowsAffected > 0 ? 0 : 1; // Return 0 for success if at least one row was updated
 
