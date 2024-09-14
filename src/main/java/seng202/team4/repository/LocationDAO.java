@@ -13,6 +13,13 @@ public class LocationDAO implements DAOInterface<Location> {
     private static final Logger log = LogManager.getLogger(LocationDAO.class);
     DatabaseManager manager = DatabaseManager.getInstance(false);
 
+    /**
+     * Returns either all the countries in the Location table or all the regions from a certain country
+     * @param parameters List of strings where the first entry decides whether all the countries are returned or the
+     *                   regions for a country are returned. If country is what is being asked for then the second
+     *                   parameter is the country being searched for.
+     * @return A list of country region pairs
+     */
     @Override
     public List<Location> getBatch(List<String> parameters) {
         String sqlRegion = "SELECT Country, Region FROM Location WHERE Country=?";
@@ -48,6 +55,11 @@ public class LocationDAO implements DAOInterface<Location> {
        return null;
     }
 
+    /**
+     * Gets the country region pair from the LocID from the Location table
+     * @param id LocID for a country region pair from Location table
+     * @return A country region pair
+     */
     @Override
     public Location getOne(int id) {
         String sql = "SELECT Country, Region FROM Location WHERE LocID=?";
@@ -66,6 +78,11 @@ public class LocationDAO implements DAOInterface<Location> {
         return null;
     }
 
+    /**
+     * Adds a country region pair into the Location table
+     * @param entry A location which is a country region pair to be added to the table
+     * @return A boolean which is true if the amount of rows affected is 1 or more
+     */
     @Override
     public boolean add(Location entry) {
         String sql = "INSERT INTO Location (Country, Region) VALUES (?, ?)";
@@ -82,9 +99,14 @@ public class LocationDAO implements DAOInterface<Location> {
         return false;
     }
 
+    /**
+     * Deletes an item from the Location table
+     * @param id id of the entry to be removed from the database
+     * @return A boolean for if a row was deleted or not
+     */
     @Override
     public boolean delete(int id) {
-        String sql = "DELETE FROM WineTable WHERE id=?";
+        String sql = "DELETE FROM Locatiom WHERE LocId=?";
 
         try (Connection conn = manager.connect();
             PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -92,11 +114,17 @@ public class LocationDAO implements DAOInterface<Location> {
             ResultSet rs = pstmt.executeQuery();
             return rs.rowDeleted();
         } catch (SQLException e) {
-            log.error("Error occurred while deleting wine record with ID " + id, e); // TODO display message to user
+            log.error("Error occurred while deleting location with ID " + id, e); // TODO display message to user
         }
         return true;
     }
 
+    /**
+     * Returns the LocID of a given country region pair
+     * @param id id of the entry to be updated
+     * @param entry the country region pair which is being updated to
+     * @return the LocID in the location table of the country region pair the wine should link to
+     */
     @Override
     public int update(int id, Location entry) {
         String sqlMakeLocation = "SELECT Country, Region FROM Location WHERE LocID=?";
@@ -121,6 +149,13 @@ public class LocationDAO implements DAOInterface<Location> {
         return 0;
     }
 
+    /**
+     * Finds a location region pair in the location table and makes a table entry if it doesn't exist
+     * @param conn The connection to the database
+     * @param country the country from the country region pair being update to
+     * @param region the region from the country region pair being update to
+     * @return LocID of the country region pair
+     */
     public int updateNew(Connection conn, String country, String region) throws SQLException {
         String sqlFindEntry = "SELECT LocID FROM Location WHERE Country=? AND Region=?";
         String sqlAddEntry = "INSERT INTO Location (Country, Region) VALUES (?, ?)";

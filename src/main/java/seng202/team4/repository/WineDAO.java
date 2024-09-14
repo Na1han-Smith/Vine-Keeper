@@ -236,10 +236,36 @@ public class WineDAO implements DAOInterface<Wine>{
     @Override
     public boolean delete(int id) {
         String sql = "DELETE FROM WineTable WHERE id=?";
+        String sqlGetLoc = "SELECT LocID FROM WineTable Where id=?";
+        String sqlCheckLoc = "SELECT id FROM WineTable Where LocID=?";
+        String sqlDeleteLocation = "DELETE FROM Locatiom WHERE LocId=?";
+
         try (Connection conn = manager.connect()) {
+
+            int locId = -1;
+
+            PreparedStatement pstmtGetLoc = conn.prepareStatement(sqlGetLoc);
+            pstmtGetLoc.setInt(1, id);
+            ResultSet rsGetLoc = pstmtGetLoc.executeQuery();
+            if (rsGetLoc.next()) {
+                locId = rsGetLoc.getInt("LocID");
+            }
+
              PreparedStatement pstmt = conn.prepareStatement(sql);
              pstmt.setInt(1, id);
              ResultSet rs = pstmt.executeQuery();
+
+             if (locId != -1){
+                 PreparedStatement pstmtCheck = conn.prepareStatement(sqlCheckLoc);
+                 pstmtCheck.setInt(1, locId);
+                 ResultSet rsCheck = pstmtCheck.executeQuery();
+                 if (!rsCheck.next()) {
+                    PreparedStatement pstmtDeleteLocation = conn.prepareStatement(sqlDeleteLocation);
+                    pstmtDeleteLocation.setInt(1, locId);
+                    ResultSet rsDeleteLocation = pstmtDeleteLocation.executeQuery();
+                 }
+             }
+
              return rs.rowDeleted();
         } catch (SQLException e) {
             log.error("Error occurred while deleting wine record with ID " + id, e); // TODO display message to user
