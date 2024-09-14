@@ -85,7 +85,7 @@ public class TableViewController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        tableViewService = new TableViewService();
+        tableViewService = new TableViewService(new LocationService());
         locationService = new LocationService();
         wineService = new WineService();
         getPreviousButton.setDisable(true);
