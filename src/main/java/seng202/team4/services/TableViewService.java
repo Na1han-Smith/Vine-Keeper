@@ -1,8 +1,12 @@
 package seng202.team4.services;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import seng202.team4.exceptions.InvalidParameterException;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -10,6 +14,30 @@ import java.util.List;
  */
 public class TableViewService {
     private LocationService locationService;
+    //Stubbed in so I can test the validation
+    List<String> wineVarieties = Arrays.asList( // TODO remove when betBatch implemented
+            "Chardonnay",
+            "Sauvignon Blanc",
+            "Riesling",
+            "Pinot Grigio",
+            "Gewürztraminer",
+            "Merlot",
+            "Cabernet Sauvignon",
+            "Pinot Noir",
+            "Syrah",
+            "Zinfandel",
+            "Malbec",
+            "Tempranillo",
+            "Chianti",
+            "Sangiovese",
+            "Grenache",
+            "Shiraz",
+            "Cabernet Franc",
+            "Petite Sirah",
+            "Barbera",
+            "Nebbiolo",
+            "Montepulciano"
+    );
 
     /**
      * Constructs a new TableViewService with the specified LocationService. Dependancy injection used
@@ -23,12 +51,11 @@ public class TableViewService {
 
     /**
      * Validates if the given country is a valid country based on the list of countries
-     * provided by the LocationService. Returns the country as a string if valid; otherwise,
-     * throws an InvalidParameterException.
+     * provided by the LocationService.
      *
      * @param country the country to validate
      * @return the valid country as a string
-     * @throws InvalidParameterException if the country is invalid or null
+     * @throws InvalidParameterException if the country is invalid
      */
     public String validateCountry(Object country) throws InvalidParameterException {
         if (country != null && !country.toString().isBlank()) {
@@ -43,13 +70,12 @@ public class TableViewService {
 
     /**
      * Validates if the given region is a valid region within the specified country based on the
-     * list of regions provided by the LocationService. Returns the region as a string if valid;
-     * otherwise, throws an InvalidParameterException.
+     * list of regions provided by the LocationService.
      *
      * @param region the region to validate
      * @param country the country to validate the region within
      * @return the valid region as a string, or null if the region is blank or null
-     * @throws InvalidParameterException if the region is invalid or null
+     * @throws InvalidParameterException if the region is invalid
      */
     public String validateRegion(Object region, String country) throws InvalidParameterException {
         if (region != null && !region.toString().isBlank()) {
@@ -63,8 +89,27 @@ public class TableViewService {
     }
 
     /**
+     * Validates if the given variety is a valid variety based on the list of variety
+     * provided by the WineDAO service.
+     *
+     * @param variety the country to validate
+     * @return the valid variety  as a string
+     * @throws InvalidParameterException if the country is invalid
+     */
+    public String validateVariety(Object variety) throws InvalidParameterException {
+        if (variety != null && !variety.toString().isBlank()) {
+            if (wineVarieties.contains(variety.toString())) {
+                return variety.toString();
+            } else {
+                throw new InvalidParameterException("Please enter a valid variety or select one from the dropdown.");
+            }
+        }
+        return null;
+    }
+
+    /**
      * Validates the price range given minimum and maximum prices. Returns a list of strings
-     * where the first is the minPrice and the second maxPrice. If one of min or max is omitted then retrieves this from database.
+     * where the first is the min price and the second max price. If one of min or max is omitted then retrieves this from database.
      * Throws an InvalidParameterException if the maximum
      * price is less than the minimum price when both are provided.
      *
@@ -97,5 +142,65 @@ public class TableViewService {
             }
         }
         return validPrices;
+    }
+
+    /**
+     * Validates the year range given minimum and maximum years. Returns a list of strings
+     * where the first is the min year and the second max year. If one of min or max is omitted then retrieves this from database.
+     * Throws an InvalidParameterException if the maximum
+     * year is less than the minimum year when both are provided.
+     *
+     * @param yearMin the minimum price as a string
+     * @param yearMax the maximum price as a string
+     * @return {@code List<String>} representing valid year range
+     * @throws InvalidParameterException if the maximum year is less than the minimum year
+     */
+    public List<String> validateYearRange(Object yearMin, Object yearMax) throws InvalidParameterException {
+        List<String> validYears = new ArrayList<>();
+
+        Integer currentYear = LocalDate.now().getYear();
+
+        String minString = (yearMin != null) ? yearMin.toString() : null;
+        String maxString = (yearMax != null) ? yearMax.toString() : null;
+
+        if (minString != null && !minString.isBlank() && maxString != null && !maxString.isBlank()) {
+            try {
+                int min = Integer.parseInt(minString);
+                int max = Integer.parseInt(maxString);
+
+                if (max < min) {
+                    throw new InvalidParameterException("Maximum year should be greater than or equal to the minimum year.");
+                }
+
+                if (min > currentYear || max > currentYear) {
+                    throw new InvalidParameterException("Years cannot be greater than the current year: " + currentYear);
+                }
+
+                validYears.add(minString);
+                validYears.add(maxString);
+
+            } catch (NumberFormatException e) {
+                throw new InvalidParameterException("Year values must be valid integers.");
+            }
+        } else {
+            if (minString != null && !minString.isBlank()) {
+                int min = Integer.parseInt(minString);
+                if (min > currentYear) {
+                    throw new InvalidParameterException("Minimum year cannot be greater than the current year: " + currentYear);
+                }
+                validYears.add(minString);
+                validYears.add(currentYear.toString());
+            }
+            if (maxString != null && !maxString.isBlank()) {
+                int max = Integer.parseInt(maxString);
+                if (max > currentYear) {
+                    throw new InvalidParameterException("Maximum year cannot be greater than the current year: " + currentYear);
+                }
+                validYears.add("Min Year");
+                validYears.add(maxString);
+            }
+        }
+
+        return validYears;
     }
 }

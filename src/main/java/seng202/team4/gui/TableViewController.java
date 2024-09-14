@@ -138,7 +138,8 @@ public class TableViewController implements Initializable {
         countryDropdown.setItems(filteredCountries);
 
         countryDropdown.setOnAction(event -> {
-            if (countryDropdown.getEditor().getText().isBlank() || countryDropdown.getSelectionModel().getSelectedItem() == null) {
+            String text = countryDropdown.getEditor().getText();
+            if (text.isBlank() || countryDropdown.getSelectionModel().getSelectedItem() == null) {
                 regionDropdown.setDisable(true);
             } else {
                 regionDropdown.setDisable(false);
@@ -149,6 +150,47 @@ public class TableViewController implements Initializable {
             regionDropdown.getEditor().textProperty().addListener(new InputFilterService(regionDropdown, filteredRegions));
             regionDropdown.setItems(filteredRegions);
         });
+
+        ObservableList<String> wineVarieties = FXCollections.observableArrayList(
+                "Chardonnay",
+                "Sauvignon Blanc",
+                "Riesling",
+                "Pinot Grigio",
+                "Gewürztraminer",
+                "Merlot",
+                "Cabernet Sauvignon",
+                "Pinot Noir",
+                "Syrah",
+                "Zinfandel",
+                "Malbec",
+                "Tempranillo",
+                "Chianti",
+                "Sangiovese",
+                "Grenache",
+                "Shiraz",
+                "Cabernet Franc",
+                "Petite Sirah",
+                "Barbera",
+                "Nebbiolo",
+                "Montepulciano"
+        );
+
+        FilteredList<String> filteredVarieties = new FilteredList<String>(wineVarieties);
+        varietyDropdown.getEditor().textProperty().addListener(new InputFilterService(varietyDropdown, filteredVarieties));
+        varietyDropdown.setItems(filteredVarieties);
+
+        ObservableList<String> years = FXCollections.observableArrayList();
+        for (Integer year = 1960; year <= 2024; year++) {
+            years.add(year.toString());
+        }
+
+        FilteredList<String> filteredYearMin = new FilteredList<String>(years);
+        yearMinDropdown.getEditor().textProperty().addListener(new InputFilterService(yearMinDropdown, filteredYearMin));
+        yearMinDropdown.setItems(filteredYearMin);
+
+        FilteredList<String> filteredYearMax = new FilteredList<String>(years);
+        yearMaxDropdown.getEditor().textProperty().addListener(new InputFilterService(yearMaxDropdown, filteredYearMax));
+        yearMaxDropdown.setItems(filteredYearMax);
     }
     /**
      * Configures filtered lists for editable dropdowns and sets up action events for updates.
@@ -238,10 +280,15 @@ public class TableViewController implements Initializable {
         List<String> parameters = new ArrayList<String>();
         Object country = countryDropdown.getValue();
         Object region = regionDropdown.getValue();
+        Object variety = varietyDropdown.getValue();
+        Object yearMin = yearMinDropdown.getValue();
+        Object yearMax = yearMaxDropdown.getValue();
         String priceMin = priceMinField.getText();
         String priceMax = priceMaxField.getText();
         String validCountry;
-        String validRegion;
+        String validRegion = null;
+        String validVariety;
+        List<String> yearRange;
         List<String> priceRange;
 
         try {
@@ -251,7 +298,11 @@ public class TableViewController implements Initializable {
                 parameters.add(searchField.getText());
             }
             validCountry = tableViewService.validateCountry(country);
-            validRegion = tableViewService.validateRegion(region, country.toString());
+            if (validCountry != null) {
+                validRegion = tableViewService.validateRegion(region, country.toString());
+            }
+            validVariety = tableViewService.validateVariety(variety);
+            yearRange = tableViewService.validateYearRange(yearMin, yearMax);
             priceRange = tableViewService.validatePriceRange(priceMin, priceMax);
         } catch (InvalidParameterException e) {
             errorLabel.setVisible(true);
@@ -264,6 +315,12 @@ public class TableViewController implements Initializable {
         }
         if (validRegion != null) {
             parameters.add(validRegion);
+        }
+        if (validVariety != null) {
+            parameters.add(validVariety);
+        }
+        for (String year : yearRange) {
+            parameters.add(year);
         }
         for (String price : priceRange) {
             parameters.add(price);
