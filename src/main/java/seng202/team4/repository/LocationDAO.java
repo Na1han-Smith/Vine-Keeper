@@ -112,7 +112,7 @@ public class LocationDAO implements DAOInterface<Location> {
                 if (idLocation.equals(entry)) {
                     return id;
                 } else {
-                    return updateNew(entry.getCountry(), entry.getRegion());
+                    return updateNew(conn, entry.getCountry(), entry.getRegion());
                 }
             }
         } catch (SQLException e) {
@@ -121,46 +121,45 @@ public class LocationDAO implements DAOInterface<Location> {
         return -1;
     }
 
-    public int updateNew(String country, String region) throws SQLException {
+    public int updateNew(Connection conn, String country, String region) throws SQLException {
         String sqlFindEntry = "SELECT LocID FROM Location WHERE Country=? AND Region=?";
         String sqlAddEntry = "INSERT INTO Location (Country, Region) VALUES (?, ?)";
 
-        Connection conn = null;
-        try {
-            conn = manager.connect();
-            conn.setAutoCommit(false);
-            PreparedStatement pstmtFind = conn.prepareStatement(sqlFindEntry);
+        try (PreparedStatement pstmtFind = conn.prepareStatement(sqlFindEntry)) {
             pstmtFind.setString(1, country);
             pstmtFind.setString(2, region);
-            ResultSet rsFind = pstmtFind.executeQuery();
-            if (rsFind.next()) {
-                conn.commit();
-                return rsFind.getInt("LocID");
-            } else {
-                PreparedStatement pstmtAddEntry = conn.prepareStatement(sqlAddEntry, Statement.RETURN_GENERATED_KEYS);
-                pstmtAddEntry.setString(1, country);
-                pstmtAddEntry.setString(2, region);
-                int rowsAffected = pstmtAddEntry.executeUpdate();
-                if (rowsAffected > 0) {
-                    try (ResultSet generatedKeys = pstmtAddEntry.getGeneratedKeys()) {
-                        if (generatedKeys.next()) {
-                            return generatedKeys.getInt(1);
-                        }
+            try (ResultSet rsFind = pstmtFind.executeQuery()) {
+                if (rsFind.next()) {
+                    return rsFind.getInt("LocID");
+                }
+            }
+        }
+
+        int locId = -1;
+        conn.setAutoCommit(false);
+
+        try (PreparedStatement pstmtAddEntry = conn.prepareStatement(sqlAddEntry, Statement.RETURN_GENERATED_KEYS)) {
+            pstmtAddEntry.setString(1, country);
+            pstmtAddEntry.setString(2, region);
+            int rowsAffected = pstmtAddEntry.executeUpdate();
+            if (rowsAffected > 0) {
+                try (ResultSet generatedKeys = pstmtAddEntry.getGeneratedKeys()) {
+                    if (generatedKeys.next()) {
+                        locId = generatedKeys.getInt(1);
                     }
                 }
             }
         } catch (SQLException e) {
-            log.error("Error occurred while updating location for wine record ", e);
-            try {
-                if (conn != null) conn.rollback();  // Rollback if there's an error
-            } catch (SQLException rollbackException) {
-                rollbackException.printStackTrace();
-            }
-        } finally {
-            if (conn != null && !conn.isClosed()) {
-                conn.close();
-            }
+            log.error("Error occurred while adding location for wine record", e);
+            conn.rollback();
+            throw e;
         }
-        return 0;
+        conn.commit();
+
+        if (locId != -1) {
+            return locId;
+        }
+
+        return -1;
     }
 }
