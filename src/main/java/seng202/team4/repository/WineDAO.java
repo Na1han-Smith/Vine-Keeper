@@ -340,7 +340,7 @@ public class WineDAO implements DAOInterface<Wine>{
                 "WHERE WineID = ?";
 
         String sqlWineTable = "UPDATE WineTable " +
-                "SET Name = ?, Vintage = ?, Variety = ?, Price = ?, Winery = ?, Wishlisted = ?, Favourited = ?, Description = ? " +
+                "SET Name = ?, Vintage = ?, Variety = ?, Price = ?, Winery = ?, Wishlisted = ?, Favourited = ?, Description = ? , LocID = ? " +
                 "WHERE ID = ?";
 
         String sqlWineAwards = "UPDATE WineAwards " +
@@ -398,7 +398,8 @@ public class WineDAO implements DAOInterface<Wine>{
             pstmtWineTable.setInt(6, entry.getWishlisted());
             pstmtWineTable.setInt(7, entry.getFavourited());
             pstmtWineTable.setString(8, entry.getDescription());
-            pstmtWineTable.setInt(9, id);
+            pstmtWineTable.setInt(9, newLocID);
+            pstmtWineTable.setInt(10, id);
             int rowsAffectedWineTable = pstmtWineTable.executeUpdate();
 
             // Set parameters for WineAwards
