@@ -1,6 +1,7 @@
 package seng202.team4.repository;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import seng202.team4.models.Location;
 import seng202.team4.models.Wine;
 
 import java.sql.*;
@@ -12,6 +13,7 @@ import java.util.List;
  * */
 public class WineDAO implements DAOInterface<Wine>{
     private static final Logger log = LogManager.getLogger(WineDAO.class);
+    private final LocationDAO locationDAO = new LocationDAO();
     DatabaseManager manager = DatabaseManager.getInstance(false);
     @Override
     public List getBatch(List parameters) {
@@ -116,17 +118,29 @@ public class WineDAO implements DAOInterface<Wine>{
             conn.setAutoCommit(false);
 
             // Add to Location table
-            String sqlLocation = "INSERT INTO Location (Country, Region) VALUES (?, ?)";
-            PreparedStatement stmtLocation = conn.prepareStatement(sqlLocation, Statement.RETURN_GENERATED_KEYS);
-            stmtLocation.setString(1, entry.getCountry());
-            stmtLocation.setString(2, entry.getRegion());
-            stmtLocation.executeUpdate();
+            String sqlAddLocation = "INSERT INTO Location (Country, Region) VALUES (?, ?)";
+            PreparedStatement stmtAddLocation = conn.prepareStatement(sqlAddLocation, Statement.RETURN_GENERATED_KEYS);
 
-            // Retrieve key of added location entry to add to WineTable
-            ResultSet locKeys = stmtLocation.getGeneratedKeys();
+            String sqlFindLocation = "SELECT LocID FROM Location WHERE Country=? AND Region=?";
+            PreparedStatement stmtFindLocation = conn.prepareStatement(sqlFindLocation);
+            stmtFindLocation.setString(1, entry.getCountry());
+            stmtFindLocation.setString(2, entry.getRegion());
+            ResultSet rsFind = stmtFindLocation.executeQuery();
+
             int locID = -1;
-            if (locKeys.next()) {
-                locID = locKeys.getInt(1);
+            if (rsFind.next()) {
+                conn.commit();
+                locID = rsFind.getInt("LocID");
+            } else {
+                stmtAddLocation.setString(1, entry.getCountry());
+                stmtAddLocation.setString(2, entry.getRegion());
+                stmtAddLocation.executeUpdate();
+
+                // Retrieve key of added location entry to add to WineTable
+                ResultSet locKeys = stmtAddLocation.getGeneratedKeys();
+                if (locKeys.next()) {
+                    locID = locKeys.getInt(1);
+                }
             }
 
             // Insert into WineTable
@@ -258,15 +272,61 @@ public class WineDAO implements DAOInterface<Wine>{
      */
     @Override
     public boolean delete(int id) {
-        String sql = "DELETE FROM main.WineTable WHERE id=?";
+        // Statements for upcoming DB Actions
+        String deleteFromWineTable = "DELETE FROM main.WineTable WHERE id=?";
+        String storeLocID = "SELECT LocID FROM main.WineTable WHERE id=?";
+        String checkRemaining = "SELECT COUNT(*) FROM main.WineTable WHERE LocID=?";
+        String deleteFromLocationTable = "DELETE FROM Location WHERE LocID=?";
+        String deleteFromWineAwardsTable = "DELETE FROM WineAwards WHERE Wine_ID=?";
+
+        // Try to connect to the DB
         try (Connection conn = manager.connect()) {
-             PreparedStatement pstmt = conn.prepareStatement(sql);
-             pstmt.setInt(1, id);
-             int rowsAffected = pstmt.executeUpdate();
-             return rowsAffected == 1;
+            // Find the Location ID for the given Wine ID and store it for future use
+            int locID = -1;
+            try (PreparedStatement storePstmt = conn.prepareStatement(storeLocID)) {
+                storePstmt.setInt(1,id);
+                try(ResultSet rs = storePstmt.executeQuery()) {
+                    if (rs.next()) {
+                        locID = rs.getInt("LocID");
+                    } else {
+                        return false;
+                    }
+                }
+            }
+            // Delete Wine of given ID from WineTable and Tables that connect to it through foreign keys
+            try (PreparedStatement deletePstmt = conn.prepareStatement(deleteFromWineTable)) {
+                deletePstmt.setInt(1, id);
+                deletePstmt.executeUpdate();
+            }
+
+            // Check if there are still wines that have the stored Location ID
+            boolean hasRemainingEntries;
+            try (PreparedStatement checkPstmt = conn.prepareStatement(checkRemaining)) {
+                checkPstmt.setInt(1,locID);
+                try(ResultSet rs = checkPstmt.executeQuery()) {
+                    hasRemainingEntries = rs.getLong(1) > 0;
+                }
+            }
+
+            // If no Remaining Entries, remove LocID from the Location Table
+            if (!hasRemainingEntries) {
+                try (PreparedStatement removeLocationPstmt = conn.prepareStatement(deleteFromLocationTable)) {
+                    removeLocationPstmt.setInt(1, locID);
+                    removeLocationPstmt.executeUpdate();
+                }
+            }
+
+            // Delete from the WineAwards Table all awards associated with deleted wine
+            try (PreparedStatement removeAwardsPstmt = conn.prepareStatement(deleteFromWineAwardsTable)) {
+                removeAwardsPstmt.setInt(1, id);
+                removeAwardsPstmt.executeUpdate();
+            }
+
+            return true;
         } catch (SQLException e) {
             log.error("Error occurred while deleting wine record with ID " + id, e);
         }
+
         return false;
     }
 
@@ -292,7 +352,7 @@ public class WineDAO implements DAOInterface<Wine>{
                 "WHERE WineID = ?";
 
         String sqlWineTable = "UPDATE WineTable " +
-                "SET Name = ?, Vintage = ?, Variety = ?, Price = ?, Winery = ?, Wishlisted = ?, Favourited = ?, Description = ? " +
+                "SET Name = ?, Vintage = ?, Variety = ?, Price = ?, Winery = ?, Wishlisted = ?, Favourited = ?, Description = ? , LocID = ? " +
                 "WHERE ID = ?";
 
         String sqlWineAwards = "UPDATE WineAwards " +
@@ -319,6 +379,7 @@ public class WineDAO implements DAOInterface<Wine>{
             PreparedStatement pstmtSelectTasterIds = conn.prepareStatement(sqlSelectTasterIds);
             PreparedStatement pstmtTaster = conn.prepareStatement(sqlTaster);
             PreparedStatement pstmtJudgedBy = conn.prepareStatement(sqlJudgedBy);
+            PreparedStatement pstmtLocation = conn.prepareStatement(sqlGetLocation);
 
             // Retrieve Taster_IDs
             List<Integer> tasterIds = new ArrayList<>();
@@ -329,6 +390,17 @@ public class WineDAO implements DAOInterface<Wine>{
                 }
             }
 
+            // update country and region from LocationDAO
+            int currentLocID = -1;
+            pstmtLocation.setInt(1, id);
+            try (ResultSet rs = pstmtLocation.executeQuery()) {
+                if (rs.next()) {
+                    currentLocID = rs.getInt("LocID");
+                }
+            }
+            Location location = new Location(entry.getCountry(), entry.getRegion());
+            int newLocID = locationDAO.update(currentLocID, location);
+
             // Set parameters for WineTable
             pstmtWineTable.setString(1, entry.getName());
             pstmtWineTable.setInt(2, entry.getVintage());
@@ -338,14 +410,15 @@ public class WineDAO implements DAOInterface<Wine>{
             pstmtWineTable.setInt(6, entry.getWishlisted());
             pstmtWineTable.setInt(7, entry.getFavourited());
             pstmtWineTable.setString(8, entry.getDescription());
-            pstmtWineTable.setInt(9, id);
+            pstmtWineTable.setInt(9, newLocID);
+            pstmtWineTable.setInt(10, id);
             int rowsAffectedWineTable = pstmtWineTable.executeUpdate();
 
             // Set parameters for WineAwards
             int rowsAffectedWineAwards = 0;
             for (String award : entry.getAwards()) {
-                pstmtWineAwards.setInt(1, id);
-                pstmtWineAwards.setString(2, award);
+                pstmtWineAwards.setInt(2, id);
+                pstmtWineAwards.setString(1, award);
                 rowsAffectedWineAwards += pstmtWineAwards.executeUpdate();
             }
 
@@ -373,6 +446,9 @@ public class WineDAO implements DAOInterface<Wine>{
             }
 
             // Check total rows affected
+            if (currentLocID != newLocID) {
+                return 0;
+            }
             int totalRowsAffected = rowsAffectedWineTable + rowsAffectedWineAwards + rowsAffectedTastingNotes + rowsAffectedTaster + rowsAffectedJudgedBy;
             return totalRowsAffected > 0 ? 0 : 1; // Return 0 for success if at least one row was updated
 

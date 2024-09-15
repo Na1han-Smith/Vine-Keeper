@@ -25,7 +25,15 @@ public class InputFilterService implements ChangeListener<String> {
         this.items = items;
     }
 
+    /**
+     * Called when the text in the {@code ComboBox} editor changes. Filters the
+     * items in the {@link FilteredList} based on the new input and manages
+     * the visibility of the dropdown list.
 
+     * @param observable The current value of the editor text.
+     * @param oldValue   The previous text value.
+     * @param newValue   The updated text value.
+     */
     @Override
     public void changed(ObservableValue<? extends String> observable, String oldValue, String newValue) {
         StringProperty value = new SimpleStringProperty(newValue);

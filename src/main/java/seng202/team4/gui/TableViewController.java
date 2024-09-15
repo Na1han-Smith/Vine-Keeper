@@ -19,6 +19,8 @@ import seng202.team4.services.InputFilterService;
 import seng202.team4.services.LocationService;
 import seng202.team4.services.TableViewService;
 import seng202.team4.services.WineService;
+import seng202.team4.repository.DatabaseManager;
+import seng202.team4.services.WineService;
 
 import java.net.URL;
 import java.util.ArrayList;
@@ -73,7 +75,7 @@ public class TableViewController implements Initializable {
     @FXML
     private TableColumn<Wine, String> RegionCol;
     @FXML
-    private TableColumn<Wine, Double> PriceCol;
+    private TableColumn<Wine, String> PriceCol;
     @FXML
 
     private TableColumn<Wine, String> ScoreCol;
@@ -217,9 +219,10 @@ public class TableViewController implements Initializable {
         tasters.add("John Doe");
         tasters.add("Jane Doe");
         ObservableList<Wine> wines = FXCollections.observableArrayList(
-                new Wine(3, "Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "very good", awards, List.of(), List.of(), "note", 1, 1),
+                new Wine(3, "Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "", awards, List.of(), List.of(), "note", 1, 1),
                 new Wine(4, "Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, List.of(73, 70,76), tasters, "note", 1, 1));
         mainTableView.setItems(wines);
+
     }
 
     /**
@@ -250,14 +253,20 @@ public class TableViewController implements Initializable {
         RegionCol.setResizable(false);
         RegionCol.setReorderable(false);
 
-        PriceCol.setCellValueFactory(new PropertyValueFactory<Wine, Double>("price"));
+        PriceCol.setCellValueFactory(wines ->{
+            String price = "N/A";
+            if (wines.getValue().getPrice() != 0) {
+                price = String.format("%.2f", wines.getValue().getPrice());
+            }
+            return (ObservableValue<String>) new SimpleObjectProperty<String>(price);
+        });
         PriceCol.setResizable(false);
         PriceCol.setReorderable(false);
 
         ScoreCol.setCellValueFactory(wines ->{
             List<Integer> scores = wines.getValue().getScores();
             if (scores.isEmpty()) {
-                return new SimpleStringProperty("NA");
+                return new SimpleStringProperty("N/A");
             }
             Integer score = scores.stream().max(Integer::compareTo).get();
             return new SimpleStringProperty(score.toString());
@@ -309,7 +318,7 @@ public class TableViewController implements Initializable {
             errorLabel.setText(e.getMessage());
            throw new InvalidParameterException(e.getMessage());
         }
-        
+
         if (validCountry != null) {
             parameters.add(validCountry);
         }

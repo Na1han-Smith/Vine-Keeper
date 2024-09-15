@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS "TastingNote" (
                                              "Note"	TEXT,
                                              "Wine_ID"	INTEGER,
                                              PRIMARY KEY("Tasting_Note_ID"),
-    FOREIGN KEY("Wine_ID") REFERENCES "WineTable"("ID")
+    FOREIGN KEY("Wine_ID") REFERENCES "WineTable"("ID") ON DELETE CASCADE
     );
 DROP TABLE IF EXISTS "WineAwards";
 CREATE TABLE IF NOT EXISTS "WineAwards" (
@@ -45,5 +45,5 @@ CREATE TABLE IF NOT EXISTS "JudgedBy" (
                                           "Score"	INTEGER,
                                           "Taster_ID"	INTEGER,
                                           FOREIGN KEY("Taster_ID") REFERENCES "Taster"("Taster_ID"),
-    FOREIGN KEY("WineID") REFERENCES "WineTable"("ID")
+    FOREIGN KEY("WineID") REFERENCES "WineTable"("ID") ON DELETE CASCADE
     );
