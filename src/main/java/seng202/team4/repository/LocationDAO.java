@@ -9,6 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * An implementation of the DAOInterface designed to access and manipulate database information related to a country region pair
+ */
 public class LocationDAO implements DAOInterface<Location> {
     private static final Logger log = LogManager.getLogger(LocationDAO.class);
     DatabaseManager manager = DatabaseManager.getInstance(false);
@@ -128,8 +131,12 @@ public class LocationDAO implements DAOInterface<Location> {
     @Override
     public int update(int id, Location entry) {
         String sqlMakeLocation = "SELECT Country, Region FROM Location WHERE LocID=?";
+        String checkRemaining = "SELECT COUNT(*) FROM main.WineTable WHERE LocID=?";
+        String deleteFromLocationTable = "DELETE FROM Location WHERE LocID=?";
 
         try (Connection conn = manager.connect()) {
+
+
             PreparedStatement pstmtMake = conn.prepareStatement(sqlMakeLocation);
             pstmtMake.setInt(1, id);
             ResultSet rsMake = pstmtMake.executeQuery();
@@ -140,7 +147,25 @@ public class LocationDAO implements DAOInterface<Location> {
                 if (idLocation.equals(entry)) {
                     return id;
                 } else {
-                    return updateNew(conn, entry.getCountry(), entry.getRegion());
+                    int locID = updateNew(conn, entry.getCountry(), entry.getRegion());
+
+                    boolean hasRemainingEntries;
+                    try (PreparedStatement checkPstmt = conn.prepareStatement(checkRemaining)) {
+                        checkPstmt.setInt(1,id);
+                        try(ResultSet rs = checkPstmt.executeQuery()) {
+                            hasRemainingEntries = rs.getLong(1) > 0;
+                        }
+                    }
+
+                    // If no Remaining Entries, remove LocID from the Location Table
+                    if (!hasRemainingEntries) {
+                        try (PreparedStatement removeLocationPstmt = conn.prepareStatement(deleteFromLocationTable)) {
+                            removeLocationPstmt.setInt(1, id);
+                            removeLocationPstmt.executeUpdate();
+                        }
+                    }
+
+                    return locID;
                 }
             }
         } catch (SQLException e) {
