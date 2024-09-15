@@ -9,6 +9,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * An implementation of the DAOInterface designed to access and manipulate database information related to a Wine
@@ -588,5 +589,50 @@ public class WineDAO implements DAOInterface<Wine>{
             log.error("Error occurred while updating wine record with ID " + id, e);
             return 1; // Return 1 for error
         }
+    }
+
+    /**
+     * Gets a list of wines based on a search function. Builds query dynamically.
+     * Called by
+     * @param parameters A list of String words to decide what attribute of wines is required.
+     * @return list of wines which match distinct attributes.
+     */
+    public List<Wine> getWines(List<String> parameters) {
+        String sqlVariety = "SELECT DISTINCT Variety FROM WineTable";
+        String sqlVintage = "SELECT DISTINCT Vintage FROM WineTable";
+
+        String request = parameters.get(0);
+        PreparedStatement pstmt;
+
+        try (Connection conn = manager.connect()) {
+            if (Objects.equals(request, "Variety")) {
+                pstmt = conn.prepareStatement(sqlVariety);
+            } else {
+                pstmt = conn.prepareStatement(sqlVintage);
+            }
+
+            ResultSet rs = pstmt.executeQuery();
+            ArrayList<Wine> wines = new ArrayList<>();
+            Wine wine;
+            ArrayList<String> default1 = new ArrayList<>();
+            ArrayList<Integer> default2 = new ArrayList<>();
+            while (rs.next()) {
+                if (Objects.equals(request, "Variety")) {
+                    wine = new Wine(0, "", rs.getString("Variety"), 0, 0, "",
+                            "", "", "",
+                            default1, default2, default1, "", 0, 0);
+
+                } else {
+                    wine = new Wine(0, "", "", rs.getInt("Vintage"), 0, "",
+                            "", "", "",
+                            default1, default2, default1, "", 0, 0);
+                }
+                wines.add(wine);
+            }
+            return wines;
+        } catch (SQLException e) {
+            log.error("Error occurred while retrieving wines " + e);
+        }
+        return null;
     }
 }

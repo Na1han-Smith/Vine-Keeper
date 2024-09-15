@@ -1,5 +1,6 @@
 package seng202.team4.gui;
 
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -18,8 +19,6 @@ import seng202.team4.models.Wine;
 import seng202.team4.services.InputFilterService;
 import seng202.team4.services.LocationService;
 import seng202.team4.services.TableViewService;
-import seng202.team4.services.WineService;
-import seng202.team4.repository.DatabaseManager;
 import seng202.team4.services.WineService;
 
 import java.net.URL;
@@ -156,43 +155,15 @@ public class TableViewController implements Initializable {
             regionDropdown.setItems(filteredRegions);
         });
 
-        ObservableList<String> wineVarieties = FXCollections.observableArrayList(
-                "Chardonnay",
-                "Sauvignon Blanc",
-                "Riesling",
-                "Pinot Grigio",
-                "Gewürztraminer",
-                "Merlot",
-                "Cabernet Sauvignon",
-                "Pinot Noir",
-                "Syrah",
-                "Zinfandel",
-                "Malbec",
-                "Tempranillo",
-                "Chianti",
-                "Sangiovese",
-                "Grenache",
-                "Shiraz",
-                "Cabernet Franc",
-                "Petite Sirah",
-                "Barbera",
-                "Nebbiolo",
-                "Montepulciano"
-        );
-
+        ObservableList<String> wineVarieties = FXCollections.observableArrayList(wineService.getVarieties());
         FilteredList<String> filteredVarieties = new FilteredList<String>(wineVarieties);
         varietyDropdown.getEditor().textProperty().addListener(new InputFilterService(varietyDropdown, filteredVarieties));
         varietyDropdown.setItems(filteredVarieties);
 
-        ObservableList<String> years = FXCollections.observableArrayList();
-        for (Integer year = 1960; year <= 2024; year++) {
-            years.add(year.toString());
-        }
-
+        ObservableList<String> years = FXCollections.observableArrayList(wineService.getVintages());
         FilteredList<String> filteredYearMin = new FilteredList<String>(years);
         yearMinDropdown.getEditor().textProperty().addListener(new InputFilterService(yearMinDropdown, filteredYearMin));
         yearMinDropdown.setItems(filteredYearMin);
-
         FilteredList<String> filteredYearMax = new FilteredList<String>(years);
         yearMaxDropdown.getEditor().textProperty().addListener(new InputFilterService(yearMaxDropdown, filteredYearMax));
         yearMaxDropdown.setItems(filteredYearMax);
@@ -261,7 +232,7 @@ public class TableViewController implements Initializable {
             if (wines.getValue().getPrice() != 0) {
                 price = String.format("%.2f", wines.getValue().getPrice());
             }
-            return (ObservableValue<String>) new SimpleObjectProperty<String>(price);
+            return new SimpleStringProperty(price);
         });
         PriceCol.setResizable(false);
         PriceCol.setReorderable(false);
