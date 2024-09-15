@@ -82,6 +82,7 @@ public class TableViewController implements Initializable {
     private int batchNumber = 1;
     private TableViewService tableViewService;
     private LocationService locationService;
+    private final ObservableList<String> sortByOptions = FXCollections.observableArrayList("None", "Vintage", "Price", "Score");
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
@@ -90,6 +91,7 @@ public class TableViewController implements Initializable {
         wineService = new WineService();
         getPreviousButton.setDisable(true);
         regionDropdown.setDisable(true);
+        sortByDropdown.setItems(sortByOptions);
         addPriceFormatters();
         setFilteredLists();
 
@@ -138,12 +140,13 @@ public class TableViewController implements Initializable {
         countryDropdown.setItems(filteredCountries);
 
         countryDropdown.setOnAction(event -> {
-            String text = countryDropdown.getEditor().getText();
-            if (text.isBlank() || countryDropdown.getSelectionModel().getSelectedItem() == null) {
-                regionDropdown.setDisable(true);
-            } else {
+            try {
+                tableViewService.validateCountry(countryDropdown.getValue());
                 regionDropdown.setDisable(false);
+            } catch (InvalidParameterException e) {
+                regionDropdown.setDisable(true);
             }
+
 
             ObservableList<String> regions = FXCollections.observableArrayList(locationService.getRegions(countryDropdown.getEditor().getText()));
             FilteredList<String> filteredRegions = new FilteredList<String>(regions);
@@ -285,6 +288,7 @@ public class TableViewController implements Initializable {
         Object yearMax = yearMaxDropdown.getValue();
         String priceMin = priceMinField.getText();
         String priceMax = priceMaxField.getText();
+        Object sortOption = sortByDropdown.getValue();
         String validCountry;
         String validRegion = null;
         String validVariety;
@@ -293,9 +297,10 @@ public class TableViewController implements Initializable {
 
         try {
             parameters.add(String.valueOf(batchNumber));
-
             if (!searchField.getText().isBlank()) {
                 parameters.add(searchField.getText());
+            } else {
+                parameters.add(null);
             }
             validCountry = tableViewService.validateCountry(country);
             if (validCountry != null) {
@@ -309,21 +314,33 @@ public class TableViewController implements Initializable {
             errorLabel.setText(e.getMessage());
            throw new InvalidParameterException(e.getMessage());
         }
-        
-        if (validCountry != null) {
-            parameters.add(validCountry);
+
+        parameters.add(validCountry);
+        parameters.add(validRegion);
+        parameters.add(validVariety);
+
+        if (!yearRange.isEmpty()) {
+            for (String year : yearRange) {
+                parameters.add(year);
+            }
+        } else {
+            parameters.add(null);
+            parameters.add(null);
         }
-        if (validRegion != null) {
-            parameters.add(validRegion);
+
+        if (!priceRange.isEmpty()) {
+            for (String price : priceRange) {
+                parameters.add(price);
+            }
+        } else {
+            parameters.add(null);
+            parameters.add(null);
         }
-        if (validVariety != null) {
-            parameters.add(validVariety);
-        }
-        for (String year : yearRange) {
-            parameters.add(year);
-        }
-        for (String price : priceRange) {
-            parameters.add(price);
+
+        if (sortOption != null && sortOption.toString() != "None") {
+            parameters.add(sortOption.toString());
+        } else {
+            parameters.add(null);
         }
 
         return parameters;
