@@ -374,7 +374,7 @@ public class WineDAO implements DAOInterface<Wine>{
              int rowsAffected = pstmt.executeUpdate();
              return rowsAffected == 1;
         } catch (SQLException e) {
-            log.error("Error occurred while deleting wine record with ID " + id, e); // TODO display message to user
+            log.error("Error occurred while deleting wine record with ID " + id, e);
         }
         return false;
     }
