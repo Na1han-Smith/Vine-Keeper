@@ -16,6 +16,8 @@ import seng202.team4.services.WineService;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 
 public class FavsWishController {
@@ -81,7 +83,12 @@ public class FavsWishController {
             });
             return row;
         });
-        ObservableList<Wine> addWines = FXCollections.observableArrayList(wines);
+
+        List<Wine> nonNullWines = wines.stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        ObservableList<Wine> addWines = FXCollections.observableArrayList(nonNullWines);
         mainTableView.setItems(addWines);
     }
 
@@ -112,8 +119,10 @@ public class FavsWishController {
 
         PriceCol.setCellValueFactory(wines ->{
             String price = "N/A";
-            if (wines.getValue().getPrice() != 0) {
-                price = String.format("%.2f", wines.getValue().getPrice());
+            if (wines.getValue() != null) {
+                if (wines.getValue().getPrice() != 0) {
+                    price = String.format("%.2f", wines.getValue().getPrice());
+                }
             }
             return (ObservableValue<String>) new SimpleObjectProperty<String>(price);
         });
