@@ -120,4 +120,17 @@ public class WineRepositoryTest {
         List<String> expected = new ArrayList<>(Arrays.asList("Giesen", "Group", "Sauvignon", "Blanc"));
         Assertions.assertEquals(expected, wineDAO.getSearchWords(parameters));
     }
+
+    /**
+     * Tests getSearchWords() function to ensure it parses the search bar string correctly, delimiting by whitespace.
+     */
+    @Test
+    public void testGetBatchFilters() {
+        List<String> parameters = new ArrayList<>(Arrays.asList(
+                null, "Giesen Group  Sauvignon Blanc", "New Zealand", null, null, "2021", "2021", null, "16", null));
+        List<String> expected = new ArrayList<>(Arrays.asList("Giesen", "Group", "Sauvignon", "Blanc"));
+        List<Wine> expectedWines;
+        Assertions.assertEquals(expected, wineDAO.getSearchWords(parameters));
+        // 4 expected. LocID < 8, Price < 16
+    }
 }

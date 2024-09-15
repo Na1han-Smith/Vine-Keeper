@@ -27,7 +27,7 @@ public class WineDAO implements DAOInterface<Wine>{
     @Override
     public List<Wine> getBatch(List<String> parameters) {
         List<String> searchWords = getSearchWords(parameters);
-        String query = getQuery(searchWords);
+        String query = getQuery(parameters, searchWords);
         List<Wine> wines = new ArrayList<>();
         // Prepare and execute query statement for search bar parameters
         Connection conn = null;
@@ -37,6 +37,8 @@ public class WineDAO implements DAOInterface<Wine>{
             PreparedStatement stmt = conn.prepareStatement(query);
 
             ResultSet rs = stmt.executeQuery();
+
+            // Create a Wine object for each tuple returned by the query
             while (rs.next()) {
                 int id = rs.getInt("id");
                 String name = rs.getString("name");
@@ -122,7 +124,7 @@ public class WineDAO implements DAOInterface<Wine>{
      * @return string of SQL query which will search each attribute of table for each word in search string.
      */
     @NotNull
-    private static String getQuery(List<String> parameters) {
+    private String getQuery(List<String> parameters, List<String> searchWords) {
         List<Wine> results = new ArrayList<>();
         List<String> fields = new ArrayList<>(
                 Arrays.asList("name", "variety", "vintage", "price", "country", "region", "winery", "description", "award", "score", "tname"));
@@ -135,11 +137,46 @@ public class WineDAO implements DAOInterface<Wine>{
                 LEFT JOIN JudgedBy ON WineTable.id = JudgedBy.WineID 
                 LEFT JOIN Taster ON JudgedBy.Taster_ID = Taster.Taster_ID
                 LEFT JOIN TastingNote ON WineTable.id = TastingNote.Wine_ID 
-                WHERE
+                WHERE 1+1
                  """; // Left join allows us to include wines that may not have any awards
+
+        // Add filters (country, region, variety, yearMin, yearMax, priceMin, priceMax) to query
+        String filters = ""; // Always true condition to append an AND in front of
+
+        if (parameters.get(2) != null) {
+            filters += " AND (country LIKE '%" + parameters.get(2) + "%')";
+        }
+        if (parameters.get(3) != null) {
+            filters += " AND (region LIKE '%" + parameters.get(3) + "%')";
+        }
+        if (parameters.get(4) != null) {
+            filters += " AND (variety LIKE '%" + parameters.get(4) + "%')";
+        }
+        if (parameters.get(5) != null) {
+            filters += " AND year >= '%" + parameters.get(5);
+        }
+        if (parameters.get(6) != null) {
+            filters += " AND year <= '%" + parameters.get(6);
+        }
+        if (parameters.get(7) != null) {
+            filters += " AND price >= '%" + parameters.get(7);
+        }
+        if (parameters.get(8) != null) {
+            filters += " AND price <= '%" + parameters.get(8);
+        }
+
+        // If filters have been added, add them to the query string
+        if (filters != "") {
+            query += filters;
+        }
+        if (parameters.get(1) != null) {
+            query += " AND "; // Prepare to add search bar input to query string
+        }
+
+        // Add words entered in search bar to the query string
         boolean firstField = true;
         boolean newCategory = false;
-        for (String parameter : parameters) {
+        for (String searchWord : searchWords) {
             // Search each field for the search criteria
             if (firstField) {
                 query += "(";
@@ -155,12 +192,13 @@ public class WineDAO implements DAOInterface<Wine>{
                 newCategory = false;
                 query += field + " LIKE ";
                 query += "'%";
-                query += parameter;
+                query += searchWord;
                 query += "%'";
             }
             query += ")";
             newCategory = true;
         }
+
         System.out.println(query);
         return query;
     }
