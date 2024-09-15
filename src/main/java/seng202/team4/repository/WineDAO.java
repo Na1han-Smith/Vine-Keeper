@@ -118,17 +118,29 @@ public class WineDAO implements DAOInterface<Wine>{
             conn.setAutoCommit(false);
 
             // Add to Location table
-            String sqlLocation = "INSERT INTO Location (Country, Region) VALUES (?, ?)";
-            PreparedStatement stmtLocation = conn.prepareStatement(sqlLocation, Statement.RETURN_GENERATED_KEYS);
-            stmtLocation.setString(1, entry.getCountry());
-            stmtLocation.setString(2, entry.getRegion());
-            stmtLocation.executeUpdate();
+            String sqlAddLocation = "INSERT INTO Location (Country, Region) VALUES (?, ?)";
+            PreparedStatement stmtAddLocation = conn.prepareStatement(sqlAddLocation, Statement.RETURN_GENERATED_KEYS);
 
-            // Retrieve key of added location entry to add to WineTable
-            ResultSet locKeys = stmtLocation.getGeneratedKeys();
+            String sqlFindLocation = "SELECT LocID FROM Location WHERE Country=? AND Region=?";
+            PreparedStatement stmtFindLocation = conn.prepareStatement(sqlFindLocation);
+            stmtFindLocation.setString(1, entry.getCountry());
+            stmtFindLocation.setString(2, entry.getRegion());
+            ResultSet rsFind = stmtFindLocation.executeQuery();
+
             int locID = -1;
-            if (locKeys.next()) {
-                locID = locKeys.getInt(1);
+            if (rsFind.next()) {
+                conn.commit();
+                locID = rsFind.getInt("LocID");
+            } else {
+                stmtAddLocation.setString(1, entry.getCountry());
+                stmtAddLocation.setString(2, entry.getRegion());
+                stmtAddLocation.executeUpdate();
+
+                // Retrieve key of added location entry to add to WineTable
+                ResultSet locKeys = stmtAddLocation.getGeneratedKeys();
+                if (locKeys.next()) {
+                    locID = locKeys.getInt(1);
+                }
             }
 
             // Insert into WineTable

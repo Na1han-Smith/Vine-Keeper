@@ -79,7 +79,7 @@ public class IndividualWineController {
 
         double price = wine.getPrice();
         String priceString = String.valueOf(price);
-        priceLabel.setText("$" + priceString);
+        priceLabel.setText("$" + String.format("%.2f", wine.getPrice()));
 
         List<String> awards = wine.getAwards();
         StringJoiner awardsText = new StringJoiner(", ");
@@ -119,12 +119,12 @@ public class IndividualWineController {
     }
     public void onDeletePressed(ActionEvent actionEvent) {
         Alert deleteAlert = new Alert(Alert.AlertType.CONFIRMATION);
-        deleteAlert.setContentText("Are you sure you would like to delete this wine? This operation is permanent and cannot be undone");
+        deleteAlert.setContentText("Are you sure you would like to delete this wine? This operation is permanent and cannot be undone.");
         Optional<ButtonType> result = deleteAlert.showAndWait();
         if (result.get() == ButtonType.OK) {
             if (!wineService.delete(wine.getId())) {
                 deleteAlert.setAlertType(Alert.AlertType.ERROR);
-                deleteAlert.setContentText("An error occurred trying to delete this item");
+                deleteAlert.setContentText("An error occurred trying to delete this item.");
                 deleteAlert.show();
             } else {
                 mainPageController.setMainDisplay("/fxml/table_view.fxml", TableViewController.class);

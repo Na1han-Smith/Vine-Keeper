@@ -55,7 +55,7 @@ public class TableViewController {
     @FXML
     private TableColumn<Wine, String> RegionCol;
     @FXML
-    private TableColumn<Wine, Double> PriceCol;
+    private TableColumn<Wine, String> PriceCol;
     @FXML
     private TableColumn<Wine, String> ScoreCol;
     private MainPageController mainPageController;
@@ -146,14 +146,20 @@ public class TableViewController {
         RegionCol.setResizable(false);
         RegionCol.setReorderable(false);
 
-        PriceCol.setCellValueFactory(new PropertyValueFactory<Wine, Double>("price"));
+        PriceCol.setCellValueFactory(wines ->{
+            String price = "N/A";
+            if (wines.getValue().getPrice() != 0) {
+                price = String.format("%.2f", wines.getValue().getPrice());
+            }
+            return (ObservableValue<String>) new SimpleObjectProperty<String>(price);
+        });
         PriceCol.setResizable(false);
         PriceCol.setReorderable(false);
 
         ScoreCol.setCellValueFactory(wines ->{
             List<Integer> scores = wines.getValue().getScores();
             if (scores.isEmpty()) {
-                return new SimpleStringProperty("NA");
+                return new SimpleStringProperty("N/A");
             }
             Integer score = scores.stream().max(Integer::compareTo).get();
             return new SimpleStringProperty(score.toString());

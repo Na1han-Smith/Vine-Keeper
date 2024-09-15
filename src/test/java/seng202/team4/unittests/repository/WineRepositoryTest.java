@@ -55,6 +55,17 @@ public class WineRepositoryTest {
     }
 
     @Test
+    public void testAddNewLocation() {
+        List<String> awards = new ArrayList<>();
+        awards.add("Nelson Wine Award");
+        List<String> tasters = new ArrayList<>();
+        tasters.add("Sam Kim");
+        List<Integer> scores = new ArrayList<>();
+        scores.add(4);
+        Wine entry = new Wine(99, "Pinot Noir", "Pinot Noir", 2023, 14.99, "Australia", "Sydney", "Seifried", "The palate is smooth, supple and gentle with restrained berry fruits and gentle savoury oak spice notes, leaving a long generous finish on the palate.",awards, scores, tasters, "Good wine", 0, 0);
+        Assertions.assertTrue(wineDAO.add(entry));
+    }
+    @Test
     public void testGetOne() {
         Wine wine = wineDAO.getOne(0);
         Assertions.assertNotNull(wine);
