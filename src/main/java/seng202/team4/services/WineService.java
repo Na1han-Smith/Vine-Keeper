@@ -21,6 +21,4 @@ public class WineService {
     }
     public boolean delete(int id) {return wineDAO.delete(id);}
 
-    public boolean add(Wine entry) {return wineDAO.add(entry);}
-
 }

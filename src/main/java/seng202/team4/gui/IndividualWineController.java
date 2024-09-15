@@ -75,10 +75,12 @@ public class IndividualWineController {
         String vintageString = String.valueOf(vintage);
         vintageLabel.setText(vintageString);
         locationLabel.setText(wine.getWinery() + " - " + wine.getRegion() + " " + wine.getCountry());
-        descriptionText.setText(wine.getDescription());
-
-        double price = wine.getPrice();
-        String priceString = String.valueOf(price);
+        if (wine.getDescription() != null && !wine.getDescription().isBlank()) {
+            descriptionText.setText(wine.getDescription());
+        } else {
+            descriptionText.setText("No description");
+            descriptionText.setAlignment(Pos.TOP_LEFT);
+        }
         priceLabel.setText("$" + String.format("%.2f", wine.getPrice()));
 
         List<String> awards = wine.getAwards();
