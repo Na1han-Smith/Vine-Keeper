@@ -45,14 +45,13 @@ public class FavsWishController {
     @FXML
     private TableColumn<Wine, String> ScoreCol;
     private MainPageController mainPageController;
-    private WineService wineService;
 
     @FXML
-    public void setIsFavourites(Boolean isFavourites) {
-        mainPageController = new MainPageController();
+    public void setIsFavourites(MainPageController mainPageController, Boolean isFavourites) {
+        this.mainPageController = mainPageController;
         String windowTitle;
-        List<Wine> wines = new ArrayList<>();
-        this.wineService = new WineService();
+        List<Wine> wines;
+        WineService wineService = new WineService();
 
         if (isFavourites) {
             windowTitle = "Favourites";

@@ -147,7 +147,7 @@ public class Wine {
     }
 
     public int getFavourited() {
-        return wishlisted;
+        return favourited;
     }
 
     public void setFavourited(int favourited) {

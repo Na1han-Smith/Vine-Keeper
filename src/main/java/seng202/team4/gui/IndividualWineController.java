@@ -50,6 +50,8 @@ public class IndividualWineController {
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
         wine = mainPageController.getWine();
+        System.out.println(wine.getFavourited());
+        System.out.println(wine.getWishlisted());
         setLabels();
         this.wineService = new WineService();
     }
@@ -98,10 +100,12 @@ public class IndividualWineController {
 
         if (wine.getWishlisted() == 1) {
             starImage.setImage(new Image("/images/star-filled.png"));
+            wishlistButton.setSelected(true);
         }
 
         if (wine.getFavourited() == 1) {
             heartImage.setImage(new Image("/images/heart-filled.png"));
+            favouritesButton.setSelected(true);
         }
     }
     @FXML

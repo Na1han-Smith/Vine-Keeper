@@ -111,7 +111,7 @@ public class MainPageController {
 
             // some controllers require extra setup
             if (controller instanceof FavsWishController favsWishController) {
-                favsWishController.setIsFavourites(isFavourites);  // Needs to know to set up for favourites or wishlist
+                favsWishController.setIsFavourites(this, isFavourites);  // Needs to know to set up for favourites or wishlist
             } else if (controller instanceof TableViewController tableViewController) {
                 tableViewController.setMainPageController(this);  // Needs MainPageController to run new entry scene
             } else if (controller instanceof IndividualWineController individualWineController) {
