@@ -1,8 +1,10 @@
 package seng202.team4.unittests.services;
 
+import javafx.scene.control.TextField;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import seng202.team4.services.AddEntryService;
+
 public class AddEntryServiceTest {
 
     @Test
@@ -99,4 +101,69 @@ public class AddEntryServiceTest {
         Assertions.assertTrue(AddEntryService.priceError(field));
     }
 
+    @Test
+    public void testEmptyScore() {
+        String field = "";
+        Assertions.assertFalse(AddEntryService.scoreError(field));
+    }
+
+    @Test
+    public void testZeroScore() {
+        String field = "0";
+        Assertions.assertFalse(AddEntryService.scoreError(field));
+    }
+
+    @Test
+    public void testHundredScore() {
+        String field = "100";
+        Assertions.assertFalse(AddEntryService.scoreError(field));
+    }
+
+    @Test
+    public void testFiftyScore() {
+        String field = "50";
+        Assertions.assertFalse(AddEntryService.scoreError(field));
+    }
+
+    @Test
+    public void testInvalidNegativeScore() {
+        String field = "-20";
+        Assertions.assertTrue(AddEntryService.scoreError(field));
+    }
+
+    @Test
+    public void testInvalidDecimalScore() {
+        String field = "50.3";
+        Assertions.assertTrue(AddEntryService.scoreError(field));
+    }
+
+    @Test
+    public void testInvalidOutOfRangeScore() {
+        String field = "101";
+        Assertions.assertTrue(AddEntryService.scoreError(field));
+    }
+
+    @Test
+    public void testInvalidNonNumericScore() {
+        String field = "abc";
+        Assertions.assertTrue(AddEntryService.scoreError(field));
+    }
+
+    @Test
+    public void testInvalidNumbersAndLettersScore() {
+        String field = "12a";
+        Assertions.assertTrue(AddEntryService.scoreError(field));
+    }
+
+    @Test
+    public void testInvalidSpecialCharactersScore() {
+        String field = "20!";
+        Assertions.assertTrue(AddEntryService.scoreError(field));
+    }
+
+    @Test
+    public void testInvalidSpacesInScore() {
+        String field = " 20 ";
+        Assertions.assertTrue(AddEntryService.scoreError(field));
+    }
 }

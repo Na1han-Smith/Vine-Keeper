@@ -52,15 +52,15 @@ public class AddEntryService {
      * @return {@code true} if the field is not a number, is out of the 0-100 range,
      *         or contains invalid characters; {@code false} otherwise.
      */
-    public static boolean scoreError(TextField field) {
-        if (field.getText() == null || field.getText().equals("")) {
+    public static boolean scoreError(String field) {
+        if (field == null || field.equals("")) {
             return false;
         } else {
-            String numString = field.getText();
+            String numString = field;
             if (!numString.matches("\\d*")) {
                 return true;
             }
-            if ((Integer.parseInt(field.getText()) > 100) || (Integer.parseInt(field.getText()) < 0)) { // true if any non-letter characters are found
+            if ((Integer.parseInt(field) > 100) || (Integer.parseInt(field) < 0)) { // true if any non-letter characters are found
                 return true;
             }
             return false;

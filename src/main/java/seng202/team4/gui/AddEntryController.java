@@ -107,10 +107,7 @@ public class AddEntryController {
         scores = List.of(scoreTextField1, scoreTextField2, scoreTextField3, scoreTextField4, scoreTextField5);
         tasters = List.of(taster1TextField, taster2TextField, taster3TextField, taster4TextField, taster5TextField);
         awards = List.of(award1TextField, award2TextField, award3TextField, award4TextField, award5TextField);
-//        if (mainPageController.getWine() != null) {
-//            Wine wine = mainPageController.getWine();
-//            setupEditableWineScreen(wine);
-//        }
+
         regionMenuButton.setDisable(true);
         submitResultLabel.setText("");
 
@@ -123,11 +120,13 @@ public class AddEntryController {
         // set on action for country dropdown so it populates region dropdown with relevant entries from database
         countryMenuButton.setOnAction(event -> {
             submitResultLabel.setText("");
-            regionMenuButton.setDisable(false);
-            ObservableList<String> regionsInCountry = FXCollections.observableArrayList(locationService.getRegions((String) countryMenuButton.getValue())); // will do region DAO for regions in country from database
-            FilteredList<String> filteredRegions = new FilteredList<String>(regionsInCountry);
-            regionMenuButton.getEditor().textProperty().addListener(new InputFilterService(regionMenuButton, filteredRegions));
-            regionMenuButton.setItems(filteredRegions);
+            if (countries.contains(countryMenuButton.getEditor().getText())) { // ensure region box does not open unless country is valid and in list
+                regionMenuButton.setDisable(false);
+                ObservableList<String> regionsInCountry = FXCollections.observableArrayList(locationService.getRegions((String) countryMenuButton.getValue())); // will do region DAO for regions in country from database
+                FilteredList<String> filteredRegions = new FilteredList<String>(regionsInCountry);
+                regionMenuButton.getEditor().textProperty().addListener(new InputFilterService(regionMenuButton, filteredRegions));
+                regionMenuButton.setItems(filteredRegions);
+            }
         });
 
         // populate vintages dropdown combo box, make it searchable and filtered
@@ -195,7 +194,7 @@ public class AddEntryController {
             if (score.isDisabled()) {
                 break;
             }
-            if ((score.getText().equals("") != taster.getText().equals("")) || AddEntryService.scoreError(score)) {
+            if ((score.getText().equals("") != taster.getText().equals("")) || AddEntryService.scoreError(score.getText())) {
                 score.setStyle("-fx-border-color: #EE4B2B;");
                 taster.setStyle("-fx-border-color: #EE4B2B;");
                 submitResultLabel.setText("Every score must be between 0-100 and have a corresponding taster."); // error in taster and score pair
@@ -261,33 +260,6 @@ public class AddEntryController {
             scores.get(i).setStyle("");
             tasters.get(i).setStyle("");
             awards.get(i).setStyle("");
-        }
-    }
-
-    public void setupEditableWineScreen(Wine wine) {
-        headerLabel.setText("Edit Wine entry: " + wine.getName());
-        wineryTextField.setText(wine.getName());
-        wineNameTextField.setText(wine.getName());
-        countryMenuButton.setValue(wine.getCountry());
-        regionMenuButton.setValue(wine.getRegion());
-        vintageComboBox.setValue(wine.getVintage());
-        varietyComboBox.setValue(wine.getVariety());
-        if (wine.getPrice() != 0) {
-            priceTextField.setText(String.valueOf(wine.getPrice()));
-        }
-        if (wine.getDescription() != null || !wine.getDescription().equals("")) {
-            descriptionTextArea.setText(wine.getDescription());
-        }
-        if (wine.getScores().size() != 0) {
-            for (int i = 0; i < wine.getScores().size(); i++) {
-                scores.get(i).setText(String.valueOf(wine.getScores().get(i)));
-                tasters.get(i).setText(String.valueOf(wine.getTasters().get(i)));
-            }
-        }
-        if (wine.getAwards().size() != 0) {
-            for (int i = 0; i < wine.getAwards().size(); i++) {
-                awards.get(i).setText(String.valueOf(wine.getAwards().get(i)));
-            }
         }
     }
 
