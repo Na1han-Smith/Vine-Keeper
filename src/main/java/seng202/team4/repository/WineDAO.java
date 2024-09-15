@@ -21,16 +21,16 @@ public class WineDAO implements DAOInterface<Wine>{
 
     /**
      * Gets a batch of results based on a search function. Builds query dynamically.
-     * Called by
-     * @param parameters A list of String words entered by user in the search bar.
+     * Called by TableViewController
+     * @param parameters List of form [batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
      * @return list of wines which match ALL search conditions entered by filters and search bar.
      */
     @Override
     public List<Wine> getBatch(List<String> parameters) {
-        String query = getQuery(parameters);
+        List<String> searchWords = getSearchWords(parameters);
+        String query = getQuery(searchWords);
         List<Wine> wines = new ArrayList<>();
-
-        // Prepare and execute query statement
+        // Prepare and execute query statement for search bar parameters
         Connection conn = null;
         try {
             conn = manager.connect();
@@ -79,6 +79,7 @@ public class WineDAO implements DAOInterface<Wine>{
                 Wine wine = new Wine(id, name, variety, vintage, price, country, region, winery, description, awards, scores, tasters, note, wishlisted, favourited);
                 wines.add(wine);
             }
+            System.out.println(wines);
             return wines;
 
         } catch (SQLException e) {
@@ -106,6 +107,17 @@ public class WineDAO implements DAOInterface<Wine>{
     }
 
     /**
+     * Takes a list of filter and search parameters and returns a list of words entered into the search bar by the user
+     * @param parameters List of form [batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
+     * @return List of space-separated words from the search bar, to be used by getBatch() to search database.
+     */
+    public List<String> getSearchWords(List<String> parameters) {
+        String searchText = parameters.get(1);
+        List<String> searchWords = List.of(searchText.split("\\s+")); // Regex splits by whitespace
+        return searchWords;
+    }
+
+    /**
      * Creates query string which searches each WineTable attribute for contents of search string.
      * @param parameters A list of String words entered by user in the search bar.
      * @return string of SQL query which will search each attribute of table for each word in search string.
@@ -128,7 +140,7 @@ public class WineDAO implements DAOInterface<Wine>{
                  """; // Left join allows us to include wines that may not have any awards
         boolean firstField = true;
         boolean newCategory = false;
-        for (int i = 0; i < parameters.size(); i++) {
+        for (String parameter : parameters) {
             // Search each field for the search criteria
             if (firstField) {
                 query += "(";
@@ -144,12 +156,13 @@ public class WineDAO implements DAOInterface<Wine>{
                 newCategory = false;
                 query += field + " LIKE ";
                 query += "'%";
-                query += parameters.get(i);
+                query += parameter;
                 query += "%'";
             }
             query += ")";
             newCategory = true;
         }
+        System.out.println(query);
         return query;
     }
 
