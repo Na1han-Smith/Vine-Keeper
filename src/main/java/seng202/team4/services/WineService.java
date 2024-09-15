@@ -1,8 +1,18 @@
 package seng202.team4.services;
 
+import seng202.team4.models.Location;
 import seng202.team4.models.Wine;
 import seng202.team4.repository.WineDAO;
 
+import java.time.Year;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * Service class for handling DAO for accessing Wines and attributes from the database.
+ */
 public class WineService {
     private final WineDAO wineDAO;
 
@@ -20,5 +30,39 @@ public class WineService {
         return wineDAO.add(entry);
     }
     public boolean delete(int id) {return wineDAO.delete(id);}
+
+
+    public ArrayList<String> getVintages() {
+        ArrayList<String> parameters = new ArrayList<>();
+        parameters.add("Vintage");
+        List<Wine> wines = wineDAO.getWines(parameters);
+
+        ArrayList<Integer> vintages = new ArrayList<Integer>();
+        for (Wine wine : wines) {
+            vintages.add(wine.getVintage());
+        }
+
+        int oldestYear = Collections.min(vintages);
+        int currentYear = Year.now().getValue();
+        ArrayList<String> vintagesNames = new ArrayList<>();
+        for (int i = oldestYear; i <= currentYear; i++) {
+            vintagesNames.add(Integer.toString(i));
+        }
+
+        return vintagesNames;
+    }
+
+    public ArrayList<String> getVarieties() {
+        ArrayList<String> parameters = new ArrayList<>();
+        parameters.add("Variety");
+        List<Wine> wines = wineDAO.getWines(parameters);
+        ArrayList<String> varieties = new ArrayList<String>();
+
+        for (Wine wine : wines) {
+            varieties.add(wine.getVariety());
+        }
+
+        return varieties;
+    }
 
 }
