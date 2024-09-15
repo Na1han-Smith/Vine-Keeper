@@ -27,7 +27,7 @@ public class DatabaseManager {
             if (!checkDatabaseExists(url)) {
                 createDBFile();
                 resetDB();
-                populateDB(); // TODO change this to whatever we are going to do to handle the rest of the data
+                populateDB("/sql/Deliv2DBPopulate.sql"); // TODO change this to whatever we are going to do to handle the rest of the data
             }
         }
     }
@@ -97,11 +97,12 @@ public class DatabaseManager {
     }
 
     /**
-     * Populates the database by executing the SQL script populate.sql.
+     * Populates the database by executing the that passed in file path to sql script
+     * @param data the file path to the sql script.
      */
-    public void populateDB() {
+    public void populateDB(String data) {
         try {
-            InputStream inputStream = getClass().getResourceAsStream("/sql/Deliv2DBPopulate.sql");
+            InputStream inputStream = getClass().getResourceAsStream(data);
             executeSQL(inputStream);
             log.debug("Database population successful");
         } catch (NullPointerException e) {
