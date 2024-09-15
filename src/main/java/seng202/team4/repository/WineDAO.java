@@ -2,10 +2,12 @@ package seng202.team4.repository;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import seng202.team4.models.Location;
+import org.jetbrains.annotations.NotNull;
 import seng202.team4.models.Wine;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -15,9 +17,139 @@ public class WineDAO implements DAOInterface<Wine>{
     private static final Logger log = LogManager.getLogger(WineDAO.class);
     private final LocationDAO locationDAO = new LocationDAO();
     DatabaseManager manager = DatabaseManager.getInstance(false);
+
+    /**
+     * Gets a batch of results based on a search function. Builds query dynamically.
+     * Called by
+     * @param parameters A list of String words entered by user in the search bar.
+     * @return list of wines which match ALL search conditions entered by filters and search bar.
+     */
     @Override
-    public List getBatch(List parameters) {
+    public List<Wine> getBatch(List<String> parameters) {
+        String query = getQuery(parameters);
+        List<Wine> wines = new ArrayList<>();
+
+        // Prepare and execute query statement
+        Connection conn = null;
+        try {
+            conn = manager.connect();
+            conn.setAutoCommit(false);
+            PreparedStatement stmt = conn.prepareStatement(query);
+
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                int id = rs.getInt("id");
+                String name = rs.getString("name");
+                String variety = rs.getString("variety");
+                int vintage = rs.getInt("vintage");
+                double price = rs.getDouble("price");
+                String country = rs.getString("country");
+                String region = rs.getString("region");
+                String winery = rs.getString("winery");
+                String description = rs.getString("description");
+                String note = rs.getString("note");
+                int wishlisted = rs.getInt("wishlisted");
+                int favourited = rs.getInt("favourited");
+
+                // Get lists of awards, scores, tasters, by searching for Wine_ID in their respective tables
+                String awardsQuery = "SELECT * FROM WineAwards WHERE Wine_ID = ?"; // Gets WineID, Award
+                String tasterScoreQuery = "SELECT * FROM JudgedBy WHERE WineID = ?"; // Gets WineID, Score, Taster_ID
+
+                PreparedStatement stmtAwards = conn.prepareStatement(awardsQuery);
+                PreparedStatement stmtTasterScore = conn.prepareStatement(tasterScoreQuery);
+
+                stmtAwards.setInt(1, id);
+                stmtTasterScore.setInt(1, id);
+
+                ResultSet rsAwards = stmtAwards.executeQuery();
+                ResultSet rsTasterScore = stmtTasterScore.executeQuery();
+
+                List<String> awards = new ArrayList<>();
+                List<Integer> scores = new ArrayList<>();
+                List<String> tasters = new ArrayList<>();
+                while (rsAwards.next()) {
+                    awards.add(rsAwards.getString("Award"));
+                }
+                while (rsTasterScore.next()) {
+                    scores.add(rsTasterScore.getInt("Score"));
+                    tasters.add(rsTasterScore.getString("Taster_ID"));
+                }
+
+                Wine wine = new Wine(id, name, variety, vintage, price, country, region, winery, description, awards, scores, tasters, note, wishlisted, favourited);
+                wines.add(wine);
+            }
+            return wines;
+
+        } catch (SQLException e) {
+            // Rollback in case of an error
+            if (conn != null) {
+                try {
+                    conn.rollback();
+                } catch (SQLException ex) {
+                    log.error("Failed to search", ex);
+                }
+            }
+            log.error("Error occurred while searching", e);
+        }
+        finally {
+            // Close the connection if it's not null
+            if (conn != null) {
+                try {
+                    conn.close();
+                } catch (SQLException e) {
+                    log.error("Failed to close connection", e);
+                }
+            }
+        }
         return null;
+    }
+
+    /**
+     * Creates query string which searches each WineTable attribute for contents of search string.
+     * @param parameters A list of String words entered by user in the search bar.
+     * @return string of SQL query which will search each attribute of table for each word in search string.
+     */
+    @NotNull
+    private static String getQuery(List<String> parameters) {
+        List<Wine> results = new ArrayList<>();
+        List<String> fields = new ArrayList<>(
+                Arrays.asList("name", "variety", "vintage", "price", "country", "region", "winery", "description", "award", "score", "tname"));
+
+        // Adding WHERE condition allows us to add statements accordingly
+        String query = """
+                SELECT * FROM WineTable 
+                INNER JOIN Location ON WineTable.LocID = Location.LocID 
+                LEFT JOIN WineAwards ON WineTable.id = WineAwards.Wine_ID 
+                LEFT JOIN JudgedBy ON WineTable.id = JudgedBy.WineID 
+                LEFT JOIN Taster ON JudgedBy.Taster_ID = Taster.Taster_ID
+                LEFT JOIN TastingNote ON WineTable.id = TastingNote.Wine_ID 
+                WHERE
+                 """; // Left join allows us to include wines that may not have any awards
+        boolean firstField = true;
+        boolean newCategory = false;
+        for (int i = 0; i < parameters.size(); i++) {
+            // Search each field for the search criteria
+            if (firstField) {
+                query += "(";
+            }
+
+            for (String field : fields) {
+                if (!firstField && !newCategory) {
+                    query += " OR ";
+                } else if (newCategory) {
+                    query += " AND (";
+                }
+                firstField = false;
+                newCategory = false;
+                query += field + " LIKE ";
+                query += "'%";
+                query += parameters.get(i);
+                query += "%'";
+            }
+            query += ")";
+            newCategory = true;
+        }
+        return query;
     }
 
     /**

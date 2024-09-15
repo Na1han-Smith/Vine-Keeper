@@ -98,4 +98,15 @@ public class WineRepositoryTest {
         Wine updatedWine = wineDAO.getOne(4);
         assertNotNull(updatedWine, "The updated wine should not be null.");
     }
+
+    /**
+     * Tests if the getBatch() method works correctly when given basic search parameters
+     */
+    @Test
+    public void testGetBatch() {
+        List<String> parameters = new ArrayList<>();
+        parameters.add("Giesen Group");
+        parameters.add("Sauvignon Blanc");
+        Assertions.assertEquals(3, wineDAO.getBatch(parameters).size());
+    }
 }
