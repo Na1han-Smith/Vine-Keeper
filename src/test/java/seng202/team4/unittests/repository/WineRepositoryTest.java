@@ -9,6 +9,7 @@ import seng202.team4.repository.DatabaseManager;
 import seng202.team4.repository.WineDAO;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -104,9 +105,19 @@ public class WineRepositoryTest {
      */
     @Test
     public void testGetBatch() {
-        List<String> parameters = new ArrayList<>();
-        parameters.add("Giesen Group");
-        parameters.add("Sauvignon Blanc");
+        List<String> parameters = new ArrayList<>(Arrays.asList(
+                null, "Giesen Group Sauvignon Blanc", null, null, null, null, null, null, null, null, null));
         Assertions.assertEquals(3, wineDAO.getBatch(parameters).size());
+    }
+
+    /**
+     * Tests getSearchWords() function to ensure it parses the search bar string correctly, delimiting by whitespace.
+     */
+    @Test
+    public void testGetSearchWords() {
+        List<String> parameters = new ArrayList<>(Arrays.asList(
+                null, "Giesen Group  Sauvignon Blanc", null, null, null, null, null, null, null, null, null));
+        List<String> expected = new ArrayList<>(Arrays.asList("Giesen", "Group", "Sauvignon", "Blanc"));
+        Assertions.assertEquals(expected, wineDAO.getSearchWords(parameters));
     }
 }
