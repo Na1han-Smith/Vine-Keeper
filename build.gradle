@@ -96,7 +96,6 @@ test {
     filter {
         includeTestsMatching "seng202.team4.unittests.*"
     }
-
     finalizedBy jacocoTestReport
 }
 
@@ -148,3 +147,5 @@ jacocoTestReport {
         html.destination file("${buildDir}/reports/tests/coverage/")
     }
 }
+
+jacocoTestReport.dependsOn startScripts

@@ -1,11 +1,23 @@
 package seng202.team4.gui;
 
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.value.ObservableValue;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.text.Text;
 import seng202.team4.models.Wine;
+import seng202.team4.services.WineService;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 
 public class FavsWishController {
@@ -29,22 +41,54 @@ public class FavsWishController {
     @FXML
     private TableColumn<Wine, String> RegionCol;
     @FXML
-    private TableColumn<Wine, Double> PriceCol;
+    private TableColumn<Wine, String> PriceCol;
     @FXML
-    private TableColumn<Wine, Integer> ScoreCol;
+    private TableColumn<Wine, String> ScoreCol;
+    private MainPageController mainPageController;
 
-        @FXML
-    public void setIsFavourites(Boolean isFavourites) {
+    @FXML
+    public void setIsFavourites(MainPageController mainPageController, Boolean isFavourites) {
+        this.mainPageController = mainPageController;
         String windowTitle;
+        List<Wine> wines;
+        WineService wineService = new WineService();
+
         if (isFavourites) {
             windowTitle = "Favourites";
+            wines = wineService.getFavourites();
         } else {
+            wines = wineService.getWishlist();
             windowTitle = "Wishlist";
         }
-        // Update the UI elements
+
         windowLabel.setText(windowTitle);
         setupColumns();
-        numFavsWishLabel.setText("-1");  // Default value, shows that real number is not yet implemented
+        setupRows(wines);
+
+
+        numFavsWishLabel.setText(String.valueOf(wines.size()));
+    }
+
+    public void setupRows(List<Wine> wines) {
+        mainTableView.setRowFactory(tv -> {
+            TableRow<Wine> row = new TableRow<>();
+            row.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && (!row.isEmpty())) {
+                    Wine rowData = row.getItem();
+                    mainPageController.optionsBar.setVisible(false);
+                    mainPageController.setWine(rowData);
+                    mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
+                }
+            });
+            return row;
+        });
+
+        List<Wine> nonNullWines = wines.stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        ObservableList<Wine> addWines = FXCollections.observableArrayList(nonNullWines);
+        mainTableView.setItems(addWines);
     }
 
     public void setupColumns() {
@@ -72,11 +116,26 @@ public class FavsWishController {
         RegionCol.setResizable(false);
         RegionCol.setReorderable(false);
 
-        PriceCol.setCellValueFactory(new PropertyValueFactory<Wine, Double>("price"));
+        PriceCol.setCellValueFactory(wines ->{
+            String price = "N/A";
+            if (wines.getValue() != null) {
+                if (wines.getValue().getPrice() != 0) {
+                    price = String.format("%.2f", wines.getValue().getPrice());
+                }
+            }
+            return (ObservableValue<String>) new SimpleObjectProperty<String>(price);
+        });
         PriceCol.setResizable(false);
         PriceCol.setReorderable(false);
 
-        ScoreCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("score"));
+        ScoreCol.setCellValueFactory(wines ->{
+            List<Integer> scores = wines.getValue().getScores();
+            if (scores.isEmpty()) {
+                return new SimpleStringProperty("N/A");
+            }
+            Integer score = scores.stream().max(Integer::compareTo).get();
+            return new SimpleStringProperty(score.toString());
+        });
         ScoreCol.setResizable(false);
         ScoreCol.setReorderable(false);
     }

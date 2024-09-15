@@ -84,7 +84,6 @@ public class MainPageController {
     private boolean isFavourites;
     private Node originalCenter;
     private Node originalTop;
-    private ArrayList<Wine> wines = new ArrayList<Wine>();
     private Wine individualWine;
 
     /**
@@ -112,12 +111,11 @@ public class MainPageController {
 
             // some controllers require extra setup
             if (controller instanceof FavsWishController favsWishController) {
-                favsWishController.setIsFavourites(isFavourites);  // Needs to know to set up for favourites or wishlist
+                favsWishController.setIsFavourites(this, isFavourites);  // Needs to know to set up for favourites or wishlist
             } else if (controller instanceof TableViewController tableViewController) {
                 tableViewController.setMainPageController(this);  // Needs MainPageController to run new entry scene
             } else if (controller instanceof IndividualWineController individualWineController) {
                 individualWineController.setMainPageController(this);
-                individualWineController.setLabels(individualWine);
             }
             pagePane.setCenter(content);
         } catch (IOException e) {
@@ -250,5 +248,9 @@ public class MainPageController {
 
     public void setWine(Wine wine) {
         this.individualWine = wine;
+    }
+
+    public Wine getWine() {
+        return individualWine;
     }
 }
