@@ -113,7 +113,7 @@ public class TableViewController {
         tasters.add("Jane Doe");
         ObservableList<Wine> wines = FXCollections.observableArrayList(
                 new Wine(3, "Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "", awards, List.of(), List.of(), "note", 1, 1),
-                new Wine(4, "Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, List.of(73, 70,76), tasters, "note", 1, 1));
+                new Wine(4, "Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, List.of(73, 70,76), tasters, "note", 0, 0));
         mainTableView.setItems(wines);
 
     }

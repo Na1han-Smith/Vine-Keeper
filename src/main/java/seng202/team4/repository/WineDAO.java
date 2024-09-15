@@ -486,12 +486,13 @@ public class WineDAO implements DAOInterface<Wine>{
             return null;
         }
 
+
         List<Wine> wines = new ArrayList<>();
 
         for (int id: ids) {
-            Wine wine = getOne(id);
-            wines.add(wine);
+            wines.add(getOne(id));
         }
+
 
         return wines;
 
