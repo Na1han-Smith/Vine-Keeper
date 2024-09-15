@@ -17,9 +17,10 @@ public class WineDAO implements DAOInterface<Wine>{
     DatabaseManager manager = DatabaseManager.getInstance(false);
 
     /**
-     *  Gets a batch of results based on a search function.
-     *  Builds query dynamically
-     * Will call a search function in the TableViewController.
+     * Gets a batch of results based on a search function. Builds query dynamically.
+     * Called by
+     * @param parameters A list of String words entered by user in the search bar.
+     * @return list of wines which match ALL search conditions entered by filters and search bar.
      */
     @Override
     public List<Wine> getBatch(List<String> parameters) {
@@ -30,6 +31,7 @@ public class WineDAO implements DAOInterface<Wine>{
         Connection conn = null;
         try {
             conn = manager.connect();
+            conn.setAutoCommit(false);
             PreparedStatement stmt = conn.prepareStatement(query);
 
             ResultSet rs = stmt.executeQuery();
@@ -48,11 +50,14 @@ public class WineDAO implements DAOInterface<Wine>{
                 int favourited = rs.getInt("favourited");
 
                 // Get lists of awards, scores, tasters, by searching for Wine_ID in their respective tables
-                String awardsQuery = "SELECT * FROM WineAwards WHERE Wine_ID = id"; // Gets WineID, Award
-                String tasterScoreQuery = "SELECT * FROM JudgedBy WHERE WineID = id"; // Gets WineID, Score, Taster_ID
+                String awardsQuery = "SELECT * FROM WineAwards WHERE Wine_ID = ?"; // Gets WineID, Award
+                String tasterScoreQuery = "SELECT * FROM JudgedBy WHERE WineID = ?"; // Gets WineID, Score, Taster_ID
 
                 PreparedStatement stmtAwards = conn.prepareStatement(awardsQuery);
                 PreparedStatement stmtTasterScore = conn.prepareStatement(tasterScoreQuery);
+
+                stmtAwards.setInt(1, id);
+                stmtTasterScore.setInt(1, id);
 
                 ResultSet rsAwards = stmtAwards.executeQuery();
                 ResultSet rsTasterScore = stmtTasterScore.executeQuery();
@@ -98,31 +103,49 @@ public class WineDAO implements DAOInterface<Wine>{
     }
 
     /**
-     * Creates query string.
-     * @param parameters
-     * @return
+     * Creates query string which searches each WineTable attribute for contents of search string.
+     * @param parameters A list of String words entered by user in the search bar.
+     * @return string of SQL query which will search each attribute of table for each word in search string.
      */
     @NotNull
     private static String getQuery(List<String> parameters) {
         List<Wine> results = new ArrayList<>();
         List<String> fields = new ArrayList<>(
-                Arrays.asList("name", "variety", "vintage", "price", "country", "region", "winery", "description", "awards", "scores", "tasters", "note"));
+                Arrays.asList("name", "variety", "vintage", "price", "country", "region", "winery", "description", "award", "score", "tname"));
 
         // Adding WHERE condition allows us to add statements accordingly
-        String query = "SELECT * FROM WineTable WHERE 1=1";
+        String query = """
+                SELECT * FROM WineTable 
+                INNER JOIN Location ON WineTable.LocID = Location.LocID 
+                LEFT JOIN WineAwards ON WineTable.id = WineAwards.Wine_ID 
+                LEFT JOIN JudgedBy ON WineTable.id = JudgedBy.WineID 
+                LEFT JOIN Taster ON JudgedBy.Taster_ID = Taster.Taster_ID
+                LEFT JOIN TastingNote ON WineTable.id = TastingNote.Wine_ID 
+                WHERE
+                 """; // Left join allows us to include wines that may not have any awards
+        boolean firstField = true;
+        boolean newCategory = false;
         for (int i = 0; i < parameters.size(); i++) {
-            query += " OR (";
             // Search each field for the search criteria
+            if (firstField) {
+                query += "(";
+            }
+
             for (String field : fields) {
-                if (i > 0) {
+                if (!firstField && !newCategory) {
                     query += " OR ";
+                } else if (newCategory) {
+                    query += " AND (";
                 }
+                firstField = false;
+                newCategory = false;
                 query += field + " LIKE ";
-                query += "%";
+                query += "'%";
                 query += parameters.get(i);
-                query += "%";
+                query += "%'";
             }
             query += ")";
+            newCategory = true;
         }
         return query;
     }

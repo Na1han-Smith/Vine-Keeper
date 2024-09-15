@@ -96,6 +96,6 @@ public class WineRepositoryTest {
         List<String> parameters = new ArrayList<>();
         parameters.add("Giesen Group");
         parameters.add("Sauvignon Blanc");
-        Assertions.assertEquals(2, wineDAO.getBatch(parameters).size());
+        Assertions.assertEquals(3, wineDAO.getBatch(parameters).size());
     }
 }
