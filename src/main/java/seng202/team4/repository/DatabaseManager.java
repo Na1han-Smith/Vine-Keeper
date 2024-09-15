@@ -101,7 +101,7 @@ public class DatabaseManager {
      */
     public void populateDB() {
         try {
-            InputStream inputStream = getClass().getResourceAsStream("/sql/populate.sql");
+            InputStream inputStream = getClass().getResourceAsStream("/sql/Deliv2DBPopulate.sql");
             executeSQL(inputStream);
             log.debug("Database population successful");
         } catch (NullPointerException e) {
