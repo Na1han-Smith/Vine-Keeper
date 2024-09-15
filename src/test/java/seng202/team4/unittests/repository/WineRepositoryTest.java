@@ -98,4 +98,15 @@ public class WineRepositoryTest {
         Wine updatedWine = wineDAO.getOne(4);
         assertNotNull(updatedWine, "The updated wine should not be null.");
     }
+
+    @Test
+    public void testFavourites() {
+        List<Wine> favourites = wineDAO.getFaveWish("Favourites");
+        assertEquals(9, favourites.size());
+    }
+
+    @Test void testWishlist() {
+        List<Wine> wishlist = wineDAO.getFaveWish("Wishlist");
+        assertEquals(9, wishlist.size());
+    }
 }

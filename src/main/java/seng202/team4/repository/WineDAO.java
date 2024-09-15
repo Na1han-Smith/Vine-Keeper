@@ -7,6 +7,7 @@ import seng202.team4.models.Wine;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * An implementation of the DAOInterface designed to access and manipulate database information related to a Wine
@@ -456,5 +457,44 @@ public class WineDAO implements DAOInterface<Wine>{
             log.error("Error occurred while updating wine record with ID " + id, e);
             return 1; // Return 1 for error
         }
+    }
+
+    public List<Wine> getFaveWish(String paramter) {
+        String sqlFaves = "SELECT ID FROM WineTable WHERE Favourited=?";
+        String sqlWish = "SELECT ID FROM WineTable WHERE Wishlisted=?";
+
+        List<Integer> ids = new ArrayList<>();
+        ResultSet rs = null;
+
+        try (Connection conn = manager.connect()) {
+            if (Objects.equals(paramter, "Favourites")) {
+                PreparedStatement pstmt = conn.prepareStatement(sqlFaves);
+                pstmt.setInt(1, 1);
+                rs = pstmt.executeQuery();
+            } else {
+                PreparedStatement pstmt = conn.prepareStatement(sqlWish);
+                pstmt.setInt(1, 1);
+                rs = pstmt.executeQuery();
+            }
+
+            while (rs.next()) {
+                ids.add(rs.getInt("ID"));
+            }
+
+        } catch (SQLException e) {
+            log.error("Error occurred while getting wine ids for favourites or wishlist " + e);
+            return null;
+        }
+
+        List<Wine> wines = new ArrayList<>();
+
+        for (int id: ids) {
+            Wine wine = getOne(id);
+            wines.add(wine);
+        }
+
+        return wines;
+
+
     }
 }
