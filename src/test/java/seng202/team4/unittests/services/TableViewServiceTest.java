@@ -6,6 +6,7 @@ import org.mockito.Mockito;
 import seng202.team4.exceptions.InvalidParameterException;
 import seng202.team4.services.LocationService;
 import seng202.team4.services.TableViewService;
+import seng202.team4.services.WineService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,14 +17,16 @@ import static org.mockito.Mockito.when;
 public class TableViewServiceTest {
     private TableViewService tableViewService;
     private LocationService mockLocationService;
+    private WineService mockWineService;
 
     @BeforeEach
     public void setUp() {
         // Mock the LocationService
         mockLocationService = Mockito.mock(LocationService.class);
+        mockWineService = Mockito.mock(WineService.class);
 
         // Use dependency injection to pass the mock into TableViewService
-        tableViewService = new TableViewService(mockLocationService);
+        tableViewService = new TableViewService(mockLocationService, mockWineService);
 
         ArrayList<String> countries = new ArrayList<>(List.of("New Zealand", "Australia", "USA"));
         //Mock the getCountries method of locationService

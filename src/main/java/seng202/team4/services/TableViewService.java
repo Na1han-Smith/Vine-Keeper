@@ -1,7 +1,5 @@
 package seng202.team4.services;
 
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import seng202.team4.exceptions.InvalidParameterException;
 
 import java.time.LocalDate;
@@ -14,6 +12,7 @@ import java.util.List;
  */
 public class TableViewService {
     private LocationService locationService;
+    private WineService wineService;
     //Stubbed in so I can test the validation
     List<String> wineVarieties = Arrays.asList( // TODO remove when betBatch implemented
             "Chardonnay",
@@ -45,8 +44,10 @@ public class TableViewService {
      *
      * @param locationService the LocationService used for fetching country and region data
      */
-    public TableViewService(LocationService locationService) {
+    public TableViewService(LocationService locationService, WineService wineService) {
+
         this.locationService = locationService;
+        this.wineService = wineService;
     }
 
     /**
@@ -134,7 +135,7 @@ public class TableViewService {
         } else {
             if (priceMin != null && !priceMin.isBlank()) {
                 validPrices.add(priceMin);
-                validPrices.add("Max Price");
+                validPrices.add("");
             }
             if (priceMax != null && !priceMax.isBlank()) {
                 validPrices.add("Min Price");
@@ -192,11 +193,12 @@ public class TableViewService {
                 validYears.add(currentYear.toString());
             }
             if (maxString != null && !maxString.isBlank()) {
+                int minYear = wineService.getOldestYear();
                 int max = Integer.parseInt(maxString);
                 if (max > currentYear) {
                     throw new InvalidParameterException("Maximum year cannot be greater than the current year: " + currentYear);
                 }
-                validYears.add("Min Year");
+                validYears.add(String.valueOf(minYear));
                 validYears.add(maxString);
             }
         }

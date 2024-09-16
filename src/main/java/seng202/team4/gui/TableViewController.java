@@ -1,8 +1,6 @@
 package seng202.team4.gui;
 
-import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -89,7 +87,7 @@ public class TableViewController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        tableViewService = new TableViewService(new LocationService());
+        tableViewService = new TableViewService(new LocationService(), new WineService());
         locationService = new LocationService();
         wineService = new WineService();
         getPreviousButton.setDisable(true);

@@ -1,12 +1,10 @@
 package seng202.team4.services;
 
-import seng202.team4.models.Location;
 import seng202.team4.models.Wine;
 import seng202.team4.repository.WineDAO;
 
 import java.time.Year;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -15,6 +13,8 @@ import java.util.List;
  */
 public class WineService {
     private final WineDAO wineDAO;
+    int oldestYear;
+    int currentYear;
 
     public WineService() {
         wineDAO = new WineDAO();
@@ -42,8 +42,8 @@ public class WineService {
             vintages.add(wine.getVintage());
         }
 
-        int oldestYear = Collections.min(vintages);
-        int currentYear = Year.now().getValue();
+        oldestYear = Collections.min(vintages);
+        currentYear = Year.now().getValue();
         ArrayList<String> vintagesNames = new ArrayList<>();
         for (int i = oldestYear; i <= currentYear; i++) {
             vintagesNames.add(Integer.toString(i));
@@ -68,4 +68,9 @@ public class WineService {
     public List<Wine> getBatch(List<String> parameters) {
         return wineDAO.getBatch(parameters);
     }
+
+    public int getOldestYear() {
+        return oldestYear;
+    }
+
 }

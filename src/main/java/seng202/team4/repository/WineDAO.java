@@ -157,16 +157,16 @@ public class WineDAO implements DAOInterface<Wine>{
             filters += " AND (variety LIKE '%" + parameters.get(4) + "%')";
         }
         if (parameters.get(5) != null) {
-            filters += " AND year >= '%" + parameters.get(5);
+            filters += " AND (vintage >= " + parameters.get(5) + ")";
         }
         if (parameters.get(6) != null) {
-            filters += " AND year <= '%" + parameters.get(6);
+            filters += " AND (vintage <= " + parameters.get(6) + ")";
         }
         if (parameters.get(7) != null) {
-            filters += " AND price >= '%" + parameters.get(7);
+            filters += " AND (price >= " + parameters.get(7) + ")";
         }
         if (parameters.get(8) != null) {
-            filters += " AND price <= '%" + parameters.get(8);
+            filters += " AND (price <= " + parameters.get(8) + ")";
         }
 
         // If filters have been added, add them to the query string
