@@ -105,8 +105,16 @@ public class WineRepositoryTest {
         assertEquals(9, favourites.size());
     }
 
-    @Test void testWishlist() {
+    @Test
+    public void testWishlist() {
         List<Wine> wishlist = wineDAO.getFaveWish("Wishlist");
         assertEquals(9, wishlist.size());
     }
+
+    @Test
+    public void testGetNotes() {
+        List<Wine> notedWines = wineDAO.getNotedWines();
+        assertEquals(9, notedWines.size());
+    }
+
 }

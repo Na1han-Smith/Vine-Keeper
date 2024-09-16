@@ -494,4 +494,30 @@ public class WineDAO implements DAOInterface<Wine>{
 
         return wines;
     }
+
+    public List<Wine> getNotedWines() {
+        String sql = "SELECT Wine_ID FROM TASTINGNOTE";
+
+        List<Integer> ids = new ArrayList<>();
+
+        try (Connection conn = manager.connect()) {
+            PreparedStatement pstmt = conn.prepareStatement(sql);
+            ResultSet rs = pstmt.executeQuery();
+
+            while (rs.next()) {
+                ids.add(rs.getInt("Wine_ID"));
+            }
+        } catch (SQLException e) {
+            log.error("Error occurred while getting wine ids for favourites or wishlist " + e);
+            return null;
+        }
+
+        List<Wine> wines = new ArrayList<>();
+
+        for (int id: ids) {
+            wines.add(getOne(id));
+        }
+
+        return wines;
+    }
 }

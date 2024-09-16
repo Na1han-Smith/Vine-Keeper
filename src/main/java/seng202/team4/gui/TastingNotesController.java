@@ -1,52 +1,36 @@
 package seng202.team4.gui;
 
 import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.text.Text;
 
 public class TastingNotesController {
+    @FXML
     public Text vinekeeperLabel;
+    @FXML
     public Button favouritesIcon;
+    @FXML
     public Button wishlistIcon;
+    @FXML
     public TableView notes;
+    @FXML
     public TableColumn mainCol;
+    @FXML
     public Button removeNote;
+    @FXML
     public Label titleLabel;
+    @FXML
     public TextField noteMainText;
+    @FXML
     public Button saveNoteButton;
+    @FXML
     public Label wineName;
-    public Label viewoptionsLabel;
-    public Button mapButton;
-    public Button graphButton;
-    public Button wineGuideButton;
-    public Button tastingNotesButton;
-    public Button favouritesButton;
-    public Button wishlistButton;
-    public ImageView closeNavIcon;
-
-    public void goFavourites(ActionEvent actionEvent) {
-    }
-
-    public void goWishlist(ActionEvent actionEvent) {
-    }
 
     public void removeNote(ActionEvent actionEvent) {
     }
 
     public void saveNote(ActionEvent actionEvent) {
-    }
-
-    public void goTastingNotes(ActionEvent actionEvent) {
-    }
-
-    public void goWineGuideScreen(ActionEvent actionEvent) {
-
-    }
-    public void goMapScreen(ActionEvent actionEvent) {
-
-    }
-    public void goGraphScreen(ActionEvent actionEvent) {
-
     }
 }
