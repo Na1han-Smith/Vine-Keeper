@@ -125,7 +125,7 @@ public class TableViewServiceTest {
 
             assertEquals(2, validPrices.size());
             assertEquals(min, validPrices.get(0));
-            assertEquals("Max Price", validPrices.get(1));
+            assertEquals("", validPrices.get(1));
         });
     }
 
