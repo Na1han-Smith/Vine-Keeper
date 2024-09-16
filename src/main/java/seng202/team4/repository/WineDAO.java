@@ -32,8 +32,8 @@ public class WineDAO implements DAOInterface<Wine>{
                 "FROM WineTable " +
                 "LEFT join main.JudgedBy JB on WineTable.ID = JB.WineID " +
                 "LEFT join main.TastingNote TN on WineTable.ID = TN.Wine_ID " +
-                "join main.Location L on L.LocID = WineTable.LocID " +
-                "join main.Taster T on T.Taster_ID = JB.Taster_ID " +
+                "LEFT join main.Location L on L.LocID = WineTable.LocID " +
+                "LEFT join main.Taster T on T.Taster_ID = JB.Taster_ID " +
                 "LEFT join main.WineAwards WA on WineTable.ID = WA.Wine_ID " +
                 "WHERE WineTable.ID=?"; // joining all the tables to access their attributes
 
@@ -486,16 +486,12 @@ public class WineDAO implements DAOInterface<Wine>{
             return null;
         }
 
-
         List<Wine> wines = new ArrayList<>();
 
         for (int id: ids) {
             wines.add(getOne(id));
         }
 
-
         return wines;
-
-
     }
 }
