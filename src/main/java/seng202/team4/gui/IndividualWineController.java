@@ -96,6 +96,8 @@ public class IndividualWineController {
             createScoreTasterLabels(String.valueOf(scores.get(i)), tasters.get(i), i);
         }
 
+        tastingNotesLabel.setText(wine.getNote());
+
         if (wine.getWishlisted() == 1) {
             starImage.setImage(new Image("/images/star-filled.png"));
             wishlistButton.setSelected(true);

@@ -440,10 +440,11 @@ public class WineDAO implements DAOInterface<Wine>{
                 if (entry.getNote() == null) {
                     pstmtDeleteNote.setInt(1, id);
                     rowsAffectedTastingNotes = pstmtDeleteNote.executeUpdate();
+                } else {
+                    pstmTastingNotes.setString(1, entry.getNote());
+                    pstmTastingNotes.setInt(2, id);
+                    rowsAffectedTastingNotes = pstmTastingNotes.executeUpdate();
                 }
-                pstmTastingNotes.setString(1, entry.getNote());
-                pstmTastingNotes.setInt(2, id);
-                rowsAffectedTastingNotes = pstmTastingNotes.executeUpdate();
             } else {
                 pstmtMakeTastingNote.setString(1, entry.getNote());
                 pstmtMakeTastingNote.setInt(2, id);
