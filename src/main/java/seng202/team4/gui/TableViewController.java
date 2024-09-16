@@ -21,6 +21,7 @@ import seng202.team4.services.TableViewService;
 import seng202.team4.services.WineService;
 
 import java.net.URL;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -162,10 +163,11 @@ public class TableViewController implements Initializable {
         varietyDropdown.getEditor().textProperty().addListener(new InputFilterService(varietyDropdown, filteredVarieties));
         varietyDropdown.setItems(filteredVarieties);
 
-        ObservableList<String> years = FXCollections.observableArrayList(wineService.getVintages());
+        ObservableList<String> years = FXCollections.observableArrayList(wineService.getVintageRange());
         FilteredList<String> filteredYearMin = new FilteredList<String>(years);
         yearMinDropdown.getEditor().textProperty().addListener(new InputFilterService(yearMinDropdown, filteredYearMin));
         yearMinDropdown.setItems(filteredYearMin);
+
         FilteredList<String> filteredYearMax = new FilteredList<String>(years);
         yearMaxDropdown.getEditor().textProperty().addListener(new InputFilterService(yearMaxDropdown, filteredYearMax));
         yearMaxDropdown.setItems(filteredYearMax);
@@ -186,14 +188,7 @@ public class TableViewController implements Initializable {
             });
             return row;
         });
-        ArrayList<String> awards = new ArrayList<>();
-        ArrayList<String> tasters = new ArrayList<>();
-        awards.add("Gold Star");
-        awards.add("Silver medal");
-        awards.add("Bronze");
-        tasters.add("Bob Brookes");
-        tasters.add("John Doe");
-        tasters.add("Jane Doe");
+
         mainTableView.setItems(wines);
 
     }

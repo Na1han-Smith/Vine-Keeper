@@ -81,7 +81,6 @@ public class WineDAO implements DAOInterface<Wine>{
                 Wine wine = new Wine(id, name, variety, vintage, price, country, region, winery, description, awards, scores, tasters, note, wishlisted, favourited);
                 wines.add(wine);
             }
-            System.out.println(wines);
             return wines;
 
         } catch (SQLException e) {
@@ -203,7 +202,6 @@ public class WineDAO implements DAOInterface<Wine>{
             newCategory = true;
         }
 
-        System.out.println(query);
         return query;
     }
 
@@ -646,47 +644,54 @@ public class WineDAO implements DAOInterface<Wine>{
     }
 
     /**
-     * Gets a list of wines based on a search function. Builds query dynamically.
-     * Called by
-     * @param parameters A list of String words to decide what attribute of wines is required.
-     * @return list of wines which match distinct attributes.
+     * Retrieves a list of unique attributes from the `WineTable` based on the specified parameter.
+     *
+     * @param <T>        The type of the returned list elements (e.g., String for "Variety",
+     *                   Double for "Price", Integer for "Vintage").
+     * @param parameters A string that specifies the attribute to query ("Variety",
+     *                   "Price", or "Vintage").
+     * @return A list of unique attributes of type <T>, or `null` if an error occurs.
+     * @throws SQLException If an SQL error occurs during the query.
+     * @throws ClassCastException If a type mismatch occurs while casting the result.
      */
-    public List<Wine> getWines(List<String> parameters) {
+    public <T> List<T> getUniqueAttributes(String parameters) {
         String sqlVariety = "SELECT DISTINCT Variety FROM WineTable";
         String sqlVintage = "SELECT DISTINCT Vintage FROM WineTable";
+        String sqlPrice = "SELECT DISTINCT Price FROM WineTable";
 
-        String request = parameters.get(0);
+        String request = parameters;
         PreparedStatement pstmt;
 
         try (Connection conn = manager.connect()) {
             if (Objects.equals(request, "Variety")) {
                 pstmt = conn.prepareStatement(sqlVariety);
+            } else if (Objects.equals(request, "Price")) {
+                pstmt = conn.prepareStatement(sqlPrice);
             } else {
                 pstmt = conn.prepareStatement(sqlVintage);
             }
 
             ResultSet rs = pstmt.executeQuery();
-            ArrayList<Wine> wines = new ArrayList<>();
-            Wine wine;
-            ArrayList<String> default1 = new ArrayList<>();
-            ArrayList<Integer> default2 = new ArrayList<>();
-            while (rs.next()) {
-                if (Objects.equals(request, "Variety")) {
-                    wine = new Wine(0, "", rs.getString("Variety"), 0, 0, "",
-                            "", "", "",
-                            default1, default2, default1, "", 0, 0);
+            List<T> attributes = new ArrayList<>();
 
+            while (rs.next()) {
+                Object value;
+                if (Objects.equals(request, "Variety")) {
+                    value = rs.getString("Variety");
+                } else if (Objects.equals(request, "Price")) {
+                    value = rs.getDouble("Price");
                 } else {
-                    wine = new Wine(0, "", "", rs.getInt("Vintage"), 0, "",
-                            "", "", "",
-                            default1, default2, default1, "", 0, 0);
+                    value = rs.getInt("Vintage");
                 }
-                wines.add(wine);
+                attributes.add((T) value);
             }
-            return wines;
+            return attributes;
         } catch (SQLException e) {
-            log.error("Error occurred while retrieving wines " + e);
+            log.error("Error occurred while retrieving attributes: " + e);
+        } catch (ClassCastException e) {
+            log.error("Type mismatch in casting: " + e);
         }
         return null;
     }
+
 }
