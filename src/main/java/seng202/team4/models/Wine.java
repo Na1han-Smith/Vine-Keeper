@@ -170,4 +170,18 @@ public class Wine {
                 ", Taster=" + tasters +
                 '}';
     }
+
+    @Override
+    public boolean equals(Object o) {
+        Wine other;
+        if (o instanceof Wine) {
+            other = (Wine) o;
+        } else {
+            return false;
+        }
+        if (!other.name.equals(this.name) || !other.variety.equals(this.variety) || !(other.vintage == this.vintage) || !other.winery.equals(this.winery) || !other.country.equals(this.country)) {
+            return false;
+        }
+        return true;
+    }
 }
