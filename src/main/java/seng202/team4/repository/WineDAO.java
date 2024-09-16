@@ -39,49 +39,7 @@ public class WineDAO implements DAOInterface<Wine>{
 
             ResultSet rs = stmt.executeQuery();
 
-            // Create a Wine object for each tuple returned by the query
-            while (rs.next()) {
-                int id = rs.getInt("id");
-                String name = rs.getString("name");
-                String variety = rs.getString("variety");
-                int vintage = rs.getInt("vintage");
-                double price = rs.getDouble("price");
-                String country = rs.getString("country");
-                String region = rs.getString("region");
-                String winery = rs.getString("winery");
-                String description = rs.getString("description");
-                String note = rs.getString("note");
-                int wishlisted = rs.getInt("wishlisted");
-                int favourited = rs.getInt("favourited");
-
-                // Get lists of awards, scores, tasters, by searching for Wine_ID in their respective tables
-                String awardsQuery = "SELECT * FROM WineAwards WHERE Wine_ID = ?"; // Gets WineID, Award
-                String tasterScoreQuery = "SELECT * FROM JudgedBy WHERE WineID = ?"; // Gets WineID, Score, Taster_ID
-
-                PreparedStatement stmtAwards = conn.prepareStatement(awardsQuery);
-                PreparedStatement stmtTasterScore = conn.prepareStatement(tasterScoreQuery);
-
-                stmtAwards.setInt(1, id);
-                stmtTasterScore.setInt(1, id);
-
-                ResultSet rsAwards = stmtAwards.executeQuery();
-                ResultSet rsTasterScore = stmtTasterScore.executeQuery();
-
-                List<String> awards = new ArrayList<>();
-                List<Integer> scores = new ArrayList<>();
-                List<String> tasters = new ArrayList<>();
-                while (rsAwards.next()) {
-                    awards.add(rsAwards.getString("Award"));
-                }
-                while (rsTasterScore.next()) {
-                    scores.add(rsTasterScore.getInt("Score"));
-                    tasters.add(rsTasterScore.getString("Taster_ID"));
-                }
-
-                Wine wine = new Wine(id, name, variety, vintage, price, country, region, winery, description, awards, scores, tasters, note, wishlisted, favourited);
-                wines.add(wine);
-            }
-            System.out.println(wines);
+            wines = getWinesFromResultSet(rs);
             return wines;
 
         } catch (SQLException e) {
@@ -106,6 +64,54 @@ public class WineDAO implements DAOInterface<Wine>{
             }
         }
         return null;
+    }
+
+    private List<Wine> getWinesFromResultSet(ResultSet rs) throws SQLException {
+        // Create a Wine object for each tuple returned by the query
+        List<Wine> wines = new ArrayList<>();
+        Connection conn = manager.connect();
+        while (rs.next()) {
+            int id = rs.getInt("id");
+            String name = rs.getString("name");
+            String variety = rs.getString("variety");
+            int vintage = rs.getInt("vintage");
+            double price = rs.getDouble("price");
+            String country = rs.getString("country");
+            String region = rs.getString("region");
+            String winery = rs.getString("winery");
+            String description = rs.getString("description");
+            String note = rs.getString("note");
+            int wishlisted = rs.getInt("wishlisted");
+            int favourited = rs.getInt("favourited");
+
+            // Get lists of awards, scores, tasters, by searching for Wine_ID in their respective tables
+            String awardsQuery = "SELECT * FROM WineAwards WHERE Wine_ID = ?"; // Gets WineID, Award
+            String tasterScoreQuery = "SELECT * FROM JudgedBy WHERE WineID = ?"; // Gets WineID, Score, Taster_ID
+
+            PreparedStatement stmtAwards = conn.prepareStatement(awardsQuery);
+            PreparedStatement stmtTasterScore = conn.prepareStatement(tasterScoreQuery);
+
+            stmtAwards.setInt(1, id);
+            stmtTasterScore.setInt(1, id);
+
+            ResultSet rsAwards = stmtAwards.executeQuery();
+            ResultSet rsTasterScore = stmtTasterScore.executeQuery();
+
+            List<String> awards = new ArrayList<>();
+            List<Integer> scores = new ArrayList<>();
+            List<String> tasters = new ArrayList<>();
+            while (rsAwards.next()) {
+                awards.add(rsAwards.getString("Award"));
+            }
+            while (rsTasterScore.next()) {
+                scores.add(rsTasterScore.getInt("Score"));
+                tasters.add(rsTasterScore.getString("Taster_ID"));
+            }
+
+            Wine wine = new Wine(id, name, variety, vintage, price, country, region, winery, description, awards, scores, tasters, note, wishlisted, favourited);
+            wines.add(wine);
+        }
+        return wines;
     }
 
     /**
@@ -202,8 +208,6 @@ public class WineDAO implements DAOInterface<Wine>{
             query += ")";
             newCategory = true;
         }
-
-        System.out.println(query);
         return query;
     }
 
@@ -688,5 +692,36 @@ public class WineDAO implements DAOInterface<Wine>{
             log.error("Error occurred while retrieving wines " + e);
         }
         return null;
+    }
+
+    /**
+     * Sorts by the given parameter from dropdown ("None", "Vintage", "Price", "Score").
+     * Called by WineService's sortBy method from TableViewController's onSortBySelected method.
+     * Table rows in the GUI are then refreshed with the sorted list within TableViewController.
+     * @param sortByValue Given parameter from dropdown
+     * @return list of Wine objects in sorted order.
+     */
+    public List<Wine> sortBy(String sortByValue) {
+        String sortQuery = """
+                SELECT * FROM WineTable 
+                INNER JOIN Location ON WineTable.LocID = Location.LocID 
+                LEFT JOIN WineAwards ON WineTable.id = WineAwards.Wine_ID 
+                LEFT JOIN JudgedBy ON WineTable.id = JudgedBy.WineID 
+                LEFT JOIN Taster ON JudgedBy.Taster_ID = Taster.Taster_ID 
+                LEFT JOIN TastingNote ON WineTable.id = TastingNote.Wine_ID
+                """;
+        if (sortByValue != "None") {
+            sortQuery += "ORDER BY " + sortByValue;
+        }
+        try {
+            Connection conn = manager.connect();
+            PreparedStatement stmt = conn.prepareStatement(sortQuery);
+            ResultSet rs = stmt.executeQuery();
+            List<Wine> wines = getWinesFromResultSet(rs);
+            return wines;
+        } catch (SQLException e) {
+            log.error("An error occurred trying to sort from dropdown ", e);
+            return null;
+        }
     }
 }

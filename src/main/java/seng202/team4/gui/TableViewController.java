@@ -344,9 +344,23 @@ public class TableViewController implements Initializable {
             System.out.println(parameters);
 
         } catch (InvalidParameterException e) {
-
+            log.error("Error occurred when searching", e);
         }
     }
+
+    /**
+     * Handles event when sortByDropdown value is updated by user.
+     * Passes the sortByValue (corresponding to a database attribute) to wineService, which calls the
+     * sortBy method in WineDAO.
+     * @param actionEvent Event when user changes value of sortByDropdown
+     */
+    public void onSortBySelected(ActionEvent actionEvent) {
+        String sortByValue = (String) sortByDropdown.getValue();
+        wines = FXCollections.observableArrayList(wineService.sortBy(sortByValue));
+        System.out.println((String) sortByDropdown.getValue());
+        setupRows();
+    }
+
     public void onGetPreviousPressed(ActionEvent actionEvent) {
         batchNumber -= 1;
         getPreviousButton.setDisable(batchNumber == 1);

@@ -69,6 +69,10 @@ public class WineService {
         return wineDAO.getBatch(parameters);
     }
 
+    public List<Wine> sortBy(String sortByValue) {
+        return wineDAO.sortBy(sortByValue);
+    }
+
     public int getOldestYear() {
         return oldestYear;
     }
