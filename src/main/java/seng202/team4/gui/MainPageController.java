@@ -82,6 +82,7 @@ public class MainPageController {
     @FXML
     private BorderPane pagePane;
     private boolean isFavourites;
+    private boolean fromIndividual;
     private Node originalCenter;
     private Node originalTop;
     private Wine individualWine;
@@ -116,6 +117,8 @@ public class MainPageController {
                 tableViewController.setMainPageController(this);  // Needs MainPageController to run new entry scene
             } else if (controller instanceof IndividualWineController individualWineController) {
                 individualWineController.setMainPageController(this);
+            } else if (controller instanceof TastingNotesController tastingNotesController) {
+                tastingNotesController.setMainPageController(this, fromIndividual);
             }
             pagePane.setCenter(content);
         } catch (IOException e) {

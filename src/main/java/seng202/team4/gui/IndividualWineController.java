@@ -50,8 +50,6 @@ public class IndividualWineController {
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
         wine = mainPageController.getWine();
-        System.out.println(wine.getFavourited());
-        System.out.println(wine.getWishlisted());
         setLabels();
         this.wineService = new WineService();
     }
