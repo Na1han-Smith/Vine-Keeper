@@ -27,7 +27,7 @@ public class DatabaseManager {
             if (!checkDatabaseExists(url)) {
                 createDBFile();
                 resetDB();
-                populateDB("/sql/Deliv2DBPopulate.sql"); // TODO change this to whatever we are going to do to handle the rest of the data
+                populateDB("/sql/Deliv2DBPopulate.sql");
             }
         }
     }
@@ -118,33 +118,39 @@ public class DatabaseManager {
         StringBuilder exeStatement = new StringBuilder();
         String line;
         int statementsExecuted = 0;
+        int batchSize = 8000;
         try (Connection conn = connect();
-             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(script))) {
+             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(script), 65536)) {
             conn.setAutoCommit(false);
-            while ((line = bufferedReader.readLine()) != null) {
-                line = line.trim();
-                if (line.isEmpty() || line.startsWith("--")) {
-                    continue;  // Skip empty lines or lines starting with comments
-                }
 
-                exeStatement.append(line);
-                if (line.endsWith(";")) {
-                    try(Statement statement = conn.createStatement()) {
-                        statement.execute(exeStatement.toString());
-                        if (statementsExecuted++ == 1000){
+            try (Statement statement = conn.createStatement()) {
+                while ((line = bufferedReader.readLine()) != null) {
+                    line = line.trim();
+                    if (line.isEmpty() || line.startsWith("--")) {
+                        continue;  // Skip empty lines or comments
+                    }
+
+                    exeStatement.append(line);
+                    if (line.endsWith(";")) {
+                        statement.addBatch(exeStatement.toString());
+                        statementsExecuted++;
+                        exeStatement.setLength(0);
+
+                        if (statementsExecuted == batchSize) {
+                            statement.executeBatch();
                             conn.commit();
                             statementsExecuted = 0;
                         }
-                    } catch (SQLException e) {
-                        log.error("Error executing the SQL statement {}", exeStatement, e);
-                        conn.rollback();
-                    } finally {
-                        exeStatement.setLength(0);
                     }
                 }
-            }
-            if (statementsExecuted > 0) {
-                conn.commit();
+
+                if (statementsExecuted > 0) {
+                    statement.executeBatch();
+                    conn.commit();
+                }
+            } catch (SQLException e) {
+                log.error("Error executing the SQL statement {}", exeStatement, e);
+                conn.rollback();
             }
         } catch (SQLException e) {
             log.error("Error connecting to database when running script", e);
