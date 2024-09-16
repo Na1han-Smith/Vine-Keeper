@@ -360,9 +360,15 @@ public class WineDAO implements DAOInterface<Wine>{
                 "SET Award = ?" +
                 "WHERE Wine_ID = ?";
 
+        String sqlCheckTastingNotes = "SELECT Tasting_Note_ID FROM TastingNote WHERE Wine_ID=?";
+
         String sqlTastingNotes = "UPDATE TastingNote " +
                 "SET Note = ?" +
                 "WHERE Wine_ID = ?";
+
+        String sqlMakeTastingNote = "INSERT INTO TastingNote (Note, Wine_ID) VALUES (?, ?)";
+
+        String sqlDeleteNote = "DELETE FROM TastingNote Where Wine_ID=?";
 
         String sqlTaster = "UPDATE Taster " +
                 "SET TName = ?" +
@@ -378,7 +384,10 @@ public class WineDAO implements DAOInterface<Wine>{
             PreparedStatement pstmtWineAwards = conn.prepareStatement(sqlWineAwards);
             PreparedStatement pstmTastingNotes = conn.prepareStatement(sqlTastingNotes);
             PreparedStatement pstmtSelectTasterIds = conn.prepareStatement(sqlSelectTasterIds);
+            PreparedStatement pstmtCheckTatstingNotes = conn.prepareStatement(sqlCheckTastingNotes);
             PreparedStatement pstmtTaster = conn.prepareStatement(sqlTaster);
+            PreparedStatement pstmtMakeTastingNote = conn.prepareStatement(sqlMakeTastingNote);
+            PreparedStatement pstmtDeleteNote = conn.prepareStatement(sqlDeleteNote);
             PreparedStatement pstmtJudgedBy = conn.prepareStatement(sqlJudgedBy);
             PreparedStatement pstmtLocation = conn.prepareStatement(sqlGetLocation);
 
@@ -424,9 +433,23 @@ public class WineDAO implements DAOInterface<Wine>{
             }
 
             // Set parameters for TastingNotes
-            pstmTastingNotes.setString(1, entry.getNote());
-            pstmTastingNotes.setInt(2, id);
-            int rowsAffectedTastingNotes = pstmTastingNotes.executeUpdate();
+            int rowsAffectedTastingNotes = 0;
+            pstmtCheckTatstingNotes.setInt(1, id);
+            ResultSet rsCheck = pstmtCheckTatstingNotes.executeQuery();
+            if (rsCheck.next()) {
+                if (entry.getNote() == null) {
+                    pstmtDeleteNote.setInt(1, id);
+                    rowsAffectedTastingNotes = pstmtDeleteNote.executeUpdate();
+                }
+                pstmTastingNotes.setString(1, entry.getNote());
+                pstmTastingNotes.setInt(2, id);
+                rowsAffectedTastingNotes = pstmTastingNotes.executeUpdate();
+            } else {
+                pstmtMakeTastingNote.setString(1, entry.getNote());
+                pstmtMakeTastingNote.setInt(2, id);
+                rowsAffectedTastingNotes = pstmtMakeTastingNote.executeUpdate();
+            }
+
 
             // Set parameters for Tasters and Scores
             int rowsAffectedTaster = 0;

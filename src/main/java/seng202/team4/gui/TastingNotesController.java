@@ -44,6 +44,9 @@ public class TastingNotesController {
         this.wineService = new WineService();
         if (fromIndividual) {
             selected = mainPageController.getWine();
+            wineName.setText(selected.getName());
+            noteMainText.setText(selected.getNote());
+            mainPageController.setFromIndividual(false);
         }
         setRows();
         setColumns();
@@ -79,9 +82,25 @@ public class TastingNotesController {
     }
 
     public void removeNote(ActionEvent actionEvent) {
+        if (selected != null) {
+            selected.setNote(null);
+            wineName.setText("Select a wine");
+            noteMainText.setText("");
+            wineService.update(selected.getId(), selected);
+            selected = null;
+        }
+        setRows();
     }
 
     public void saveNote(ActionEvent actionEvent) {
+        if (selected != null) {
+            selected.setNote(noteMainText.getText());
+            wineName.setText("Select a wine");
+            noteMainText.setText("");
+            wineService.update(selected.getId(), selected);
+            selected = null;
+        }
+        setRows();
     }
 
     public void setColumns() {

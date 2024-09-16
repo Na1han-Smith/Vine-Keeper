@@ -256,4 +256,8 @@ public class MainPageController {
     public Wine getWine() {
         return individualWine;
     }
+
+    public void setFromIndividual(boolean fromIndividual) {
+        this.fromIndividual = fromIndividual;
+    }
 }

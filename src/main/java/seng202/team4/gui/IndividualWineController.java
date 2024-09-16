@@ -109,6 +109,7 @@ public class IndividualWineController {
     @FXML
     private void onTastingNotesPressed(ActionEvent actionEvent){
         mainPageController.optionsBar.setVisible(false);
+        mainPageController.setFromIndividual(true);
         mainPageController.setMainDisplay("/fxml/tasting_notes.fxml", TastingNotesController.class);
     }
     @FXML
