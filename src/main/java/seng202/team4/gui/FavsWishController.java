@@ -124,7 +124,7 @@ public class FavsWishController {
 
         ScoreCol.setCellValueFactory(wines ->{
             List<Integer> scores = wines.getValue().getScores();
-            if (scores.isEmpty()) {
+            if (scores.getFirst() == 0) {
                 return new SimpleStringProperty("N/A");
             }
             Integer score = scores.stream().max(Integer::compareTo).get();
