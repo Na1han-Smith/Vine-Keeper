@@ -52,7 +52,7 @@ public class WineService {
     public List<Double> getPriceMinMax() {
         List<Double> priceRange = wineDAO.getUniqueAttributes("Price");
         List<Double> MinMax = new ArrayList<>(List.of(Collections.min(priceRange), Collections.max(priceRange)));
-        return priceRange;
+        return MinMax;
     }
 
     public List<Wine> getBatch(List<String> parameters) {
