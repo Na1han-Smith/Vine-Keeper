@@ -72,15 +72,8 @@ public class DatabaseManager {
      *
      * @return a Connection object if successful, null otherwise.
      */
-    public Connection connect() {
-        Connection conn = null;
-        try {
-            conn = DriverManager.getConnection(url);
-            return conn;
-        } catch (SQLException e) {
-            log.error("Error connecting to database " + url, e);
-        }
-        return null;
+    public Connection connect() throws SQLException {
+        return DriverManager.getConnection(url);
     }
 
     /**

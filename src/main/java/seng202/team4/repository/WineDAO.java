@@ -1,6 +1,7 @@
 package seng202.team4.repository;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.message.ParameterizedMessage;
 import seng202.team4.models.Location;
 import org.jetbrains.annotations.NotNull;
 import seng202.team4.models.Wine;
@@ -31,11 +32,9 @@ public class WineDAO implements DAOInterface<Wine>{
         String query = getQuery(parameters, searchWords);
         List<Wine> wines = new ArrayList<>();
         // Prepare and execute query statement for search bar parameters
-        Connection conn = null;
-        try {
-            conn = manager.connect();
+        try (Connection conn = manager.connect();
+            PreparedStatement stmt = conn.prepareStatement(query)) {
             conn.setAutoCommit(false);
-            PreparedStatement stmt = conn.prepareStatement(query);
 
             ResultSet rs = stmt.executeQuery();
 
@@ -85,24 +84,7 @@ public class WineDAO implements DAOInterface<Wine>{
 
         } catch (SQLException e) {
             // Rollback in case of an error
-            if (conn != null) {
-                try {
-                    conn.rollback();
-                } catch (SQLException ex) {
-                    log.error("Failed to search", ex);
-                }
-            }
             log.error("Error occurred while searching", e);
-        }
-        finally {
-            // Close the connection if it's not null
-            if (conn != null) {
-                try {
-                    conn.close();
-                } catch (SQLException e) {
-                    log.error("Failed to close connection", e);
-                }
-            }
         }
         return null;
     }
@@ -169,7 +151,7 @@ public class WineDAO implements DAOInterface<Wine>{
         }
 
         // If filters have been added, add them to the query string
-        if (filters != "") {
+        if (Objects.equals(filters, "")) {
             query += filters;
         }
         if (parameters.get(1) != null) {
@@ -285,7 +267,7 @@ public class WineDAO implements DAOInterface<Wine>{
             }
             return wine;
         } catch (SQLException e) {
-            log.error("Error occurred while retrieving wine record with ID " + id, e);
+            log.error(new ParameterizedMessage("Error occurred while retrieving wine record with {} ", id, e));
         }
         return null;
     }
@@ -383,18 +365,15 @@ public class WineDAO implements DAOInterface<Wine>{
                     int tasterID = -1;
                     stmtFindTaster.setString(1, tasters.get(i));
                     ResultSet rsTaster = stmtFindTaster.executeQuery();
-                    if (rsTaster.next()) {
-                        tasterID = rsTaster.getInt("Taster_ID");
-                    } else {
-                        // Insert the taster into the Taster table
-                        stmtTaster.setString(1, tasters.get(i));
-                        stmtTaster.executeUpdate();
 
-                        // Retrieve the generated tasterID key
-                        ResultSet tasterKeys = stmtTaster.getGeneratedKeys();
-                        if (tasterKeys.next()) {
-                            tasterID = tasterKeys.getInt(1);
-                    }
+                    // Insert the taster into the Taster table
+                    stmtTaster.setString(1, tasters.get(i));
+                    stmtTaster.executeUpdate();
+
+                    // Retrieve the generated tasterID key
+                    ResultSet tasterKeys = stmtTaster.getGeneratedKeys();
+                    if (tasterKeys.next()) {
+                        tasterID = tasterKeys.getInt(1);
 
                     // Insert the wineID, score, and tasterID into the JudgedBy table
                     stmtJudgedBy.setInt(1, wineID);
@@ -467,7 +446,7 @@ public class WineDAO implements DAOInterface<Wine>{
         // Try to connect to the DB
         try (Connection conn = manager.connect()) {
             // Find the Location ID for the given Wine ID and store it for future use
-            int locID = -1;
+            int locID;
             try (PreparedStatement storePstmt = conn.prepareStatement(storeLocID)) {
                 storePstmt.setInt(1,id);
                 try(ResultSet rs = storePstmt.executeQuery()) {
@@ -509,7 +488,7 @@ public class WineDAO implements DAOInterface<Wine>{
 
             return true;
         } catch (SQLException e) {
-            log.error("Error occurred while deleting wine record with ID " + id, e);
+            log.error(new ParameterizedMessage("Error occurred while deleting wine record with {} ", id, e));
         }
 
         return false;
@@ -638,7 +617,7 @@ public class WineDAO implements DAOInterface<Wine>{
             return totalRowsAffected > 0 ? 0 : 1; // Return 0 for success if at least one row was updated
 
         } catch (SQLException e) {
-            log.error("Error occurred while updating wine record with ID " + id, e);
+            log.error(new ParameterizedMessage("Error occurred while updating wine record with ID " + id, e));
             return 1; // Return 1 for error
         }
     }
@@ -687,9 +666,9 @@ public class WineDAO implements DAOInterface<Wine>{
             }
             return attributes;
         } catch (SQLException e) {
-            log.error("Error occurred while retrieving attributes: " + e);
+            log.error(new ParameterizedMessage("Error occurred while retrieving attributes: " + e));
         } catch (ClassCastException e) {
-            log.error("Type mismatch in casting: " + e);
+            log.error(new ParameterizedMessage("Type mismatch in casting: " + e));
         }
         return null;
     }
