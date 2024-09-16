@@ -34,6 +34,9 @@ public class TableViewServiceTest {
         ArrayList<String> regions = new ArrayList<>((List.of("Auckland", "Wellington", "Canterbury")));
         //Mock the getRegions method of locationService
         when(mockLocationService.getRegions("New Zealand")).thenReturn(regions);
+        //Mock getPriceMinMax method of wineService
+        ArrayList<Double> minMax = new ArrayList<>((List.of(5.0, 30.0)));
+        when(mockWineService.getPriceMinMax()).thenReturn(minMax);
     }
 
     @Test
@@ -125,7 +128,7 @@ public class TableViewServiceTest {
 
             assertEquals(2, validPrices.size());
             assertEquals(min, validPrices.get(0));
-            assertEquals("", validPrices.get(1));
+            assertEquals(mockWineService.getPriceMinMax().getLast().toString(), validPrices.get(1));
         });
     }
 
@@ -138,7 +141,7 @@ public class TableViewServiceTest {
             List<String> validPrices = tableViewService.validatePriceRange("", max);
 
             assertEquals(2, validPrices.size());
-            assertEquals("Min Price", validPrices.get(0));
+            assertEquals(mockWineService.getPriceMinMax().getFirst().toString(), validPrices.get(0));
             assertEquals(max, validPrices.get(1));
         });
     }

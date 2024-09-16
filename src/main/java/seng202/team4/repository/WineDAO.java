@@ -83,7 +83,6 @@ public class WineDAO implements DAOInterface<Wine>{
             return wines;
 
         } catch (SQLException e) {
-            // Rollback in case of an error
             log.error("Error occurred while searching", e);
         }
         return null;
