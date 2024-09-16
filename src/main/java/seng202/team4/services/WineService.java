@@ -7,6 +7,7 @@ import java.time.Year;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Service class for handling DAO for accessing Wines and attributes from the database.
@@ -32,37 +33,26 @@ public class WineService {
     public boolean delete(int id) {return wineDAO.delete(id);}
 
 
-    public ArrayList<String> getVintages() {
-        ArrayList<String> parameters = new ArrayList<>();
-        parameters.add("Vintage");
-        List<Wine> wines = wineDAO.getWines(parameters);
-
-        ArrayList<Integer> vintages = new ArrayList<Integer>();
-        for (Wine wine : wines) {
-            vintages.add(wine.getVintage());
+        public ArrayList<String> getVintageRange() {
+            List<Integer> vintages = wineDAO.getUniqueAttributes("Vintage");
+            int oldestYear = Collections.min(vintages);
+            ArrayList<String> vintageNames = new ArrayList<>();
+            for (int i = oldestYear; i <= Year.now().getValue(); i++) {
+                vintageNames.add(Integer.toString(i));
+            }
+            return vintageNames;
         }
 
-        oldestYear = Collections.min(vintages);
-        currentYear = Year.now().getValue();
-        ArrayList<String> vintagesNames = new ArrayList<>();
-        for (int i = oldestYear; i <= currentYear; i++) {
-            vintagesNames.add(Integer.toString(i));
-        }
 
-        return vintagesNames;
+    public List<String> getVarieties() {
+        List<String> varieties = wineDAO.getUniqueAttributes("Variety");
+        return varieties;
     }
 
-    public ArrayList<String> getVarieties() {
-        ArrayList<String> parameters = new ArrayList<>();
-        parameters.add("Variety");
-        List<Wine> wines = wineDAO.getWines(parameters);
-        ArrayList<String> varieties = new ArrayList<String>();
-
-        for (Wine wine : wines) {
-            varieties.add(wine.getVariety());
-        }
-
-        return varieties;
+    public List<Double> getPriceMinMax() {
+        List<Double> priceRange = wineDAO.getUniqueAttributes("Price");
+        List<Double> MinMax = new ArrayList<>(List.of(Collections.min(priceRange), Collections.max(priceRange)));
+        return priceRange;
     }
 
     public List<Wine> getBatch(List<String> parameters) {

@@ -122,7 +122,7 @@ public class AddEntryController {
         });
 
         // populate vintages dropdown combo box, make it searchable and filtered
-        ObservableList<String> vintages = FXCollections.observableArrayList(wineService.getVintages());
+        ObservableList<String> vintages = FXCollections.observableArrayList(wineService.getVintageRange());
         FilteredList<String> filteredVintages = new FilteredList<String>(vintages);
         vintageComboBox.getEditor().textProperty().addListener(new InputFilterService(vintageComboBox, filteredVintages));
         vintageComboBox.setItems(filteredVintages);

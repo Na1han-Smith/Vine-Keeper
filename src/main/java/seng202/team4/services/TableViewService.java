@@ -13,30 +13,6 @@ import java.util.List;
 public class TableViewService {
     private LocationService locationService;
     private WineService wineService;
-    //Stubbed in so I can test the validation
-    List<String> wineVarieties = Arrays.asList( // TODO remove when betBatch implemented
-            "Chardonnay",
-            "Sauvignon Blanc",
-            "Riesling",
-            "Pinot Grigio",
-            "Gewürztraminer",
-            "Merlot",
-            "Cabernet Sauvignon",
-            "Pinot Noir",
-            "Syrah",
-            "Zinfandel",
-            "Malbec",
-            "Tempranillo",
-            "Chianti",
-            "Sangiovese",
-            "Grenache",
-            "Shiraz",
-            "Cabernet Franc",
-            "Petite Sirah",
-            "Barbera",
-            "Nebbiolo",
-            "Montepulciano"
-    );
 
     /**
      * Constructs a new TableViewService with the specified LocationService. Dependancy injection used
@@ -99,7 +75,7 @@ public class TableViewService {
      */
     public String validateVariety(Object variety) throws InvalidParameterException {
         if (variety != null && !variety.toString().isBlank()) {
-            if (wineVarieties.contains(variety.toString())) {
+            if (wineService.getVarieties().contains(variety.toString())) {
                 return variety.toString();
             } else {
                 throw new InvalidParameterException("Please enter a valid variety or select one from the dropdown.");
@@ -135,10 +111,10 @@ public class TableViewService {
         } else {
             if (priceMin != null && !priceMin.isBlank()) {
                 validPrices.add(priceMin);
-                validPrices.add("");
+                validPrices.add(wineService.getPriceMinMax().get(1).toString());
             }
             if (priceMax != null && !priceMax.isBlank()) {
-                validPrices.add("Min Price");
+                validPrices.add(wineService.getPriceMinMax().get(0).toString());
                 validPrices.add(priceMax);
             }
         }
