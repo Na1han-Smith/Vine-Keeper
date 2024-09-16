@@ -85,6 +85,7 @@ public class TableViewController implements Initializable {
     private TableViewService tableViewService;
     private LocationService locationService;
     private final ObservableList<String> sortByOptions = FXCollections.observableArrayList("None", "Vintage", "Price", "Score");
+    private  ObservableList<Wine> wines;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
@@ -96,6 +97,8 @@ public class TableViewController implements Initializable {
         sortByDropdown.setItems(sortByOptions);
         addPriceFormatters();
         setFilteredLists();
+
+        wines = FXCollections.observableArrayList(wineService.getBatch(collateParameters()));
 
         setupRows();
         setupColumns();
@@ -193,9 +196,6 @@ public class TableViewController implements Initializable {
         tasters.add("Bob Brookes");
         tasters.add("John Doe");
         tasters.add("Jane Doe");
-        ObservableList<Wine> wines = FXCollections.observableArrayList(
-                new Wine(3, "Cleanskin", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Cleanskin Winery", "", awards, List.of(), List.of(), "note", 1, 1),
-                new Wine(4, "Pa Road", "Pinot Noir", 2015, 15, "New Zealand", "Canterbury", "Pa Road Winery","pretty good", awards, List.of(73, 70,76), tasters, "note", 1, 1));
         mainTableView.setItems(wines);
 
     }
@@ -341,7 +341,10 @@ public class TableViewController implements Initializable {
     public void onSearchPressed(ActionEvent actionEvent) {
         try {
             List<String> parameters = collateParameters();
+            wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
+            setupRows();
             System.out.println(parameters);
+
         } catch (InvalidParameterException e) {
 
         }

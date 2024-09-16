@@ -113,9 +113,12 @@ public class WineDAO implements DAOInterface<Wine>{
      * @param parameters List of form [batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
      * @return List of space-separated words from the search bar, to be used by getBatch() to search database.
      */
-    public List<String> getSearchWords(List<String> parameters) {
+    private List<String> getSearchWords(List<String> parameters) {
         String searchText = parameters.get(1);
-        List<String> searchWords = List.of(searchText.split("\\s+")); // Regex splits by whitespace
+        List<String> searchWords = List.of();
+        if (searchText != null) {
+            searchWords = List.of(searchText.split("\\s+")); // Regex splits by whitespace
+        }
         return searchWords;
     }
 

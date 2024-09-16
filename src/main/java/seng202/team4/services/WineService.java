@@ -65,4 +65,7 @@ public class WineService {
         return varieties;
     }
 
+    public List<Wine> getBatch(List<String> parameters) {
+        return wineDAO.getBatch(parameters);
+    }
 }
