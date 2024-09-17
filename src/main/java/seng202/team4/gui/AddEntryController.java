@@ -238,7 +238,10 @@ public class AddEntryController {
         }
 
         if (!error) {
+//            System.out.println(wineService.getOne(33));
             Wine newEntry = createWine();
+//            wineService.update(33, newEntry);
+//            System.out.println(wineService.getOne(33));
             if (wineService.add(newEntry)) {
                 mainPageController.setWine(newEntry);
                 mainPageController.resetMainPage();
