@@ -79,7 +79,7 @@ public class TableViewController implements Initializable {
     private TableColumn<Wine, String> ScoreCol;
     private MainPageController mainPageController;
     private WineService wineService;
-    private int batchNumber = 1;
+    private int batchNumber = 0;
     private TableViewService tableViewService;
     private LocationService locationService;
     private final ObservableList<String> sortByOptions = FXCollections.observableArrayList("None", "Vintage", "Price", "Score");
@@ -358,13 +358,21 @@ public class TableViewController implements Initializable {
 
     public void onGetPreviousPressed(ActionEvent actionEvent) {
         batchNumber -= 1;
-        getPreviousButton.setDisable(batchNumber == 1);
+        getPreviousButton.setDisable(batchNumber == 0);
+        List<String> parameters = collateParameters();
+        System.out.println(parameters);
+        wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
+        setupRows();
         // execute query with collated parameters
     }
 
     public void onGetNextPressed(ActionEvent actionEvent) {
         batchNumber += 1;
-        getPreviousButton.setDisable(batchNumber == 1);
+        getPreviousButton.setDisable(batchNumber == 0);
+        List<String> parameters = collateParameters();
+        System.out.println(parameters);
+        wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
+        setupRows();
         // execute query with collated parameters
     }
 }

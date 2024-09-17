@@ -19,6 +19,24 @@ public class Wine {
     private int wishlisted;
     private int favourited;
 
+    /**
+     * Constructs a new Wine object with the specified parameters.
+     * @param id Unique identifier of the wine
+     * @param name Name of the wine blend
+     * @param variety Grape variety of the wine (e.g. Pinot Noir)
+     * @param vintage Year the grapes used for the wine were harvested
+     * @param price Price of the wine per bottle
+     * @param country Country where the wine was produced
+     * @param region Region within the country of origin
+     * @param winery Name of the winery which produced the wine
+     * @param description Description of the wine which may include a short review or tasting note
+     * @param awards List of awards the wine has received
+     * @param scores List of scores, each corresponding to a particular taster
+     * @param tasters List of taster names, each of whom provided a score for the wine
+     * @param note Extra remarks about the wine
+     * @param wishlisted Whether the wine is in the user's wishlist
+     * @param favourited Whether the wine is in the user's favourites list
+     */
     public Wine(int id, String name, String variety, int vintage, double price, String country,
                 String region, String winery, String description,
                 List<String> awards, List<Integer> scores, List<String> tasters, String note, int wishlisted, int favourited) {
@@ -38,6 +56,7 @@ public class Wine {
         this.wishlisted = wishlisted;
         this.favourited = favourited;
     }
+
     public int getId() {
         return id;
     }
@@ -154,6 +173,12 @@ public class Wine {
         this.favourited = favourited;
     }
 
+    /**
+     * Returns a string representation of Wine object.
+     * Includes all essential information (e.g. name, variety, winery).
+     * Does not include whether the entry is wishlisted or favourited.
+     * @return string representation of Wine object
+     */
     @Override
     public String toString() {
         return "Wine {" +

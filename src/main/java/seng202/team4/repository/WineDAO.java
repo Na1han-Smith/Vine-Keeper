@@ -20,6 +20,7 @@ public class WineDAO implements DAOInterface<Wine>{
     private static final Logger log = LogManager.getLogger(WineDAO.class);
     private final LocationDAO locationDAO = new LocationDAO();
     DatabaseManager manager = DatabaseManager.getInstance(false);
+    private final int limitAmount = 14;
 
     /**
      * Gets a batch of results based on a search function. Builds query dynamically.
@@ -200,6 +201,14 @@ public class WineDAO implements DAOInterface<Wine>{
             query += ")";
             newCategory = true;
         }
+        Integer offset;
+        if (parameters.get(0) != null) {
+            offset = limitAmount * Integer.parseInt(parameters.get(0));
+        } else {
+            offset = 0;
+        }
+
+        query += " LIMIT " + limitAmount + " OFFSET " + offset;
         return query;
     }
 
@@ -708,6 +717,7 @@ public class WineDAO implements DAOInterface<Wine>{
         if (sortByValue != "None") {
             sortQuery += "ORDER BY " + sortByValue;
         }
+        sortQuery += " LIMIT " + limitAmount;
         try {
             Connection conn = manager.connect();
             PreparedStatement stmt = conn.prepareStatement(sortQuery);
