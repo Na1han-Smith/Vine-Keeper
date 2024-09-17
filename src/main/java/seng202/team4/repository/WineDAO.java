@@ -1,11 +1,15 @@
 package seng202.team4.repository;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.message.ParameterizedMessage;
+import org.apache.logging.log4j.message.ParameterizedMessage;
 import seng202.team4.models.Location;
+import org.jetbrains.annotations.NotNull;
 import seng202.team4.models.Wine;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -16,9 +20,196 @@ public class WineDAO implements DAOInterface<Wine>{
     private static final Logger log = LogManager.getLogger(WineDAO.class);
     private final LocationDAO locationDAO = new LocationDAO();
     DatabaseManager manager = DatabaseManager.getInstance(false);
+    private final int limitAmount = 14;
+
+    /**
+     * Gets a batch of results based on a search function. Builds query dynamically.
+     * Called by TableViewController
+     * @param parameters List of form [batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
+     * @return list of wines which match ALL search conditions entered by filters and search bar.
+     */
     @Override
-    public List getBatch(List parameters) {
+    public List<Wine> getBatch(List<String> parameters) {
+        List<String> searchWords = getSearchWords(parameters);
+        String query = getQuery(parameters, searchWords);
+        List<Wine> wines;
+        // Prepare and execute query statement for search bar parameters
+        try (Connection conn = manager.connect();
+            PreparedStatement stmt = conn.prepareStatement(query)) {
+            conn.setAutoCommit(false);
+
+            ResultSet rs = stmt.executeQuery();
+
+            wines = getWinesFromResultSet(rs);
+            return wines;
+
+        } catch (SQLException e) {
+            log.error("Error occurred while searching", e);
+        }
         return null;
+    }
+
+    /**
+     *
+     * @param rs ResultSet containing results of the query called from getBatch()
+     * @return List of Wine objects created from tuples returned by the query
+     * @throws SQLException
+     */
+    private List<Wine> getWinesFromResultSet(ResultSet rs) throws SQLException {
+        // Create a Wine object for each tuple returned by the query
+        List<Wine> wines = new ArrayList<>();
+        try (Connection conn = manager.connect()){
+            while (rs.next()) {
+                int id = rs.getInt("id");
+                String name = rs.getString("name");
+                String variety = rs.getString("variety");
+                int vintage = rs.getInt("vintage");
+                double price = rs.getDouble("price");
+                String country = rs.getString("country");
+                String region = rs.getString("region");
+                String winery = rs.getString("winery");
+                String description = rs.getString("description");
+                String note = rs.getString("note");
+                int wishlisted = rs.getInt("wishlisted");
+                int favourited = rs.getInt("favourited");
+
+                // Get lists of awards, scores, tasters, by searching for Wine_ID in their respective tables
+                String awardsQuery = "SELECT * FROM WineAwards WHERE Wine_ID = ?"; // Gets WineID, Award
+                String tasterScoreQuery = "SELECT * FROM JudgedBy WHERE WineID = ?"; // Gets WineID, Score, Taster_ID
+
+                PreparedStatement stmtAwards = conn.prepareStatement(awardsQuery);
+                PreparedStatement stmtTasterScore = conn.prepareStatement(tasterScoreQuery);
+
+                stmtAwards.setInt(1, id);
+                stmtTasterScore.setInt(1, id);
+
+                ResultSet rsAwards = stmtAwards.executeQuery();
+                ResultSet rsTasterScore = stmtTasterScore.executeQuery();
+
+                List<String> awards = new ArrayList<>();
+                List<Integer> scores = new ArrayList<>();
+                List<String> tasters = new ArrayList<>();
+                while (rsAwards.next()) {
+                    awards.add(rsAwards.getString("Award"));
+                }
+                while (rsTasterScore.next()) {
+                    scores.add(rsTasterScore.getInt("Score"));
+                    tasters.add(rsTasterScore.getString("Taster_ID"));
+                }
+
+                Wine wine = new Wine(id, name, variety, vintage, price, country, region, winery, description, awards, scores, tasters, note, wishlisted, favourited);
+                wines.add(wine);
+            }
+            return wines;
+        } catch (SQLException e) {
+            log.error("Error occurred while searching", e);
+        }
+        return null;
+    }
+
+    /**
+     * Takes a list of filter and search parameters and returns a list of words entered into the search bar by the user
+     * @param parameters List of form [batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
+     * @return List of space-separated words from the search bar, to be used by getBatch() to search database.
+     */
+    private List<String> getSearchWords(List<String> parameters) {
+        String searchText = parameters.get(1);
+        List<String> searchWords = List.of();
+        if (searchText != null) {
+            searchWords = List.of(searchText.split("\\s+")); // Regex splits by whitespace
+        }
+        return searchWords;
+    }
+
+    /**
+     * Creates query string which searches each WineTable attribute for contents of search string.
+     * @param parameters A list of String words entered by user in the search bar.
+     * @return string of SQL query which will search each attribute of table for each word in search string.
+     */
+    @NotNull
+    private String getQuery(List<String> parameters, List<String> searchWords) {
+        List<Wine> results = new ArrayList<>();
+        List<String> fields = new ArrayList<>(
+                Arrays.asList("name", "variety", "vintage", "price", "country", "region", "winery", "description", "award", "score", "tname"));
+
+        // Adding WHERE condition allows us to add statements accordingly
+        String query = """
+                SELECT * FROM WineTable 
+                INNER JOIN Location ON WineTable.LocID = Location.LocID 
+                LEFT JOIN WineAwards ON WineTable.id = WineAwards.Wine_ID 
+                LEFT JOIN JudgedBy ON WineTable.id = JudgedBy.WineID 
+                LEFT JOIN Taster ON JudgedBy.Taster_ID = Taster.Taster_ID
+                LEFT JOIN TastingNote ON WineTable.id = TastingNote.Wine_ID 
+                WHERE 1+1
+                 """; // Left join allows us to include wines that may not have any awards
+
+        // Add filters (country, region, variety, yearMin, yearMax, priceMin, priceMax) to query
+        String filters = ""; // Always true condition to append an AND in front of
+
+        if (parameters.get(2) != null) {
+            filters += " AND (country LIKE '%" + parameters.get(2) + "%')";
+        }
+        if (parameters.get(3) != null) {
+            filters += " AND (region LIKE '%" + parameters.get(3) + "%')";
+        }
+        if (parameters.get(4) != null) {
+            filters += " AND (variety LIKE '%" + parameters.get(4) + "%')";
+        }
+        if (parameters.get(5) != null) {
+            filters += " AND (vintage >= " + parameters.get(5) + ")";
+        }
+        if (parameters.get(6) != null) {
+            filters += " AND (vintage <= " + parameters.get(6) + ")";
+        }
+        if (parameters.get(7) != null) {
+            filters += " AND (price >= " + parameters.get(7) + ")";
+        }
+        if (parameters.get(8) != null) {
+            filters += " AND (price <= " + parameters.get(8) + ")";
+        }
+
+        // If filters have been added, add them to the query string
+        if (!Objects.equals(filters, "")) {
+            query += filters;
+        }
+        if (parameters.get(1) != null) {
+            query += " AND "; // Prepare to add search bar input to query string
+        }
+
+        // Add words entered in search bar to the query string
+        boolean firstField = true;
+        boolean newCategory = false;
+        for (String searchWord : searchWords) {
+            // Search each field for the search criteria
+            if (firstField) {
+                query += "(";
+            }
+
+            for (String field : fields) {
+                if (!firstField && !newCategory) {
+                    query += " OR ";
+                } else if (newCategory) {
+                    query += " AND (";
+                }
+                firstField = false;
+                newCategory = false;
+                query += field + " LIKE ";
+                query += "'%";
+                query += searchWord;
+                query += "%'";
+            }
+            query += ")";
+            newCategory = true;
+        }
+        Integer offset;
+        if (parameters.get(0) != null) {
+            offset = limitAmount * Integer.parseInt(parameters.get(0));
+        } else {
+            offset = 0;
+        }
+
+        query += " LIMIT " + limitAmount + " OFFSET " + offset;
+        return query;
     }
 
     /**
@@ -101,7 +292,7 @@ public class WineDAO implements DAOInterface<Wine>{
             }
             return wine;
         } catch (SQLException e) {
-            log.error("Error occurred while retrieving wine record with ID " + id, e);
+            log.error(new ParameterizedMessage("Error occurred while retrieving wine record with {} ", id, e));
         }
         return null;
     }
@@ -199,18 +390,15 @@ public class WineDAO implements DAOInterface<Wine>{
                     int tasterID = -1;
                     stmtFindTaster.setString(1, tasters.get(i));
                     ResultSet rsTaster = stmtFindTaster.executeQuery();
-                    if (rsTaster.next()) {
-                        tasterID = rsTaster.getInt("Taster_ID");
-                    } else {
-                        // Insert the taster into the Taster table
-                        stmtTaster.setString(1, tasters.get(i));
-                        stmtTaster.executeUpdate();
 
-                        // Retrieve the generated tasterID key
-                        ResultSet tasterKeys = stmtTaster.getGeneratedKeys();
-                        if (tasterKeys.next()) {
-                            tasterID = tasterKeys.getInt(1);
-                    }
+                    // Insert the taster into the Taster table
+                    stmtTaster.setString(1, tasters.get(i));
+                    stmtTaster.executeUpdate();
+
+                    // Retrieve the generated tasterID key
+                    ResultSet tasterKeys = stmtTaster.getGeneratedKeys();
+                    if (tasterKeys.next()) {
+                        tasterID = tasterKeys.getInt(1);
 
                     // Insert the wineID, score, and tasterID into the JudgedBy table
                     stmtJudgedBy.setInt(1, wineID);
@@ -283,7 +471,7 @@ public class WineDAO implements DAOInterface<Wine>{
         // Try to connect to the DB
         try (Connection conn = manager.connect()) {
             // Find the Location ID for the given Wine ID and store it for future use
-            int locID = -1;
+            int locID;
             try (PreparedStatement storePstmt = conn.prepareStatement(storeLocID)) {
                 storePstmt.setInt(1,id);
                 try(ResultSet rs = storePstmt.executeQuery()) {
@@ -325,7 +513,7 @@ public class WineDAO implements DAOInterface<Wine>{
 
             return true;
         } catch (SQLException e) {
-            log.error("Error occurred while deleting wine record with ID " + id, e); // TODO display message to user
+            log.error(new ParameterizedMessage("Error occurred while deleting wine record with {} ", id, e));
         }
 
         return false;
@@ -478,11 +666,93 @@ public class WineDAO implements DAOInterface<Wine>{
             return totalRowsAffected > 0 ? 0 : 1; // Return 0 for success if at least one row was updated
 
         } catch (SQLException e) {
-            log.error("Error occurred while updating wine record with ID " + id, e);
+            log.error(new ParameterizedMessage("Error occurred while updating wine record with ID " + id, e));
             return 1; // Return 1 for error
         }
     }
 
+    /**
+     * Retrieves a list of unique attributes from the `WineTable` based on the specified parameter.
+     *
+     * @param <T>        The type of the returned list elements (e.g., String for "Variety",
+     *                   Double for "Price", Integer for "Vintage").
+     * @param parameters A string that specifies the attribute to query ("Variety",
+     *                   "Price", or "Vintage").
+     * @return A list of unique attributes of type <T>, or `null` if an error occurs.
+     * @throws SQLException If an SQL error occurs during the query.
+     * @throws ClassCastException If a type mismatch occurs while casting the result.
+     */
+    public <T> List<T> getUniqueAttributes(String parameters) {
+        String sqlVariety = "SELECT DISTINCT Variety FROM WineTable";
+        String sqlVintage = "SELECT DISTINCT Vintage FROM WineTable";
+        String sqlPrice = "SELECT DISTINCT Price FROM WineTable";
+
+        String request = parameters;
+        PreparedStatement pstmt;
+
+        try (Connection conn = manager.connect()) {
+            if (Objects.equals(request, "Variety")) {
+                pstmt = conn.prepareStatement(sqlVariety);
+            } else if (Objects.equals(request, "Price")) {
+                pstmt = conn.prepareStatement(sqlPrice);
+            } else {
+                pstmt = conn.prepareStatement(sqlVintage);
+            }
+
+            ResultSet rs = pstmt.executeQuery();
+            List<T> attributes = new ArrayList<>();
+
+            while (rs.next()) {
+                Object value;
+                if (Objects.equals(request, "Variety")) {
+                    value = rs.getString("Variety");
+                } else if (Objects.equals(request, "Price")) {
+                    value = rs.getDouble("Price");
+                } else {
+                    value = rs.getInt("Vintage");
+                }
+                attributes.add((T) value);
+            }
+            return attributes;
+        } catch (SQLException e) {
+            log.error(new ParameterizedMessage("Error occurred while retrieving attributes: " + e));
+        } catch (ClassCastException e) {
+            log.error(new ParameterizedMessage("Type mismatch in casting: " + e));
+        }
+        return null;
+    }
+
+    /**
+     * Sorts by the given parameter from dropdown ("None", "Vintage", "Price", "Score").
+     * Called by WineService's sortBy method from TableViewController's onSortBySelected method.
+     * Table rows in the GUI are then refreshed with the sorted list within TableViewController.
+     * @param sortByValue Given parameter from dropdown
+     * @return list of Wine objects in sorted order.
+     */
+    public List<Wine> sortBy(String sortByValue) {
+        String sortQuery = """
+                SELECT * FROM WineTable 
+                INNER JOIN Location ON WineTable.LocID = Location.LocID 
+                LEFT JOIN WineAwards ON WineTable.id = WineAwards.Wine_ID 
+                LEFT JOIN JudgedBy ON WineTable.id = JudgedBy.WineID 
+                LEFT JOIN Taster ON JudgedBy.Taster_ID = Taster.Taster_ID 
+                LEFT JOIN TastingNote ON WineTable.id = TastingNote.Wine_ID
+                """;
+        if (sortByValue != "None") {
+            sortQuery += "ORDER BY " + sortByValue;
+        }
+        sortQuery += " LIMIT " + limitAmount;
+        try {
+            Connection conn = manager.connect();
+            PreparedStatement stmt = conn.prepareStatement(sortQuery);
+            ResultSet rs = stmt.executeQuery();
+            List<Wine> wines = getWinesFromResultSet(rs);
+            return wines;
+        } catch (SQLException e) {
+            log.error("An error occurred trying to sort from dropdown ", e);
+            return null;
+        }
+    }
     public List<Wine> getFaveWish(String paramter) {
         String sqlFaves = "SELECT ID FROM WineTable WHERE Favourited=?";
         String sqlWish = "SELECT ID FROM WineTable WHERE Wishlisted=?";

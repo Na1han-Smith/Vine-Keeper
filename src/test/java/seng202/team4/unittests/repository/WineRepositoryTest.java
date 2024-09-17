@@ -8,7 +8,10 @@ import seng202.team4.models.Wine;
 import seng202.team4.repository.DatabaseManager;
 import seng202.team4.repository.WineDAO;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -99,6 +102,48 @@ public class WineRepositoryTest {
         assertNotNull(updatedWine, "The updated wine should not be null.");
     }
 
+    /**
+     * Tests if the getBatch() method works correctly when given basic search parameters
+     */
+    @Test
+    public void testGetBatch() {
+        List<String> parameters = new ArrayList<>(Arrays.asList(
+                null, "Giesen Group Sauvignon Blanc", null, null, null, null, null, null, null, null, null));
+        Assertions.assertEquals(3, wineDAO.getBatch(parameters).size());
+    }
+
+    /**
+     * Tests getSearchWords() function using reflection to ensure it parses the search bar string correctly, delimiting by whitespace.
+     */
+    @Test
+    public void testGetSearchWords() throws InvocationTargetException, IllegalAccessException, NoSuchMethodException {
+        List<String> parameters = new ArrayList<>(Arrays.asList(
+                null, "Giesen Group  Sauvignon Blanc", null, null, null, null, null, null, null, null, null));
+        List<String> expected = new ArrayList<>(Arrays.asList("Giesen", "Group", "Sauvignon", "Blanc"));
+
+        Method method = wineDAO.getClass().getDeclaredMethod("getSearchWords", List.class);
+        method.setAccessible(true);  // Make the method accessible
+
+        // Invoke the private method and get the result
+        @SuppressWarnings("unchecked")
+        List<String> result = (List<String>) method.invoke(wineDAO, parameters);
+
+        Assertions.assertEquals(expected, result);
+    }
+
+//    /**
+//     * Tests getSearchWords() function to ensure it parses the search bar string correctly, delimiting by whitespace.
+//     */
+//    @Test
+//    public void testGetBatchFilters() {
+//        List<String> parameters = new ArrayList<>(Arrays.asList(
+//                null, "Giesen Group  Sauvignon Blanc", "New Zealand", null, null, "2021", "2021", null, "16", null));
+//        List<String> expected = new ArrayList<>(Arrays.asList("Giesen", "Group", "Sauvignon", "Blanc"));
+//        List<Wine> expectedWines;
+//        Assertions.assertEquals(expected, wineDAO.getSearchWords(parameters));
+//        // 4 expected. LocID < 8, Price < 16
+//    }
+
     @Test
     public void testFavourites() {
         List<Wine> favourites = wineDAO.getFaveWish("Favourites");
@@ -116,5 +161,4 @@ public class WineRepositoryTest {
         List<Wine> notedWines = wineDAO.getNotedWines();
         assertEquals(9, notedWines.size());
     }
-
 }
