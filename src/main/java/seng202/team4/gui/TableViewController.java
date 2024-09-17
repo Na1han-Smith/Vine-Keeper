@@ -364,7 +364,6 @@ public class TableViewController implements Initializable {
         batchNumber -= 1;
         getPreviousButton.setDisable(batchNumber == 0);
         List<String> parameters = collateParameters();
-        System.out.println(parameters);
         wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
         setupRows();
         // execute query with collated parameters
@@ -381,7 +380,6 @@ public class TableViewController implements Initializable {
         batchNumber += 1;
         getPreviousButton.setDisable(batchNumber == 0);
         List<String> parameters = collateParameters();
-        System.out.println(parameters);
         wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
         setupRows();
         // execute query with collated parameters
