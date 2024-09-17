@@ -69,7 +69,7 @@ public class IndividualWineController {
     /**
      * Sets labels with the details from the selected win
      */
-    public void setLabels() {
+    private void setLabels() {
         wineName.setText(wine.getName());
         int vintage = wine.getVintage();
         String vintageString = String.valueOf(vintage);

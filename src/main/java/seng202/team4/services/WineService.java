@@ -30,7 +30,12 @@ public class WineService {
     public boolean add(Wine entry) {return wineDAO.add(entry); }
     public boolean delete(int id) {return wineDAO.delete(id); }
 
-
+    /**
+     * Returns a list of vintage years as strings, from the oldest year in the database
+     * to the current year.
+     *
+     * @return An {@link ArrayList} of vintage years as {@link String}.
+     */
     public ArrayList<String> getVintageRange() {
         List<Integer> vintages = wineDAO.getUniqueAttributes("Vintage");
         int oldestYear = Collections.min(vintages);

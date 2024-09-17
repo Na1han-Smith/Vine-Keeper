@@ -68,7 +68,7 @@ public class FavsWishController {
         numFavsWishLabel.setText(String.valueOf(wines.size()));
     }
 
-    public void setupRows(List<Wine> wines) {
+    private void setupRows(List<Wine> wines) {
         mainTableView.setRowFactory(tv -> {
             TableRow<Wine> row = new TableRow<>();
             row.setOnMouseClicked(event -> {
@@ -87,7 +87,7 @@ public class FavsWishController {
         mainTableView.setItems(addWines);
     }
 
-    public void setupColumns() {
+    private void setupColumns() {
         NameCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("name"));
         NameCol.setResizable(false);
         NameCol.setReorderable(false);

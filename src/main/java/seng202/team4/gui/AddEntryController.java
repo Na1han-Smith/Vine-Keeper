@@ -237,7 +237,7 @@ public class AddEntryController {
         }
     }
 
-    public void resetErrors() {
+    private void resetErrors() {
         priceTextField.setStyle("");
         varietyComboBox.setStyle("");
         vintageComboBox.setStyle("");
@@ -253,22 +253,22 @@ public class AddEntryController {
         }
     }
 
-    public Wine createWine() {
+    private Wine createWine() {
         for (int i = 0; i < 5; i++) {
-            if (!awards.get(i).getText().equals("")) {
+            if (!awards.get(i).getText().isEmpty()) {
                 awardsList.add(awards.get(i).getText());
-            } if (!tasters.get(i).getText().equals("")) {
+            } if (!tasters.get(i).getText().isEmpty()) {
                 tastersList.add(tasters.get(i).getText());
-            } if (!scores.get(i).getText().equals("")) {
+            } if (!scores.get(i).getText().isEmpty()) {
                 scoresList.add(Integer.parseInt(scores.get(i).getText()));
             }
         }
         int vintageInt = Integer.parseInt(vintageComboBox.getValue().toString());
         double price = 0;
-        if (priceTextField.getText() != null && !priceTextField.getText().equals("")) {
+        if (priceTextField.getText() != null && !priceTextField.getText().isEmpty()) {
             price = Double.parseDouble(priceTextField.getText());
         }
-        Wine newEntry = new Wine(0, wineNameTextField.getText(),
+        return new Wine(0, wineNameTextField.getText(),
                 (String) varietyComboBox.getValue(),
                 vintageInt,
                 price,
@@ -282,7 +282,6 @@ public class AddEntryController {
                 "",
                 0,
                 0);
-        return newEntry;
     }
 
     @FXML

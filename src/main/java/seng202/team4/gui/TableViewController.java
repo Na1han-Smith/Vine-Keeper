@@ -176,7 +176,7 @@ public class TableViewController implements Initializable {
     /**
      * Configures filtered lists for editable dropdowns and sets up action events for updates.
      */
-    public void setupRows() {
+    private void setupRows() {
         mainTableView.setRowFactory(tv -> {
             TableRow<Wine> row = new TableRow<>();
             row.setOnMouseClicked(event -> {
@@ -197,7 +197,7 @@ public class TableViewController implements Initializable {
     /**
      * Sets up columns with the values which they will be getting
      */
-    public void setupColumns() {
+    private void setupColumns() {
         NameCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("name"));
         NameCol.setResizable(false);
         NameCol.setReorderable(false);
