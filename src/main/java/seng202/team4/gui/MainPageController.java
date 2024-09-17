@@ -4,9 +4,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
@@ -15,7 +12,6 @@ import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import seng202.team4.models.Wine;
-
 import java.io.IOException;
 
 /**
@@ -107,11 +103,9 @@ public class MainPageController {
 
     /**
      * Displays the Add Entry page by loading its FXML and setting its controller.
-     * <p>
      * This method hides the original content of the {@link BorderPane} and replaces it with the
      * Add Entry page content. It also stores the current top and center regions of the {@link BorderPane}
      * to restore later.
-     * </p>
      */
     void launchAddEntryPage(){
         try {
@@ -132,10 +126,8 @@ public class MainPageController {
 
     /**
      * Resets the main page to its original state by restoring the previously stored layout.
-     * <p>
      * This method clears the current content of the {@link BorderPane} and restores the original
      * top and center regions. It also makes the header bar visible again.
-     * </p>
      */
     public void resetMainPage() {
         outerPagePane.getChildren().clear();

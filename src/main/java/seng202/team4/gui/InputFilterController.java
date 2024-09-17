@@ -14,11 +14,8 @@ public class InputFilterController implements ChangeListener<String> {
     private FilteredList<String> items;
 
     /**
-     * @param box
-     *            The combo box to whose textProperty this listener is
-     *            added.
-     * @param items
-     *            The {@link FilteredList} containing the items in the list.
+     * @param box The combo box to whose textProperty this listener is added.
+     * @param items The FilteredList containing the items in the list.
      */
     public InputFilterController(ComboBox<String> box, FilteredList<String> items) {
         this.box = box;
@@ -27,9 +24,8 @@ public class InputFilterController implements ChangeListener<String> {
 
     /**
      * Called when the text in the {@code ComboBox} editor changes. Filters the
-     * items in the {@link FilteredList} based on the new input and manages
+     * items in the FilteredList based on the new input and manages
      * the visibility of the dropdown list.
-
      * @param observable The current value of the editor text.
      * @param oldValue   The previous text value.
      * @param newValue   The updated text value.
@@ -37,11 +33,9 @@ public class InputFilterController implements ChangeListener<String> {
     @Override
     public void changed(ObservableValue<? extends String> observable, String oldValue, String newValue) {
         StringProperty value = new SimpleStringProperty(newValue);
-
         // If any item is selected we save that reference.
         String selected = box.getSelectionModel().getSelectedItem() != null
                 ? box.getSelectionModel().getSelectedItem() : null;
-
         String selectedString = null;
         // We save the String of the selected item.
         if (selected != null) {
@@ -68,20 +62,17 @@ public class InputFilterController implements ChangeListener<String> {
         // If the popup isn't already showing we show it.
         if (!box.isShowing()) {
             // If the new value is empty we don't want to show the popup,
-            // since
-            // this will happen when the combo box gets manually reset.
+            // since this will happen when the combo box gets manually reset.
             if (!newValue.isEmpty() && box.isFocused()) {
                 box.show();
             }
         }
-        // If it is showing and there's only one item in the popup, which is
-        // an
+        // If it is showing and there's only one item in the popup, which is an
         // exact match to the text, we hide the dropdown.
         else {
             if (items.size() == 1) {
                 // We need to get the String differently depending on the
-                // nature
-                // of the object.
+                // nature of the object.
                 String item = items.get(0);
 
                 // To get the value we want to compare with the written
@@ -94,7 +85,6 @@ public class InputFilterController implements ChangeListener<String> {
                 }
             }
         }
-
         box.getEditor().setText(value.get());
     }
 }

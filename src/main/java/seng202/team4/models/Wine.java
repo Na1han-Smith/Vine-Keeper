@@ -197,6 +197,14 @@ public class Wine {
                 '}';
     }
 
+    /**
+     * Compares this Wine object with another object for equality.
+     * This method checks whether the provided object is an instance of Wine and, if so, compares the
+     * Wine objects based on their name, variety, vintage, winery, and
+     * country attributes. Two Wine objects are considered equal if all these attributes are the same.
+     * @param o the object to be compared for equality with this Wine object
+     * @return true if the specified object is equal to this Wine object; false otherwise
+     */
     @Override
     public boolean equals(Object o) {
         Wine other;

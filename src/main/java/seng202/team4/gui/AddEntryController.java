@@ -10,10 +10,7 @@ import seng202.team4.models.Wine;
 import seng202.team4.services.WineService;
 import seng202.team4.services.AddEntryService;
 import seng202.team4.services.LocationService;
-
 import java.util.*;
-
-
 
 public class AddEntryController {
     @FXML
@@ -76,9 +73,8 @@ public class AddEntryController {
     private LocationService locationService;
     private WineService wineService;
 
-
     /**
-     * Sets up the mainPageController instance
+     * Sets up the mainPageController instance.
      * @param mainPageController instance of mainPageController required to inject addEntry and upload into the scene
      */
     public void setMainPageController(MainPageController mainPageController) {
@@ -86,7 +82,7 @@ public class AddEntryController {
     }
 
     /**
-     * Initializes setup screen
+     * Initializes the setup screen by setting text fields and populating thr table view.
      */
     public void initialize() {
         locationService = new LocationService();
@@ -94,7 +90,6 @@ public class AddEntryController {
         scores = List.of(scoreTextField1, scoreTextField2, scoreTextField3, scoreTextField4, scoreTextField5);
         tasters = List.of(taster1TextField, taster2TextField, taster3TextField, taster4TextField, taster5TextField);
         awards = List.of(award1TextField, award2TextField, award3TextField, award4TextField, award5TextField);
-
         regionMenuButton.setDisable(true);
         submitResultLabel.setText("");
 
@@ -104,7 +99,7 @@ public class AddEntryController {
         countryMenuButton.getEditor().textProperty().addListener(new InputFilterController(countryMenuButton, filteredCountries));
         countryMenuButton.setItems(filteredCountries);
 
-        // set on action for country dropdown so it populates region dropdown with relevant entries from database
+        // set on action for country dropdown, so it populates region dropdown with relevant entries from database
         countryMenuButton.setOnAction(event -> {
             submitResultLabel.setText("");
             if (countries.contains(countryMenuButton.getEditor().getText())) { // ensure region box does not open unless country is valid and in list
@@ -128,7 +123,7 @@ public class AddEntryController {
         varietyComboBox.getEditor().textProperty().addListener(new InputFilterController(varietyComboBox, filteredVarieties));
         varietyComboBox.setItems(filteredVarieties);
 
-        // set on actions for awards and score-tasters so they can only be edited once the above row is not empty
+        // set on actions for awards and score-tasters, so they can only be edited once the above row is not empty
         for (int j = 0; j < 4; j++) {
             int finalJ = j;
             awards.get(finalJ).setOnKeyPressed(event -> {
@@ -150,12 +145,10 @@ public class AddEntryController {
             });
         }
     }
+
     /**
      * Handles the action event to stop the Add Entry process and return to the main table view.
-     * <p>
-     * This method resets the main page and then displays the table view.
-     * </p>
-     *
+     * This method resets the main page and then displays the table view.*
      * @param actionEvent The action event that triggered this method.
      */
     @FXML
@@ -169,8 +162,16 @@ public class AddEntryController {
         }
 
     }
+
+    /**
+     * This method validates user input for the wine entry form, checking for errors in fields
+     * such as wine name, winery name, price, variety, vintage, region, country, and scores.
+     * It applies visual error indicators (red borders) to fields with invalid data and displays
+     * corresponding error messages. If no errors are found, the method creates a new
+     * Wine object and attempts to add it to the wine service.
+     */
     @FXML
-    private void addEntry(ActionEvent actionEvent) {
+    private void addEntry() {
         boolean error = false;
         resetErrors();
         for (int i = 0; i < 5; i++) {
@@ -184,51 +185,50 @@ public class AddEntryController {
             if ((score.getText().equals("") != taster.getText().equals("")) || AddEntryService.scoreError(score.getText())) {
                 score.setStyle("-fx-border-color: #EE4B2B;");
                 taster.setStyle("-fx-border-color: #EE4B2B;");
-                submitResultLabel.setText("Every score must be between 0-100 and have a corresponding taster."); // error in taster and score pair
+                // Error in taster and score pair
+                submitResultLabel.setText("Every score must be between 0-100 and have a corresponding taster.");
                 error = true;
             }
         }
         if (AddEntryService.priceError(priceTextField.getText())) {
-            submitResultLabel.setText("Please enter a valid Wine Price."); // no wine price
-            priceTextField.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
+            submitResultLabel.setText("Please enter a valid Wine Price."); // No wine price
+            priceTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
         if (varietyComboBox.getValue() == null) {
-            submitResultLabel.setText("Please select a Wine Variety."); // no wine variety
-            varietyComboBox.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
+            submitResultLabel.setText("Please select a Wine Variety."); // No wine variety
+            varietyComboBox.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
         if (vintageComboBox.getValue() == null) {
-            submitResultLabel.setText("Please select a Wine Vintage."); // no wine vintage
-            vintageComboBox.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
+            submitResultLabel.setText("Please select a Wine Vintage."); // No wine vintage
+            vintageComboBox.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
         if (regionMenuButton.isDisabled() || regionMenuButton.getValue() == null || regionMenuButton.getValue().equals("")) {
-            submitResultLabel.setText("Please enter a Region."); // no wine region
-            regionMenuButton.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
+            submitResultLabel.setText("Please enter a Region."); // No wine region
+            regionMenuButton.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
         if (countryMenuButton.getValue() == null) {
-            submitResultLabel.setText("Please select a Country from the dropdown."); // no wine country
-            countryMenuButton.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
+            submitResultLabel.setText("Please select a Country from the dropdown."); // No wine country
+            countryMenuButton.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
         if (AddEntryService.nameError(wineNameTextField.getText())) {
-            submitResultLabel.setText("Wine name must be between 3 and 15 letters. Special characters are not allowed."); // error in Wine name
-            wineNameTextField.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
+            // Error in Wine name
+            submitResultLabel.setText("Wine name must be between 3 and 15 letters. Special characters are not allowed.");
+            wineNameTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
         if (AddEntryService.nameError(wineryTextField.getText())) {
-            submitResultLabel.setText("Winery name must be between 3 and 15 letters. Special characters are not allowed."); // error in Winery name
-            wineryTextField.setStyle("-fx-border-color: #EE4B2B;"); // set text field to red error colour
+            // Error in Winery name
+            submitResultLabel.setText("Winery name must be between 3 and 15 letters. Special characters are not allowed.");
+            wineryTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
-
         if (!error) {
-//            System.out.println(wineService.getOne(33));
             Wine newEntry = createWine();
-//            wineService.update(33, newEntry);
-//            System.out.println(wineService.getOne(33));
             if (wineService.add(newEntry)) {
                 mainPageController.setWine(newEntry);
                 mainPageController.resetMainPage();
@@ -237,6 +237,12 @@ public class AddEntryController {
         }
     }
 
+    /**
+     * This method removes any inline styles that may have been applied to the input fields
+     * (e.g., text fields, combo boxes, buttons) to indicate validation errors. It also clears
+     * the result label's text and iterates over the first five entries in the awards, tasters,
+     * and scores lists to reset their styles.
+     */
     private void resetErrors() {
         priceTextField.setStyle("");
         varietyComboBox.setStyle("");
@@ -253,6 +259,12 @@ public class AddEntryController {
         }
     }
 
+    /**
+     * Creates a new Wine object by collecting and parsing user input from various fields and lists.
+     * This method iterates through award, taster, and score inputs, adds valid entries to their
+     * respective lists, and then constructs a Wine object using the collected data.
+     * @return the created wine object
+     */
     private Wine createWine() {
         for (int i = 0; i < 5; i++) {
             if (!awards.get(i).getText().isEmpty()) {
@@ -284,6 +296,7 @@ public class AddEntryController {
                 0);
     }
 
+    // Reset text fields to empty strings.
     @FXML
     private void wineryClicked() {
         wineryTextField.setStyle("");
@@ -291,14 +304,6 @@ public class AddEntryController {
     @FXML
     private void wineNameClicked() {
         wineNameTextField.setStyle("");
-    }
-    @FXML
-    private void countryClicked() {
-        countryMenuButton.setStyle("");
-    }
-    @FXML
-    private void regionClicked() {
-        regionMenuButton.setStyle("");
     }
     @FXML
     private void vintageClicked() {
@@ -320,25 +325,12 @@ public class AddEntryController {
     private void scoreClicked1() {
         scoreTextField1.setStyle("");
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    @FXML
+    private void countryClicked() {
+        countryMenuButton.setStyle("");
+    }
+    @FXML
+    private void regionClicked() {
+        regionMenuButton.setStyle("");
+    }
 }
