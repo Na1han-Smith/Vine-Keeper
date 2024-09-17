@@ -7,6 +7,7 @@ import seng202.team4.models.Wine;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * An implementation of the DAOInterface designed to access and manipulate database information related to a Wine
@@ -31,8 +32,8 @@ public class WineDAO implements DAOInterface<Wine>{
                 "FROM WineTable " +
                 "LEFT join main.JudgedBy JB on WineTable.ID = JB.WineID " +
                 "LEFT join main.TastingNote TN on WineTable.ID = TN.Wine_ID " +
-                "join main.Location L on L.LocID = WineTable.LocID " +
-                "join main.Taster T on T.Taster_ID = JB.Taster_ID " +
+                "LEFT join main.Location L on L.LocID = WineTable.LocID " +
+                "LEFT join main.Taster T on T.Taster_ID = JB.Taster_ID " +
                 "LEFT join main.WineAwards WA on WineTable.ID = WA.Wine_ID " +
                 "WHERE WineTable.ID=?"; // joining all the tables to access their attributes
 
@@ -359,9 +360,15 @@ public class WineDAO implements DAOInterface<Wine>{
                 "SET Award = ?" +
                 "WHERE Wine_ID = ?";
 
+        String sqlCheckTastingNotes = "SELECT Tasting_Note_ID FROM TastingNote WHERE Wine_ID=?";
+
         String sqlTastingNotes = "UPDATE TastingNote " +
                 "SET Note = ?" +
                 "WHERE Wine_ID = ?";
+
+        String sqlMakeTastingNote = "INSERT INTO TastingNote (Note, Wine_ID) VALUES (?, ?)";
+
+        String sqlDeleteNote = "DELETE FROM TastingNote Where Wine_ID=?";
 
         String sqlTaster = "UPDATE Taster " +
                 "SET TName = ?" +
@@ -377,7 +384,10 @@ public class WineDAO implements DAOInterface<Wine>{
             PreparedStatement pstmtWineAwards = conn.prepareStatement(sqlWineAwards);
             PreparedStatement pstmTastingNotes = conn.prepareStatement(sqlTastingNotes);
             PreparedStatement pstmtSelectTasterIds = conn.prepareStatement(sqlSelectTasterIds);
+            PreparedStatement pstmtCheckTatstingNotes = conn.prepareStatement(sqlCheckTastingNotes);
             PreparedStatement pstmtTaster = conn.prepareStatement(sqlTaster);
+            PreparedStatement pstmtMakeTastingNote = conn.prepareStatement(sqlMakeTastingNote);
+            PreparedStatement pstmtDeleteNote = conn.prepareStatement(sqlDeleteNote);
             PreparedStatement pstmtJudgedBy = conn.prepareStatement(sqlJudgedBy);
             PreparedStatement pstmtLocation = conn.prepareStatement(sqlGetLocation);
 
@@ -423,9 +433,24 @@ public class WineDAO implements DAOInterface<Wine>{
             }
 
             // Set parameters for TastingNotes
-            pstmTastingNotes.setString(1, entry.getNote());
-            pstmTastingNotes.setInt(2, id);
-            int rowsAffectedTastingNotes = pstmTastingNotes.executeUpdate();
+            int rowsAffectedTastingNotes = 0;
+            pstmtCheckTatstingNotes.setInt(1, id);
+            ResultSet rsCheck = pstmtCheckTatstingNotes.executeQuery();
+            if (rsCheck.next()) {
+                if (entry.getNote() == null) {
+                    pstmtDeleteNote.setInt(1, id);
+                    rowsAffectedTastingNotes = pstmtDeleteNote.executeUpdate();
+                } else {
+                    pstmTastingNotes.setString(1, entry.getNote());
+                    pstmTastingNotes.setInt(2, id);
+                    rowsAffectedTastingNotes = pstmTastingNotes.executeUpdate();
+                }
+            } else {
+                pstmtMakeTastingNote.setString(1, entry.getNote());
+                pstmtMakeTastingNote.setInt(2, id);
+                rowsAffectedTastingNotes = pstmtMakeTastingNote.executeUpdate();
+            }
+
 
             // Set parameters for Tasters and Scores
             int rowsAffectedTaster = 0;
@@ -456,5 +481,67 @@ public class WineDAO implements DAOInterface<Wine>{
             log.error("Error occurred while updating wine record with ID " + id, e);
             return 1; // Return 1 for error
         }
+    }
+
+    public List<Wine> getFaveWish(String paramter) {
+        String sqlFaves = "SELECT ID FROM WineTable WHERE Favourited=?";
+        String sqlWish = "SELECT ID FROM WineTable WHERE Wishlisted=?";
+
+        List<Integer> ids = new ArrayList<>();
+        ResultSet rs = null;
+
+        try (Connection conn = manager.connect()) {
+            if (Objects.equals(paramter, "Favourites")) {
+                PreparedStatement pstmt = conn.prepareStatement(sqlFaves);
+                pstmt.setInt(1, 1);
+                rs = pstmt.executeQuery();
+            } else {
+                PreparedStatement pstmt = conn.prepareStatement(sqlWish);
+                pstmt.setInt(1, 1);
+                rs = pstmt.executeQuery();
+            }
+
+            while (rs.next()) {
+                ids.add(rs.getInt("ID"));
+            }
+
+        } catch (SQLException e) {
+            log.error("Error occurred while getting wine ids for favourites or wishlist " + e);
+            return null;
+        }
+
+        List<Wine> wines = new ArrayList<>();
+
+        for (int id: ids) {
+            wines.add(getOne(id));
+        }
+
+        return wines;
+    }
+
+    public List<Wine> getNotedWines() {
+        String sql = "SELECT Wine_ID FROM TASTINGNOTE";
+
+        List<Integer> ids = new ArrayList<>();
+
+        try (Connection conn = manager.connect()) {
+            PreparedStatement pstmt = conn.prepareStatement(sql);
+            ResultSet rs = pstmt.executeQuery();
+
+            while (rs.next()) {
+                ids.add(rs.getInt("Wine_ID"));
+            }
+        } catch (SQLException e) {
+            log.error("Error occurred while getting wine ids for favourites or wishlist " + e);
+            return null;
+        }
+
+        List<Wine> wines = new ArrayList<>();
+
+        for (int id: ids) {
+            wines.add(getOne(id));
+        }
+
+        return wines;
     }
 }

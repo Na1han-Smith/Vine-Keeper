@@ -30,7 +30,7 @@ public class LocationTest {
     @BeforeEach
     public void setupTest() {
         databaseManager.resetDB();
-        databaseManager.populateDB();
+        databaseManager.populateDB("/sql/populateTests.sql");
     }
     @Test
     public void testDelete() {

@@ -95,29 +95,48 @@ public class IndividualWineController {
         for (int i = 0; i < scores.size(); i++) {
             createScoreTasterLabels(String.valueOf(scores.get(i)), tasters.get(i), i);
         }
+
+        tastingNotesLabel.setText(wine.getNote());
+
+        if (wine.getWishlisted() == 1) {
+            starImage.setImage(new Image("/images/star-filled.png"));
+            wishlistButton.setSelected(true);
+        }
+
+        if (wine.getFavourited() == 1) {
+            heartImage.setImage(new Image("/images/heart-filled.png"));
+            favouritesButton.setSelected(true);
+        }
     }
     @FXML
     private void onTastingNotesPressed(ActionEvent actionEvent){
         mainPageController.optionsBar.setVisible(false);
+        mainPageController.setFromIndividual(true);
         mainPageController.setMainDisplay("/fxml/tasting_notes.fxml", TastingNotesController.class);
     }
     @FXML
     private void onWishlistPressed(ActionEvent actionEvent) {
 
         if (wishlistButton.isSelected()) {
+            wine.setWishlisted(1);
             starImage.setImage(new Image("/images/star-filled.png"));
         } else {
+            wine.setWishlisted(0);
             starImage.setImage(new Image("/images/star.png"));
         }
+        wineService.update(wine.getId(), wine);
 
     }
     @FXML
     private void onFavouritesPressed(ActionEvent actionEvent) {
         if (favouritesButton.isSelected()) {
+            wine.setFavourited(1);
             heartImage.setImage(new Image("/images/heart-filled.png"));
         } else {
+            wine.setFavourited(0);
             heartImage.setImage(new Image("/images/heart.png"));
         }
+        wineService.update(wine.getId(), wine);
     }
     public void onDeletePressed(ActionEvent actionEvent) {
         Alert deleteAlert = new Alert(Alert.AlertType.CONFIRMATION);

@@ -82,6 +82,7 @@ public class MainPageController {
     @FXML
     private BorderPane pagePane;
     private boolean isFavourites;
+    private boolean fromIndividual;
     private Node originalCenter;
     private Node originalTop;
     private Wine individualWine;
@@ -111,11 +112,13 @@ public class MainPageController {
 
             // some controllers require extra setup
             if (controller instanceof FavsWishController favsWishController) {
-                favsWishController.setIsFavourites(isFavourites);  // Needs to know to set up for favourites or wishlist
+                favsWishController.setIsFavourites(this, isFavourites);  // Needs to know to set up for favourites or wishlist
             } else if (controller instanceof TableViewController tableViewController) {
                 tableViewController.setMainPageController(this);  // Needs MainPageController to run new entry scene
             } else if (controller instanceof IndividualWineController individualWineController) {
                 individualWineController.setMainPageController(this);
+            } else if (controller instanceof TastingNotesController tastingNotesController) {
+                tastingNotesController.setMainPageController(this, fromIndividual);
             }
             pagePane.setCenter(content);
         } catch (IOException e) {
@@ -252,5 +255,9 @@ public class MainPageController {
 
     public Wine getWine() {
         return individualWine;
+    }
+
+    public void setFromIndividual(boolean fromIndividual) {
+        this.fromIndividual = fromIndividual;
     }
 }

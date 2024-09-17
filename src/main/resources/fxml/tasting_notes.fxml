@@ -26,7 +26,9 @@
       <children>
          <TableView fx:id="notes" maxWidth="450.0" prefHeight="350.0" prefWidth="300.0" GridPane.halignment="CENTER" GridPane.rowIndex="1" GridPane.valignment="CENTER">
             <columns>
-               <TableColumn fx:id="mainCol" maxWidth="450.0" prefWidth="450.0" text="Notes" />
+                <TableColumn fx:id="NameCol" editable="false" prefWidth="220" text="Name" />
+                <TableColumn fx:id="WineryCol" editable="false" prefWidth="150" text="Winery" />
+                <TableColumn fx:id="VintageCol" editable="false" prefWidth="81" text="Vintage" />
             </columns>
             <GridPane.margin>
                <Insets left="125.0" top="20.0" />

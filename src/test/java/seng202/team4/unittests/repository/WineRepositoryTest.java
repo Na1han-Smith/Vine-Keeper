@@ -24,7 +24,7 @@ public class WineRepositoryTest {
     @BeforeEach
     public void setupTest() {
         databaseManager.resetDB();
-        databaseManager.populateDB();
+        databaseManager.populateDB("/sql/populateTests.sql");
     }
 
     @Test
@@ -98,4 +98,23 @@ public class WineRepositoryTest {
         Wine updatedWine = wineDAO.getOne(4);
         assertNotNull(updatedWine, "The updated wine should not be null.");
     }
+
+    @Test
+    public void testFavourites() {
+        List<Wine> favourites = wineDAO.getFaveWish("Favourites");
+        assertEquals(9, favourites.size());
+    }
+
+    @Test
+    public void testWishlist() {
+        List<Wine> wishlist = wineDAO.getFaveWish("Wishlist");
+        assertEquals(9, wishlist.size());
+    }
+
+    @Test
+    public void testGetNotes() {
+        List<Wine> notedWines = wineDAO.getNotedWines();
+        assertEquals(9, notedWines.size());
+    }
+
 }

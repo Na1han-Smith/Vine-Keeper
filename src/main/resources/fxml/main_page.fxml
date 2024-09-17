@@ -80,17 +80,17 @@
             <Font size="16.0" />
          </font>
       </Label>
-      <Button fx:id="mapButton" mnemonicParsing="false" onAction="#onMapPressed" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Map" GridPane.halignment="CENTER" GridPane.rowIndex="1">
+      <Button fx:id="mapButton" mnemonicParsing="false" onAction="#onMapPressed" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Map" GridPane.halignment="CENTER" GridPane.rowIndex="7">
          <font>
             <Font size="16.0" />
          </font>
       </Button>
-      <Button fx:id="graphButton" mnemonicParsing="false" onAction="#onGraphPressed" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Graph Data" GridPane.halignment="CENTER" GridPane.rowIndex="2">
+      <Button fx:id="graphButton" mnemonicParsing="false" onAction="#onGraphPressed" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Graph Data" GridPane.halignment="CENTER" GridPane.rowIndex="6">
          <font>
             <Font size="16.0" />
          </font>
       </Button>
-      <Button fx:id="wineGuideButton" mnemonicParsing="false" onAction="#onWineGuidePressed" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Wine Guide" GridPane.halignment="CENTER" GridPane.rowIndex="3">
+      <Button fx:id="wineGuideButton" mnemonicParsing="false" onAction="#onWineGuidePressed" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Wine Guide" GridPane.halignment="CENTER" GridPane.rowIndex="5">
          <font>
             <Font size="16.0" />
          </font>
@@ -100,12 +100,12 @@
             <Font size="16.0" />
          </font>
       </Button>
-      <Button fx:id="favouritesButton" mnemonicParsing="false" onAction="#onFavouritesPressed" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Favourites" GridPane.halignment="CENTER" GridPane.rowIndex="5">
+      <Button fx:id="favouritesButton" mnemonicParsing="false" onAction="#onFavouritesPressed" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Favourites" GridPane.halignment="CENTER" GridPane.rowIndex="2">
          <font>
             <Font size="16.0" />
          </font>
       </Button>
-      <Button fx:id="wishlistButton" mnemonicParsing="false" onAction="#onWishlistPressed" prefHeight="24.0" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Wishlist" GridPane.halignment="CENTER" GridPane.rowIndex="6">
+      <Button fx:id="wishlistButton" mnemonicParsing="false" onAction="#onWishlistPressed" prefHeight="24.0" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Wishlist" GridPane.halignment="CENTER" GridPane.rowIndex="3">
          <font>
             <Font size="16.0" />
          </font>
@@ -123,7 +123,7 @@
             <Insets left="130.0" />
          </GridPane.margin>
       </Button>
-      <Button fx:id="homeButton" layoutX="24.0" layoutY="357.0" mnemonicParsing="false" onAction="#onHomePressed" prefHeight="24.0" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Home" GridPane.halignment="CENTER" GridPane.rowIndex="7">
+      <Button fx:id="homeButton" layoutX="24.0" layoutY="357.0" mnemonicParsing="false" onAction="#onHomePressed" prefHeight="24.0" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Home" GridPane.halignment="CENTER" GridPane.rowIndex="1">
          <font>
             <Font size="16.0" />
          </font>

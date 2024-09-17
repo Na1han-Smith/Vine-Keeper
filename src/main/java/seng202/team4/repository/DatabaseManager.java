@@ -10,7 +10,7 @@ import java.sql.*;
  * Singleton class that manages database connections and operations.
  */
 public class DatabaseManager {
-    private String url;
+    private final String url;
     private static DatabaseManager instance;
     private static final Logger log = LogManager.getLogger(DatabaseManager.class);
 
@@ -27,7 +27,7 @@ public class DatabaseManager {
             if (!checkDatabaseExists(url)) {
                 createDBFile();
                 resetDB();
-                populateDB(); // TODO change this to whatever we are going to do to handle the rest of the data
+                populateDB("/sql/Deliv2DBPopulate.sql");
             }
         }
     }
@@ -73,7 +73,7 @@ public class DatabaseManager {
      * @return a Connection object if successful, null otherwise.
      */
     public Connection connect() {
-        Connection conn = null;
+        Connection conn;
         try {
             conn = DriverManager.getConnection(url);
             return conn;
@@ -90,52 +90,67 @@ public class DatabaseManager {
         try {
             InputStream inputStream = getClass().getResourceAsStream("/sql/initialiseDB.sql");
             executeSQL(inputStream);
-            log.debug("Database Reset Successful");
+            log.info("Database Reset Successful");
         } catch (NullPointerException e) {
             log.error("Error resetting database", e);
         }
     }
 
     /**
-     * Populates the database by executing the SQL script populate.sql.
+     * Populates the database by executing the that passed in file path to sql script
+     * @param data the file path to the sql script.
      */
-    public void populateDB() {
+    public void populateDB(String data) {
         try {
-            InputStream inputStream = getClass().getResourceAsStream("/sql/populate.sql");
+            InputStream inputStream = getClass().getResourceAsStream(data);
             executeSQL(inputStream);
-            log.debug("Database population successful");
+            log.info("Database population successful");
         } catch (NullPointerException e) {
             log.error("Error populating test database", e);
         }
     }
-
     /**
      * Executes SQL statements read from an input stream.
      *
      * @param script an InputStream containing SQL script to be executed.
      */
     public void executeSQL(InputStream script) {
-        StringBuilder exeStatement = new StringBuilder("");
+        StringBuilder exeStatement = new StringBuilder();
         String line;
+        int statementsExecuted = 0;
+        int batchSize = 8000;
         try (Connection conn = connect();
-             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(script))) {
-            while ((line = bufferedReader.readLine()) != null) {
-                line = line.trim();
-                if (line.isEmpty() || line.startsWith("--")) {
-                    continue;  // Skip empty lines or lines starting with comments
-                }
+             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(script), 65536)) {
+            conn.setAutoCommit(false);
 
-                exeStatement.append(line);
-                if (line.endsWith(";")) {
-                    try {
-                        Statement statement = conn.createStatement();
-                        statement.execute(exeStatement.toString());
-                    } catch (SQLException e) {
-                        log.error("Error executing the SQL statement " + exeStatement, e);
-                    } finally {
+            try (Statement statement = conn.createStatement()) {
+                while ((line = bufferedReader.readLine()) != null) {
+                    line = line.trim();
+                    if (line.isEmpty() || line.startsWith("--")) {
+                        continue;  // Skip empty lines or comments
+                    }
+
+                    exeStatement.append(line);
+                    if (line.endsWith(";")) {
+                        statement.addBatch(exeStatement.toString());
+                        statementsExecuted++;
                         exeStatement.setLength(0);
+
+                        if (statementsExecuted == batchSize) {
+                            statement.executeBatch();
+                            conn.commit();
+                            statementsExecuted = 0;
+                        }
                     }
                 }
+
+                if (statementsExecuted > 0) {
+                    statement.executeBatch();
+                    conn.commit();
+                }
+            } catch (SQLException e) {
+                log.error("Error executing the SQL statement {}", exeStatement, e);
+                conn.rollback();
             }
         } catch (SQLException e) {
             log.error("Error connecting to database when running script", e);
