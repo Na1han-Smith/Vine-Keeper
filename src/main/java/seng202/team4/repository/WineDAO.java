@@ -357,28 +357,28 @@ public class WineDAO implements DAOInterface<Wine>{
                 "WHERE ID = ?";
 
         String sqlWineAwards = "UPDATE WineAwards " +
-                "SET Award = ?" +
+                "SET Award = ? " +
                 "WHERE Wine_ID = ?";
 
-        String sqlCheckTastingNotes = "SELECT Tasting_Note_ID FROM TastingNote WHERE Wine_ID=?";
+        String sqlCheckTastingNotes = "SELECT Tasting_Note_ID FROM TastingNote WHERE Wine_ID=? ";
 
         String sqlTastingNotes = "UPDATE TastingNote " +
-                "SET Note = ?" +
+                "SET Note = ? " +
                 "WHERE Wine_ID = ?";
 
-        String sqlMakeTastingNote = "INSERT INTO TastingNote (Note, Wine_ID) VALUES (?, ?)";
+        String sqlMakeTastingNote = "INSERT INTO TastingNote (Note, Wine_ID) VALUES (?, ?) ";
 
-        String sqlDeleteNote = "DELETE FROM TastingNote Where Wine_ID=?";
+        String sqlDeleteNote = "DELETE FROM TastingNote Where Wine_ID=? ";
 
         String sqlTaster = "UPDATE Taster " +
-                "SET TName = ?" +
+                "SET TName = ? " +
                 "WHERE Taster_ID = ?";
 
         String sqlJudgedBy = "UPDATE main.JudgedBy " +
-                "SET Score = ?" +
+                "SET Score = ? " +
                 "WHERE WineID = ? AND Taster_ID = ?";
 
-
+        // get prepared statements
         try (Connection conn = manager.connect()) {
             PreparedStatement pstmtWineTable = conn.prepareStatement(sqlWineTable);
             PreparedStatement pstmtWineAwards = conn.prepareStatement(sqlWineAwards);
@@ -451,7 +451,6 @@ public class WineDAO implements DAOInterface<Wine>{
                 rowsAffectedTastingNotes = pstmtMakeTastingNote.executeUpdate();
             }
 
-
             // Set parameters for Tasters and Scores
             int rowsAffectedTaster = 0;
             int rowsAffectedJudgedBy = 0;
@@ -483,6 +482,11 @@ public class WineDAO implements DAOInterface<Wine>{
         }
     }
 
+    /**
+     * Retrieves a list of wines that are either favourited or wishlisted based on the given parameter.
+     * @param paramter is either string 'Wishlist' or string 'Favoutites'
+     * @return a list containing wine objects
+     */
     public List<Wine> getFaveWish(String paramter) {
         String sqlFaves = "SELECT ID FROM WineTable WHERE Favourited=?";
         String sqlWish = "SELECT ID FROM WineTable WHERE Wishlisted=?";
@@ -519,6 +523,10 @@ public class WineDAO implements DAOInterface<Wine>{
         return wines;
     }
 
+    /**
+     * Retrieves a list of wines that have tasting notes associated with them.
+     * @return a list containing wine objects
+     */
     public List<Wine> getNotedWines() {
         String sql = "SELECT Wine_ID FROM TASTINGNOTE";
 

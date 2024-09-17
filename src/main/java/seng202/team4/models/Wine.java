@@ -19,6 +19,25 @@ public class Wine {
     private int wishlisted;
     private int favourited;
 
+    /**
+     * Constructor for creating a wine object to use in WineDAO database manipulation
+     * and for displaying wine in our GUI table
+     * @param id Primary key of the wine, represents WineID in the database
+     * @param name The name of a wine
+     * @param variety The variety of a wine
+     * @param vintage The year of a wine
+     * @param price Wines price
+     * @param country Country for a wine
+     * @param region Region for a wine
+     * @param winery Winery for a wine
+     * @param description Description for a wine
+     * @param awards List of awards for a wine
+     * @param scores List of scores for a wine, parallel list with tasters
+     * @param tasters List of tasterID
+     * @param note Tasting notes for wines, string will be empty upon creation, users add manually
+     * @param wishlisted 1 for wishlisted, 0 for not wishlisted
+     * @param favourited 1 for favourited, 0 for not favourited
+     */
     public Wine(int id, String name, String variety, int vintage, double price, String country,
                 String region, String winery, String description,
                 List<String> awards, List<Integer> scores, List<String> tasters, String note, int wishlisted, int favourited) {
@@ -38,6 +57,7 @@ public class Wine {
         this.wishlisted = wishlisted;
         this.favourited = favourited;
     }
+
     public int getId() {
         return id;
     }
@@ -154,6 +174,10 @@ public class Wine {
         this.favourited = favourited;
     }
 
+    /**
+     * Gives a display of the attributes belonging to a wine object
+     * @return a string representation for a wine object
+     */
     @Override
     public String toString() {
         return "Wine {" +

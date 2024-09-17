@@ -38,7 +38,11 @@ public class TastingNotesController {
     public Wine selected;
     public WineService wineService;
 
-
+    /**
+     *
+     * @param mainPageController instance to control scene switching and navigation components
+     * @param fromIndividual
+     */
     public void setMainPageController(MainPageController mainPageController, boolean fromIndividual) {
         this.mainPageController = mainPageController;
         this.wineService = new WineService();

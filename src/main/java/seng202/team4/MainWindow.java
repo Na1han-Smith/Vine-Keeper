@@ -30,7 +30,6 @@ public class MainWindow extends Application {
 
             MainPageController mainPageController = loader.getController();
             mainPageController.init(primaryStage);
-
             Scene scene = new Scene(root);
             primaryStage.setScene(scene);
             primaryStage.setResizable(false);

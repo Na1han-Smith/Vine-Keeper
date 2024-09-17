@@ -1,7 +1,5 @@
 package seng202.team4.services;
 
-import javafx.scene.control.TextField;
-
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
