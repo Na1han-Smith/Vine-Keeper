@@ -27,7 +27,7 @@ public class DatabaseStepDefinitions {
     @Given("The user is on the app with a database")
     public void userIsOnAddEntryPage() {
         databaseManager.resetDB();
-        databaseManager.populateDB();
+        databaseManager.populateDB("/sql/populateTests.sql");
     }
 
     @When("The user clicks the submit button")
