@@ -98,6 +98,12 @@ public class IndividualWineController {
 
         tastingNotesLabel.setText(wine.getNote());
 
+        if (tastingNotesLabel.getText().isEmpty()) {
+            editNotesButton.setText("Add Notes");
+        } else {
+            editNotesButton.setText("Edit Notes");
+        }
+
         if (wine.getWishlisted() == 1) {
             starImage.setImage(new Image("/images/star-filled.png"));
             wishlistButton.setSelected(true);
