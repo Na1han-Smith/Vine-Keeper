@@ -1,14 +1,12 @@
 package seng202.team4.gui;
 
-import javafx.beans.Observable;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.image.ImageView;
-import javafx.scene.text.Text;
 import seng202.team4.models.Wine;
 import seng202.team4.services.WineService;
 
@@ -39,9 +37,10 @@ public class TastingNotesController {
     public WineService wineService;
 
 
-    public void setMainPageController(MainPageController mainPageController, boolean fromIndividual) {
+    public void setupTastingNotesPage(MainPageController mainPageController, boolean fromIndividual) {
         this.mainPageController = mainPageController;
         this.wineService = new WineService();
+        noteMainText.setAlignment(Pos.TOP_LEFT);
         if (fromIndividual) {
             selected = mainPageController.getWine();
             wineName.setText(selected.getName());
@@ -52,14 +51,12 @@ public class TastingNotesController {
         setColumns();
 
     }
-
     public void setRows() {
         notes.setRowFactory(tv -> {
             TableRow<Wine> row = new TableRow<>();
             row.setOnMouseClicked(event -> {
                 if (event.getClickCount() == 1 && (!row.isEmpty())) {
-                    Wine rowData = row.getItem();
-                    selected = rowData;
+                    selected = row.getItem();
                     wineName.setText(selected.getName());
                     noteMainText.setText(selected.getNote());
                 }
@@ -104,15 +101,15 @@ public class TastingNotesController {
     }
 
     public void setColumns() {
-        NameCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("name"));
+        NameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
         NameCol.setResizable(false);
         NameCol.setReorderable(false);
 
-        WineryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("winery"));
+        WineryCol.setCellValueFactory(new PropertyValueFactory<>("winery"));
         WineryCol.setResizable(false);
         WineryCol.setReorderable(false);
 
-        VintageCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("vintage"));
+        VintageCol.setCellValueFactory(new PropertyValueFactory<>("vintage"));
         VintageCol.setResizable(false);
         VintageCol.setReorderable(false);
     }
