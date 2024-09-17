@@ -24,7 +24,7 @@ public class WineRepositoryTest {
     @BeforeEach
     public void setupTest() {
         databaseManager.resetDB();
-        databaseManager.populateDB();
+        databaseManager.populateDB("/sql/populateTests.sql");
     }
 
     @Test
