@@ -17,19 +17,19 @@ public class WineService {
     int oldestYear;
     int currentYear;
 
+    /**
+     * Construct a new WineDAO object to use for interacting with the
+     * database to perform operations related to wines,
+     * such as retrieving, updating, adding, and deleting entries.
+     */
     public WineService() {
         wineDAO = new WineDAO();
     }
 
-    public Wine getOne(int id){
-        return wineDAO.getOne(id);
-    }
-    public int update(int id, Wine entry) {
-        return wineDAO.update(id, entry);
-    }
-    public boolean add(Wine entry) {
-        return wineDAO.add(entry);
-    }
+    // call wineDAO functions
+    public Wine getOne(int id){return wineDAO.getOne(id); }
+    public int update(int id, Wine entry) {return wineDAO.update(id, entry); }
+    public boolean add(Wine entry) {return wineDAO.add(entry); }
     public boolean delete(int id) {return wineDAO.delete(id); }
 
 
@@ -85,4 +85,5 @@ public class WineService {
     public List<Wine> getWishlist() {return wineDAO.getFaveWish("Wishlist"); }
 
     public List<Wine> getNotedWines() {return wineDAO.getNotedWines(); }
+
 }

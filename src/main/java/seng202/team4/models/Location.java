@@ -4,6 +4,11 @@ public class Location {
     private String country;
     private String region;
 
+    /**
+     * Constructor for creating a wine object
+     * @param country String that comes from a wine object
+     * @param region String that comes from a wine object
+     */
     public Location(String country, String region) {
         this.country = country;
         this.region = region;
@@ -12,6 +17,7 @@ public class Location {
     public String getRegion() {
         return region;
     }
+
     public String getCountry() {
         return country;
     }

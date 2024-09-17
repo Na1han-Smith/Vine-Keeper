@@ -20,22 +20,23 @@ public class Wine {
     private int favourited;
 
     /**
-     * Constructs a new Wine object with the specified parameters.
-     * @param id Unique identifier of the wine
-     * @param name Name of the wine blend
-     * @param variety Grape variety of the wine (e.g. Pinot Noir)
-     * @param vintage Year the grapes used for the wine were harvested
-     * @param price Price of the wine per bottle
-     * @param country Country where the wine was produced
-     * @param region Region within the country of origin
-     * @param winery Name of the winery which produced the wine
-     * @param description Description of the wine which may include a short review or tasting note
-     * @param awards List of awards the wine has received
-     * @param scores List of scores, each corresponding to a particular taster
-     * @param tasters List of taster names, each of whom provided a score for the wine
-     * @param note Extra remarks about the wine
-     * @param wishlisted Whether the wine is in the user's wishlist
-     * @param favourited Whether the wine is in the user's favourites list
+     * Constructor for creating a wine object to use in WineDAO database manipulation
+     * and for displaying wine in our GUI table
+     * @param id Primary key of the wine, represents WineID in the database
+     * @param name The name of a wine
+     * @param variety The variety of a wine
+     * @param vintage The year of a wine
+     * @param price Wines price
+     * @param country Country for a wine
+     * @param region Region for a wine
+     * @param winery Winery for a wine
+     * @param description Description for a wine
+     * @param awards List of awards for a wine
+     * @param scores List of scores for a wine, parallel list with tasters
+     * @param tasters List of tasterID
+     * @param note Tasting notes for wines, string will be empty upon creation, users add manually
+     * @param wishlisted 1 for wishlisted, 0 for not wishlisted
+     * @param favourited 1 for favourited, 0 for not favourited
      */
     public Wine(int id, String name, String variety, int vintage, double price, String country,
                 String region, String winery, String description,

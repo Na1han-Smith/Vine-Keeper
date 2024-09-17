@@ -5,6 +5,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Tab;
 
 public class WineGuideController {
+
+    // class not yet implemented
     @FXML
     private Tab guideHomeTab;
     @FXML

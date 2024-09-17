@@ -48,7 +48,6 @@ public class InputFilterService implements ChangeListener<String> {
             selectedString = (String) selected;
         }
 
-
         // If an item is selected and the value in the editor is the same
         // as the selected item we don't filter the list.
         if (selected != null && value.get().equals(selectedString)) {
