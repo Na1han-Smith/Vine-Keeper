@@ -48,6 +48,12 @@ public class WineDAO implements DAOInterface<Wine>{
         return null;
     }
 
+    /**
+     *
+     * @param rs ResultSet containing results of the query called from getBatch()
+     * @return List of Wine objects created from tuples returned by the query
+     * @throws SQLException
+     */
     private List<Wine> getWinesFromResultSet(ResultSet rs) throws SQLException {
         // Create a Wine object for each tuple returned by the query
         List<Wine> wines = new ArrayList<>();
