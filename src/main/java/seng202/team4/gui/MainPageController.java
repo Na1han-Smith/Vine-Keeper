@@ -17,7 +17,6 @@ import org.apache.logging.log4j.Logger;
 import seng202.team4.models.Wine;
 
 import java.io.IOException;
-import java.util.ArrayList;
 
 /**
  * Controller for the main window of VineKeeper
@@ -33,30 +32,6 @@ public class MainPageController {
     public Button menuButton;
     @FXML
     public Button vinekeeperButton;
-    @FXML
-    public ComboBox countryDropdown;
-    @FXML
-    public ComboBox varietyDropdown;
-    @FXML
-    public ComboBox yearMinDropdown;
-    @FXML
-    public ComboBox regionDropdown;
-    @FXML
-    public TextField priceMinField;
-    @FXML
-    public TextField priceMaxField;
-    @FXML
-    public ComboBox yearMaxDropdown;
-    @FXML
-    public Button uploadSourceButton;
-    @FXML
-    public ComboBox sorByDropdown;
-    @FXML
-    public Button addEntryButton;
-    @FXML
-    public TextField searchField;
-    @FXML
-    public TableView mainTableView;
     @FXML
     public Button mapButton;
     @FXML
@@ -118,18 +93,15 @@ public class MainPageController {
             } else if (controller instanceof IndividualWineController individualWineController) {
                 individualWineController.setMainPageController(this);
             } else if (controller instanceof TastingNotesController tastingNotesController) {
-                tastingNotesController.setMainPageController(this, fromIndividual);
+                tastingNotesController.setupTastingNotesPage(this, fromIndividual);
             }
             pagePane.setCenter(content);
         } catch (IOException e) {
             log.error("Failed to load FXML file: {}", fxmlPath, e);
-            e.printStackTrace();
         } catch (IllegalStateException e) {
             log.error("Failed to initialize controller for FXML file: {}", fxmlPath, e);
-            e.printStackTrace();
         } catch (Exception e) {
             log.error("An unexpected error occurred while loading the FXML file: {}", fxmlPath, e);
-            e.printStackTrace();
         }
     }
 
@@ -140,8 +112,6 @@ public class MainPageController {
      * Add Entry page content. It also stores the current top and center regions of the {@link BorderPane}
      * to restore later.
      * </p>
-     *
-     * @throws IOException If loading the FXML file fails.
      */
     void launchAddEntryPage(){
         try {
@@ -156,7 +126,7 @@ public class MainPageController {
             outerPagePane.getChildren().add(addEntryContent);
 
         } catch (IOException e) {
-            e.printStackTrace();
+            log.error("Error loading the add entry page", e);
         }
     }
 
