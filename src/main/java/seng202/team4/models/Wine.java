@@ -175,8 +175,10 @@ public class Wine {
     }
 
     /**
-     * Gives a display of the attributes belonging to a wine object
-     * @return a string representation for a wine object
+     * Returns a string representation of Wine object.
+     * Includes all essential information (e.g. name, variety, winery).
+     * Does not include whether the entry is wishlisted or favourited.
+     * @return string representation of Wine object
      */
     @Override
     public String toString() {
@@ -193,5 +195,19 @@ public class Wine {
                 ", Score=" + scores +
                 ", Taster=" + tasters +
                 '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        Wine other;
+        if (o instanceof Wine) {
+            other = (Wine) o;
+        } else {
+            return false;
+        }
+        if (!other.name.equals(this.name) || !other.variety.equals(this.variety) || !(other.vintage == this.vintage) || !other.winery.equals(this.winery) || !other.country.equals(this.country)) {
+            return false;
+        }
+        return true;
     }
 }

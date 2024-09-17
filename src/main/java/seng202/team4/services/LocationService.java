@@ -5,6 +5,9 @@ import seng202.team4.repository.LocationDAO;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Service class for handling DAO for accessing Locations and attributes from the database.
+ */
 public class LocationService {
     private final LocationDAO locationDAO;
 

@@ -1,26 +1,18 @@
 package seng202.team4.gui;
 
-import javafx.application.Platform;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import org.w3c.dom.Text;
 import seng202.team4.models.Wine;
+import seng202.team4.services.WineService;
 import seng202.team4.services.AddEntryService;
 import seng202.team4.services.InputFilterService;
 import seng202.team4.services.LocationService;
-import seng202.team4.services.WineService;
 
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 
 
@@ -96,14 +88,14 @@ public class AddEntryController {
      */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
-        locationService = new LocationService();
-        wineService = new WineService();
     }
 
     /**
      * Initializes setup screen
      */
     public void initialize() {
+        locationService = new LocationService();
+        wineService = new WineService();
         scores = List.of(scoreTextField1, scoreTextField2, scoreTextField3, scoreTextField4, scoreTextField5);
         tasters = List.of(taster1TextField, taster2TextField, taster3TextField, taster4TextField, taster5TextField);
         awards = List.of(award1TextField, award2TextField, award3TextField, award4TextField, award5TextField);
@@ -130,13 +122,13 @@ public class AddEntryController {
         });
 
         // populate vintages dropdown combo box, make it searchable and filtered
-        ObservableList<String> vintages = FXCollections.observableArrayList("1990", "2000"); // will do year DAO for years database
+        ObservableList<String> vintages = FXCollections.observableArrayList(wineService.getVintageRange());
         FilteredList<String> filteredVintages = new FilteredList<String>(vintages);
         vintageComboBox.getEditor().textProperty().addListener(new InputFilterService(vintageComboBox, filteredVintages));
         vintageComboBox.setItems(filteredVintages);
 
         // populate varieties dropdown combo box, make it searchable and filtered
-        ObservableList<String> varieties = FXCollections.observableArrayList("Rosé", "Pinot Gris"); // will do variety DAO from database
+        ObservableList<String> varieties = FXCollections.observableArrayList(wineService.getVarieties()); // will do variety DAO from database
         FilteredList<String> filteredVarieties = new FilteredList<String>(varieties);
         varietyComboBox.getEditor().textProperty().addListener(new InputFilterService(varietyComboBox, filteredVarieties));
         varietyComboBox.setItems(filteredVarieties);
@@ -238,7 +230,10 @@ public class AddEntryController {
         }
 
         if (!error) {
+//            System.out.println(wineService.getOne(33));
             Wine newEntry = createWine();
+//            wineService.update(33, newEntry);
+//            System.out.println(wineService.getOne(33));
             if (wineService.add(newEntry)) {
                 mainPageController.setWine(newEntry);
                 mainPageController.resetMainPage();
