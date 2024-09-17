@@ -48,7 +48,6 @@ public class WineDAO implements DAOInterface<Wine>{
         }
         return null;
     }
-
     /**
      *
      * @param rs ResultSet containing results of the query called from getBatch()
@@ -737,16 +736,14 @@ public class WineDAO implements DAOInterface<Wine>{
                 LEFT JOIN Taster ON JudgedBy.Taster_ID = Taster.Taster_ID 
                 LEFT JOIN TastingNote ON WineTable.id = TastingNote.Wine_ID
                 """;
-        if (sortByValue != "None") {
+        if (!Objects.equals(sortByValue, "None")) {
             sortQuery += "ORDER BY " + sortByValue;
         }
         sortQuery += " LIMIT " + limitAmount;
-        try {
-            Connection conn = manager.connect();
+        try (Connection conn = manager.connect()){
             PreparedStatement stmt = conn.prepareStatement(sortQuery);
             ResultSet rs = stmt.executeQuery();
-            List<Wine> wines = getWinesFromResultSet(rs);
-            return wines;
+            return getWinesFromResultSet(rs);
         } catch (SQLException e) {
             log.error("An error occurred trying to sort from dropdown ", e);
             return null;
@@ -757,7 +754,7 @@ public class WineDAO implements DAOInterface<Wine>{
         String sqlWish = "SELECT ID FROM WineTable WHERE Wishlisted=?";
 
         List<Integer> ids = new ArrayList<>();
-        ResultSet rs = null;
+        ResultSet rs;
 
         try (Connection conn = manager.connect()) {
             if (Objects.equals(paramter, "Favourites")) {

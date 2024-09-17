@@ -1,4 +1,4 @@
-package seng202.team4.services;
+package seng202.team4.gui;
 
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
@@ -8,7 +8,7 @@ import javafx.beans.value.ObservableValue;
 import javafx.collections.transformation.FilteredList;
 import javafx.scene.control.ComboBox;
 
-public class InputFilterService implements ChangeListener<String> {
+public class InputFilterController implements ChangeListener<String> {
 
     private ComboBox<String> box;
     private FilteredList<String> items;
@@ -20,7 +20,7 @@ public class InputFilterService implements ChangeListener<String> {
      * @param items
      *            The {@link FilteredList} containing the items in the list.
      */
-    public InputFilterService(ComboBox<String> box, FilteredList<String> items) {
+    public InputFilterController(ComboBox<String> box, FilteredList<String> items) {
         this.box = box;
         this.items = items;
     }

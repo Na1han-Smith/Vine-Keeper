@@ -7,7 +7,6 @@ import java.time.Year;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * Service class for handling DAO for accessing Wines and attributes from the database.
@@ -15,7 +14,6 @@ import java.util.stream.Collectors;
 public class WineService {
     private final WineDAO wineDAO;
     int oldestYear;
-    int currentYear;
 
     /**
      * Construct a new WineDAO object to use for interacting with the
@@ -48,26 +46,19 @@ public class WineService {
      * @return list of unique wine varieties
      */
     public List<String> getVarieties() {
-        List<String> varieties = wineDAO.getUniqueAttributes("Variety");
-        return varieties;
+        return wineDAO.getUniqueAttributes("Variety");
     }
 
     /**
-     * Calls getUniqueAttributes method in wineDAO and finds the min and max price from a list of uniqe prices in WineTable.
+     * Calls getUniqueAttributes method in wineDAO and finds the min and max price from a list of unique prices in WineTable.
      * Used by TableViewService.java to update price selection options in GUI dropdown.
      * @return list where first item is the minimum price in WineTable, and second item is the maximum price.
      */
     public List<Double> getPriceMinMax() {
         List<Double> priceRange = wineDAO.getUniqueAttributes("Price");
-        List<Double> MinMax = new ArrayList<>(List.of(Collections.min(priceRange), Collections.max(priceRange)));
-        return MinMax;
+        return new ArrayList<>(List.of(Collections.min(priceRange), Collections.max(priceRange)));
     }
 
-    /**
-     *
-     * @param parameters
-     * @return list of Wine objects returned by getBatch
-     */
     public List<Wine> getBatch(List<String> parameters) {
         return wineDAO.getBatch(parameters);
     }

@@ -15,7 +15,6 @@ import org.apache.commons.logging.LogFactory;
 import org.jetbrains.annotations.NotNull;
 import seng202.team4.exceptions.InvalidParameterException;
 import seng202.team4.models.Wine;
-import seng202.team4.services.InputFilterService;
 import seng202.team4.services.LocationService;
 import seng202.team4.services.TableViewService;
 import seng202.team4.services.WineService;
@@ -142,7 +141,7 @@ public class TableViewController implements Initializable {
     public void setFilteredLists() {
         ObservableList<String> countries = FXCollections.observableArrayList(locationService.getCountries());
         FilteredList<String> filteredCountries = new FilteredList<String>(countries);
-        countryDropdown.getEditor().textProperty().addListener(new InputFilterService(countryDropdown, filteredCountries));
+        countryDropdown.getEditor().textProperty().addListener(new InputFilterController(countryDropdown, filteredCountries));
         countryDropdown.setItems(filteredCountries);
 
         countryDropdown.setOnAction(event -> {
@@ -156,22 +155,22 @@ public class TableViewController implements Initializable {
 
             ObservableList<String> regions = FXCollections.observableArrayList(locationService.getRegions(countryDropdown.getEditor().getText()));
             FilteredList<String> filteredRegions = new FilteredList<String>(regions);
-            regionDropdown.getEditor().textProperty().addListener(new InputFilterService(regionDropdown, filteredRegions));
+            regionDropdown.getEditor().textProperty().addListener(new InputFilterController(regionDropdown, filteredRegions));
             regionDropdown.setItems(filteredRegions);
         });
 
         ObservableList<String> wineVarieties = FXCollections.observableArrayList(wineService.getVarieties());
         FilteredList<String> filteredVarieties = new FilteredList<String>(wineVarieties);
-        varietyDropdown.getEditor().textProperty().addListener(new InputFilterService(varietyDropdown, filteredVarieties));
+        varietyDropdown.getEditor().textProperty().addListener(new InputFilterController(varietyDropdown, filteredVarieties));
         varietyDropdown.setItems(filteredVarieties);
 
         ObservableList<String> years = FXCollections.observableArrayList(wineService.getVintageRange());
         FilteredList<String> filteredYearMin = new FilteredList<String>(years);
-        yearMinDropdown.getEditor().textProperty().addListener(new InputFilterService(yearMinDropdown, filteredYearMin));
+        yearMinDropdown.getEditor().textProperty().addListener(new InputFilterController(yearMinDropdown, filteredYearMin));
         yearMinDropdown.setItems(filteredYearMin);
 
         FilteredList<String> filteredYearMax = new FilteredList<String>(years);
-        yearMaxDropdown.getEditor().textProperty().addListener(new InputFilterService(yearMaxDropdown, filteredYearMax));
+        yearMaxDropdown.getEditor().textProperty().addListener(new InputFilterController(yearMaxDropdown, filteredYearMax));
         yearMaxDropdown.setItems(filteredYearMax);
     }
     /**
