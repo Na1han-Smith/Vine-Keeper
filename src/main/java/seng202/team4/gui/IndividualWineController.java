@@ -98,7 +98,7 @@ public class IndividualWineController {
 
         tastingNotesLabel.setText(wine.getNote());
 
-        if (tastingNotesLabel.getText().isEmpty()) {
+        if (tastingNotesLabel.getText() == null) {
             editNotesButton.setText("Add Notes");
         } else {
             editNotesButton.setText("Edit Notes");
