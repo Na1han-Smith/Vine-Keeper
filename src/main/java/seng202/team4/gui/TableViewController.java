@@ -21,7 +21,6 @@ import seng202.team4.services.TableViewService;
 import seng202.team4.services.WineService;
 
 import java.net.URL;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -99,6 +98,8 @@ public class TableViewController implements Initializable {
 
         wines = FXCollections.observableArrayList(wineService.getBatch(collateParameters()));
 
+        searchButton.setDefaultButton(true);
+
         setupRows();
         setupColumns();
     }
@@ -110,6 +111,7 @@ public class TableViewController implements Initializable {
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
     }
+
     /**
      * Adds the text formatters to the price fields to
      * only allow no input or standard price format eg 1.12, 1 and 1.
