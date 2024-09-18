@@ -264,7 +264,7 @@ public class TableViewServiceTest {
     public void testValidateYearRange_MinAfterNow() {
         String invalidMinYear = Integer.toString(LocalDate.now().getYear()+1);
         Throwable exception = assertThrows(InvalidParameterException.class, () -> tableViewService.validateYearRange(invalidMinYear, ""));
-        Integer currentYear = LocalDate.now().getYear();
+        int currentYear = LocalDate.now().getYear();
         String exceptionMessage = "Minimum year cannot be greater than the current year: " + currentYear;
         assertTrue(exception.getMessage().contains(exceptionMessage));
     }

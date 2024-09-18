@@ -204,7 +204,7 @@ public class WineDAO implements DAOInterface<Wine>{
             query += ")";
             newCategory = true;
         }
-        Integer offset;
+        int offset;
         if (parameters.get(0) != null) {
             offset = limitAmount * Integer.parseInt(parameters.get(0));
         } else {
