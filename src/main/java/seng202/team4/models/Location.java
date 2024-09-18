@@ -1,8 +1,8 @@
 package seng202.team4.models;
 
 public class Location {
-    private String country;
-    private String region;
+    private final String country;
+    private final String region;
 
     /**
      * Constructor for creating a wine object

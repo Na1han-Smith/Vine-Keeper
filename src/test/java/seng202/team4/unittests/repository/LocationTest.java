@@ -9,9 +9,7 @@ import seng202.team4.repository.DatabaseManager;
 import seng202.team4.repository.LocationDAO;
 import seng202.team4.services.LocationService;
 
-import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.List;
 
 import static org.junit.Assert.*;
 
@@ -36,7 +34,7 @@ public class LocationTest {
     public void testDelete() {
         int id = 5;
         boolean result = locationDAO.delete(id);
-        assertTrue(result);
+        Assertions.assertTrue(result);
     }
 
     @Test
@@ -71,7 +69,7 @@ public class LocationTest {
     public void testGetOne() {
         int id = 1;
         Location location = locationService.getOne(id);
-        Assertions.assertTrue(location != null);
+        Assertions.assertNotNull(location);
     }
     @Test
     public void testGetCountries() {

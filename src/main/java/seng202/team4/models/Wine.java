@@ -213,9 +213,6 @@ public class Wine {
         } else {
             return false;
         }
-        if (!other.name.equals(this.name) || !other.variety.equals(this.variety) || !(other.vintage == this.vintage) || !other.winery.equals(this.winery) || !other.country.equals(this.country)) {
-            return false;
-        }
-        return true;
+        return other.name.equals(this.name) && other.variety.equals(this.variety) && other.vintage == this.vintage && other.winery.equals(this.winery) && other.country.equals(this.country);
     }
 }

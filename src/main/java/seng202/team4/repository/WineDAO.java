@@ -52,9 +52,8 @@ public class WineDAO implements DAOInterface<Wine>{
      *
      * @param rs ResultSet containing results of the query called from getBatch()
      * @return List of Wine objects created from tuples returned by the query
-     * @throws SQLException
      */
-    private List<Wine> getWinesFromResultSet(ResultSet rs) throws SQLException {
+    private List<Wine> getWinesFromResultSet(ResultSet rs) {
         // Create a Wine object for each tuple returned by the query
         List<Wine> wines = new ArrayList<>();
         try (Connection conn = manager.connect()){
@@ -134,7 +133,6 @@ public class WineDAO implements DAOInterface<Wine>{
      */
     @NotNull
     private String getQuery(List<String> parameters, List<String> searchWords) {
-        List<Wine> results = new ArrayList<>();
         List<String> fields = new ArrayList<>(
                 Arrays.asList("name", "variety", "vintage", "price", "country", "region", "winery", "description", "award", "score", "tname"));
 
@@ -390,7 +388,7 @@ public class WineDAO implements DAOInterface<Wine>{
 
             if (tasters.size() == scores.size()) {
                 for (int i = 0; i < tasters.size(); i++) {
-                    int tasterID = -1;
+                    int tasterID;
                     stmtFindTaster.setString(1, tasters.get(i));
                     ResultSet rsTaster = stmtFindTaster.executeQuery();
 
@@ -630,7 +628,7 @@ public class WineDAO implements DAOInterface<Wine>{
             }
 
             // Set parameters for TastingNotes
-            int rowsAffectedTastingNotes = 0;
+            int rowsAffectedTastingNotes;
             pstmtCheckTatstingNotes.setInt(1, id);
             ResultSet rsCheck = pstmtCheckTatstingNotes.executeQuery();
             if (rsCheck.next()) {
@@ -686,7 +684,6 @@ public class WineDAO implements DAOInterface<Wine>{
      * @param parameters A string that specifies the attribute to query ("Variety",
      *                   "Price", or "Vintage").
      * @return A list of unique attributes of type <T>, or `null` if an error occurs.
-     * @throws SQLException If an SQL error occurs during the query.
      * @throws ClassCastException If a type mismatch occurs while casting the result.
      */
     public <T> List<T> getUniqueAttributes(String parameters) {
@@ -694,12 +691,11 @@ public class WineDAO implements DAOInterface<Wine>{
         String sqlVintage = "SELECT DISTINCT Vintage FROM WineTable";
         String sqlPrice = "SELECT DISTINCT Price FROM WineTable";
 
-        String request = parameters;
         PreparedStatement pstmt;
         try (Connection conn = manager.connect()) {
-            if (Objects.equals(request, "Variety")) {
+            if (Objects.equals(parameters, "Variety")) {
                 pstmt = conn.prepareStatement(sqlVariety);
-            } else if (Objects.equals(request, "Price")) {
+            } else if (Objects.equals(parameters, "Price")) {
                 pstmt = conn.prepareStatement(sqlPrice);
             } else {
                 pstmt = conn.prepareStatement(sqlVintage);
@@ -709,9 +705,9 @@ public class WineDAO implements DAOInterface<Wine>{
             List<T> attributes = new ArrayList<>();
             while (rs.next()) {
                 Object value;
-                if (Objects.equals(request, "Variety")) {
+                if (Objects.equals(parameters, "Variety")) {
                     value = rs.getString("Variety");
-                } else if (Objects.equals(request, "Price")) {
+                } else if (Objects.equals(parameters, "Price")) {
                     value = rs.getDouble("Price");
                 } else {
                     value = rs.getInt("Vintage");
