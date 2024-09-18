@@ -33,7 +33,7 @@ public class AddEntryServiceTest {
 
     @Test
     public void testInvalidStringTooLong() {
-        String field = "A very long name indeed";
+        String field = "This is a very long string about wine and i need more characters for the test to fail";
         Assertions.assertTrue(AddEntryService.nameError(field));
     }
 
