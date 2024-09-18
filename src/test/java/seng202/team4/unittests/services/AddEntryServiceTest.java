@@ -8,6 +8,18 @@ import seng202.team4.services.AddEntryService;
 public class AddEntryServiceTest {
 
     @Test
+    public void testValidCountry() {
+        String country = "New Zealand";
+        Assertions.assertTrue(AddEntryService.validCountry(country));
+    }
+
+    @Test
+    public void testInvalidCountry() {
+        String country = "Outer Space";
+        Assertions.assertFalse(AddEntryService.validCountry(country));
+    }
+
+    @Test
     public void testValidNameWithLettersAndSpace() {
         String field = "Tannin Wines";
         Assertions.assertFalse(AddEntryService.nameError(field));
