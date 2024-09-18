@@ -341,8 +341,8 @@ public class WineDAO implements DAOInterface<Wine>{
             stmtWine.setString(3, entry.getVariety());
             stmtWine.setDouble(4, entry.getPrice());
             stmtWine.setString(5, entry.getWinery());
-            stmtWine.setBoolean(6, false); // Set wishlist bool
-            stmtWine.setBoolean(7, false); // Set favourite bool
+            stmtWine.setInt(6, 0); // Set wishlist bool
+            stmtWine.setInt(7, 0); // Set favourite bool
             stmtWine.setString(8, entry.getDescription());
             stmtWine.setInt(9, locID);
 
