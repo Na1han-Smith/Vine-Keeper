@@ -6,6 +6,7 @@ import javafx.collections.transformation.FilteredList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import seng202.team4.exceptions.InvalidParameterException;
 import seng202.team4.models.Wine;
 import seng202.team4.services.WineService;
 import seng202.team4.services.AddEntryService;
@@ -94,20 +95,22 @@ public class AddEntryController {
         submitResultLabel.setText("");
 
         // populate countries dropdown combo box, make it searchable and filtered
-        ObservableList<String> countries = FXCollections.observableArrayList("Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo (Congo-Brazzaville)", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czechia (Czech Republic)", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar (Burma)", "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Korea", "North Macedonia", "Norway", "Oman", "Pakistan", "Palau", "Palestine State", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", "Romania", "Russia", "Rwanda", "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Turkey", "Turkmenistan", "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe");
+        ObservableList<String> countries = FXCollections.observableArrayList("Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo (Congo-Brazzaville)", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czechia (Czech Republic)", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar (Burma)", "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Korea", "North Macedonia", "Norway", "Oman", "Pakistan", "Palau", "Palestine State", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", "Romania", "Russia", "Rwanda", "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Turkey", "Turkmenistan", "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "US", "Uruguay", "Uzbekistan", "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe");
         FilteredList<String> filteredCountries = new FilteredList<>(countries);
         countryMenuButton.getEditor().textProperty().addListener(new InputFilterController(countryMenuButton, filteredCountries));
         countryMenuButton.setItems(filteredCountries);
 
         // set on action for country dropdown, so it populates region dropdown with relevant entries from database
         countryMenuButton.setOnAction(event -> {
-            submitResultLabel.setText("");
-            if (countries.contains(countryMenuButton.getEditor().getText())) { // ensure region box does not open unless country is valid and in list
+            if (AddEntryService.validCountry((String) countryMenuButton.getValue())) {
                 regionMenuButton.setDisable(false);
-                ObservableList<String> regionsInCountry = FXCollections.observableArrayList(locationService.getRegions((String) countryMenuButton.getValue())); // will do region DAO for regions in country from database
+                submitResultLabel.setText("");
+                ObservableList<String> regionsInCountry = FXCollections.observableArrayList(locationService.getRegions(((String) countryMenuButton.getValue()).strip())); // will do region DAO for regions in country from database
                 FilteredList<String> filteredRegions = new FilteredList<>(regionsInCountry);
                 regionMenuButton.getEditor().textProperty().addListener(new InputFilterController(regionMenuButton, filteredRegions));
                 regionMenuButton.setItems(filteredRegions);
+            } else {
+                regionMenuButton.setDisable(true);
             }
         });
 
@@ -217,13 +220,13 @@ public class AddEntryController {
         }
         if (AddEntryService.nameError(wineNameTextField.getText())) {
             // Error in Wine name
-            submitResultLabel.setText("Wine name must be between 3 and 15 letters. Special characters are not allowed.");
+            submitResultLabel.setText("Wine name must be between 3 and 70 characters. Special characters are not allowed.");
             wineNameTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
         if (AddEntryService.nameError(wineryTextField.getText())) {
             // Error in Winery name
-            submitResultLabel.setText("Winery name must be between 3 and 15 letters. Special characters are not allowed.");
+            submitResultLabel.setText("Winery name must be between 3 and 70 characters. Special characters are not allowed.");
             wineryTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
@@ -284,7 +287,7 @@ public class AddEntryController {
                 (String) varietyComboBox.getValue(),
                 vintageInt,
                 price,
-                (String) countryMenuButton.getValue(),
+                ((String) countryMenuButton.getValue()).strip(),
                 (String) regionMenuButton.getValue(),
                 wineryTextField.getText(),
                 descriptionTextArea.getText(),
