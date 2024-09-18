@@ -75,9 +75,11 @@ public class WineDAO implements DAOInterface<Wine>{
                 // Get lists of awards, scores, tasters, by searching for Wine_ID in their respective tables
                 String awardsQuery = "SELECT * FROM WineAwards WHERE Wine_ID = ?"; // Gets WineID, Award
                 String tasterScoreQuery = "SELECT * FROM JudgedBy WHERE WineID = ?"; // Gets WineID, Score, Taster_ID
+                String tasterNameQuery = "SELECT TName FROM TASTER WHERE Taster_ID=?";
 
                 PreparedStatement stmtAwards = conn.prepareStatement(awardsQuery);
                 PreparedStatement stmtTasterScore = conn.prepareStatement(tasterScoreQuery);
+                PreparedStatement stmtTasterName = conn.prepareStatement(tasterNameQuery);
 
                 stmtAwards.setInt(1, id);
                 stmtTasterScore.setInt(1, id);
@@ -93,7 +95,12 @@ public class WineDAO implements DAOInterface<Wine>{
                 }
                 while (rsTasterScore.next()) {
                     scores.add(rsTasterScore.getInt("Score"));
-                    tasters.add(rsTasterScore.getString("Taster_ID"));
+                    int tasterId = rsTasterScore.getInt("Taster_ID");
+                    stmtTasterName.setInt(1, tasterId);
+                    ResultSet rsName = stmtTasterName.executeQuery();
+                    if (rsName.next()) {
+                        tasters.add(rsName.getString("TName"));
+                    }
                 }
 
                 Wine wine = new Wine(id, name, variety, vintage, price, country, region, winery, description, awards, scores, tasters, note, wishlisted, favourited);
