@@ -29,6 +29,7 @@ public class TableViewService {
     /**
      * Validates if the given country is a valid country based on the list of countries
      * provided by the LocationService.
+     * Used by TableViewController to validate search and filter criteria.
      *
      * @param country the country to validate
      * @return the valid country as a string
@@ -48,6 +49,7 @@ public class TableViewService {
     /**
      * Validates if the given region is a valid region within the specified country based on the
      * list of regions provided by the LocationService.
+     * Used by TableViewController to validate search and filter criteria.
      *
      * @param region the region to validate
      * @param country the country to validate the region within
@@ -68,10 +70,11 @@ public class TableViewService {
     /**
      * Validates if the given variety is a valid variety based on the list of variety
      * provided by the WineDAO service.
+     * Used by TableViewController to validate search and filter criteria.
      *
-     * @param variety the country to validate
-     * @return the valid variety  as a string
-     * @throws InvalidParameterException if the country is invalid
+     * @param variety the variety to validate
+     * @return the valid variety as a string
+     * @throws InvalidParameterException if the variety is invalid
      */
     public String validateVariety(Object variety) throws InvalidParameterException {
         if (variety != null && !variety.toString().isBlank()) {
