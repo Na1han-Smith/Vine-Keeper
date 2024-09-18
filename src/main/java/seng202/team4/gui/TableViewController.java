@@ -288,17 +288,13 @@ public class TableViewController implements Initializable {
         parameters.add(validRegion);
         parameters.add(validVariety);
         if (!yearRange.isEmpty()) {
-            for (String year : yearRange) {
-                parameters.add(year);
-            }
+            parameters.addAll(yearRange);
         } else {
             parameters.add(null);
             parameters.add(null);
         }
         if (!priceRange.isEmpty()) {
-            for (String price : priceRange) {
-                parameters.add(price);
-            }
+            parameters.addAll(priceRange);
         } else {
             parameters.add(null);
             parameters.add(null);
