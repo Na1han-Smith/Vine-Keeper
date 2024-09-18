@@ -23,7 +23,7 @@ public class DatabaseManager {
         if (testing) {
             url = "jdbc:sqlite:./src/test/resources/DBwNoData.db";
         } else {
-            url = "jdbc:sqlite:./src/main/resources/DBwTestData.db";
+            url = "jdbc:sqlite:./DBwTestData.db";
             if (!checkDatabaseExists(url)) {
                 createDBFile();
                 resetDB();
