@@ -1,5 +1,6 @@
 package seng202.team4.unittests.repository;
 
+import io.cucumber.java.bs.A;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,18 +20,24 @@ public class LocationTest {
 
     static LocationDAO locationDAO;
     static DatabaseManager databaseManager;
-    static LocationService locationService;
 
     @BeforeAll
     public static void setup(){
         locationDAO = new LocationDAO();
         databaseManager = DatabaseManager.getInstance(true);
-        locationService = new LocationService();
     }
     @BeforeEach
     public void setupTest() {
         databaseManager.resetDB();
         databaseManager.populateDB("/sql/populateTests.sql");
+    }
+
+    @Test
+    public void testGetOne() {
+        int id = 0;
+        Location location = locationDAO.getOne(id);
+        Location target = new Location("New Zealand", "Marlborough");
+        Assertions.assertEquals(location, target);
     }
     @Test
     public void testDelete() {
@@ -42,55 +49,65 @@ public class LocationTest {
     @Test
     public void testAdd() {
         Location location = new Location("Spain", "Notexisitng");
-        boolean result = locationService.add(location);
+        boolean result = locationDAO.add(location);
         Assertions.assertTrue(result);
+        Assertions.assertEquals(location, locationDAO.getOne(15));
     }
 
     @Test
     public void testUpdateNew() {
         Location location = new Location("Spain", "Notexisitng");
-        int newID = locationService.update(14, location);
+        int newID = locationDAO.update(14, location);
         Assertions.assertEquals(15, newID);
+        Assertions.assertEquals(location, locationDAO.getOne(newID));
     }
 
     @Test
     public void testUpdateNoChange() {
         Location location = new Location("Australia", "Barossa");
-        int newID = locationService.update(9, location);
+        int newID = locationDAO.update(9, location);
         Assertions.assertEquals(9, newID);
+        Assertions.assertEquals(location, locationDAO.getOne(newID));
     }
 
     @Test
     public void testUpdateAlreadyExisting() {
         Location location = new Location("New Zealand", "Nelson");
-        int newID = locationService.update(9, location);
+        int newID = locationDAO.update(9, location);
         Assertions.assertEquals(6, newID);
+        Assertions.assertEquals(location, locationDAO.getOne(newID));
     }
 
     @Test
-    public void testGetOne() {
-        int id = 1;
-        Location location = locationService.getOne(id);
-        Assertions.assertTrue(location != null);
-    }
-    @Test
     public void testGetCountries() {
-        ArrayList<String> countries = new ArrayList<>();
-        countries.add("New Zealand");
-        countries.add("Australia");
-        countries.add("Spain");
-        ArrayList<String> result = locationService.getCountries();
+        ArrayList<String> params = new ArrayList<>();
+        params.add("Country");
+        ArrayList<Location> countries = new ArrayList<>();
+        Location nz = new Location("New Zealand", "Filler");
+        Location aus = new Location("Australia", "Filler");
+        Location spain = new Location("Spain", "Filler");
+        countries.add(nz);
+        countries.add(aus);
+        countries.add(spain);
+        List<Location> result = locationDAO.getBatch(params);
         Assertions.assertEquals(countries, result);
     }
 
     @Test
     public void testGetRegions() {
-        ArrayList<String> regions = new ArrayList<>();
-        regions.add("Margaret River");
-        regions.add("Barossa");
-        regions.add("Coonawara");
-        regions.add("Yarra Valley");
-        ArrayList<String> result = locationService.getRegions("Australia");
+        List<String> params = new ArrayList<>();
+        params.add("Region");
+        params.add("Australia");
+        ArrayList<Location> regions = new ArrayList<>();
+        Location mag = new Location("Australia", "Margaret River");
+        Location bar = new Location("Australia", "Barossa");
+        Location con = new Location("Australia", "Coonawara");
+        Location yar = new Location("Australia", "Yarra Valley");
+        regions.add(mag);
+        regions.add(bar);
+        regions.add(con);
+        regions.add(yar);
+        List<Location> result = locationDAO.getBatch(params);
         Assertions.assertEquals(regions, result);
     }
 }
