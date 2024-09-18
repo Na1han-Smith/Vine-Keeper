@@ -74,6 +74,10 @@ dependencies {
 
     // https://mvnrepository.com/artifact/org.mockito/mockito-core
     testImplementation 'org.mockito:mockito-core:5.4.0'
+
+    // https://mvnrepository.com/artifact/org.xerial/sqlite-jdbc
+    implementation 'org.xerial:sqlite-jdbc:3.39.2.1'
+
 }
 
 application {
@@ -92,7 +96,6 @@ test {
     filter {
         includeTestsMatching "seng202.team4.unittests.*"
     }
-
     finalizedBy jacocoTestReport
 }
 
@@ -144,3 +147,5 @@ jacocoTestReport {
         html.destination file("${buildDir}/reports/tests/coverage/")
     }
 }
+
+jacocoTestReport.dependsOn startScripts

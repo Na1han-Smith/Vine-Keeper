@@ -3,6 +3,9 @@
 *.iml
 *.iws
 
+# Database file
+**/DBwTestData.db
+
 # Mac
 .DS_Store
 
