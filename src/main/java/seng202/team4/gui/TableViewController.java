@@ -107,6 +107,7 @@ public class TableViewController implements Initializable {
         searchButton.setDefaultButton(true);
         setupRows();
         setupColumns();
+        checkLastBatch();
     }
 
     /**
@@ -336,6 +337,7 @@ public class TableViewController implements Initializable {
             List<String> parameters = collateParameters();
             wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
             setupRows();
+            checkLastBatch();
         } catch (InvalidParameterException e) {
             log.error("Error occurred when searching", e);
         }
@@ -367,6 +369,7 @@ public class TableViewController implements Initializable {
         wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
         setupRows();
         // execute query with collated parameters
+        checkLastBatch();
     }
 
     /**
@@ -383,5 +386,25 @@ public class TableViewController implements Initializable {
         wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
         setupRows();
         // execute query with collated parameters
+        checkLastBatch();
+    }
+
+    /**
+     * If the table displays the last batch, method disables get next button,
+     * and enables it if there are more pages to view.
+     * @return true if user is on the last batch on wines, otherwise false.
+     */
+    public boolean checkLastBatch() {
+        batchNumber += 1;
+        List<String> parameters = collateParameters();
+        if (wineService.getBatch(parameters).size() != 0) {
+            getNextButton.setDisable(false);
+            batchNumber -= 1;
+            return false;  // Another page is available to view
+        } else {
+            getNextButton.setDisable(true);
+        }
+        batchNumber -= 1;
+        return true;  // User is on the last batch
     }
 }
