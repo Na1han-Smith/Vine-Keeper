@@ -294,7 +294,7 @@ public class AddEntryController {
                 awardsList,
                 scoresList,
                 tastersList,
-                "",
+                null,
                 0,
                 0);
     }

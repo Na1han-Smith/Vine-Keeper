@@ -418,9 +418,12 @@ public class WineDAO implements DAOInterface<Wine>{
             // Add to TastingNote
             String sqlTastingNote = "INSERT INTO TastingNote (note, wine_ID) VALUES (?, ?)";
             PreparedStatement stmtTastingNote = conn.prepareStatement(sqlTastingNote, Statement.RETURN_GENERATED_KEYS);
-            stmtTastingNote.setString(1, entry.getNote());
-            stmtTastingNote.setInt(2, wineID);
-            stmtTastingNote.executeUpdate();
+            if (entry.getNote() != null) {
+                stmtTastingNote.setString(1, entry.getNote());
+                stmtTastingNote.setInt(2, wineID);
+                stmtTastingNote.executeUpdate();
+            }
+
             conn.commit();
 
             // If at least one row was inserted, returns true
@@ -468,6 +471,7 @@ public class WineDAO implements DAOInterface<Wine>{
         String checkRemaining = "SELECT COUNT(*) FROM main.WineTable WHERE LocID=?";
         String deleteFromLocationTable = "DELETE FROM Location WHERE LocID=?";
         String deleteFromWineAwardsTable = "DELETE FROM WineAwards WHERE Wine_ID=?";
+        String deleteFromTastingNotesTable = "DELETE FROM TastingNote WHERE Wine_ID=?";
 
         // Try to connect to the DB
         try (Connection conn = manager.connect()) {
@@ -510,6 +514,11 @@ public class WineDAO implements DAOInterface<Wine>{
             try (PreparedStatement removeAwardsPstmt = conn.prepareStatement(deleteFromWineAwardsTable)) {
                 removeAwardsPstmt.setInt(1, id);
                 removeAwardsPstmt.executeUpdate();
+            }
+
+            try (PreparedStatement removeNotePstmt = conn.prepareStatement(deleteFromTastingNotesTable)) {
+                removeNotePstmt.setInt(1, id);
+                removeNotePstmt.executeUpdate();
             }
 
             return true;
