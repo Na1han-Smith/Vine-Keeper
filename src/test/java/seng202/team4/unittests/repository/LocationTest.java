@@ -43,7 +43,7 @@ public class LocationTest {
     public void testDelete() {
         int id = 5;
         boolean result = locationDAO.delete(id);
-        assertTrue(result);
+        Assertions.assertTrue(result);
     }
 
     @Test

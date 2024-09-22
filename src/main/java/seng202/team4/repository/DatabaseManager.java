@@ -23,7 +23,7 @@ public class DatabaseManager {
         if (testing) {
             url = "jdbc:sqlite:./src/test/resources/DBwNoData.db";
         } else {
-            url = "jdbc:sqlite:./src/main/resources/DBwTestData.db";
+            url = "jdbc:sqlite:./DBwTestData.db";
             if (!checkDatabaseExists(url)) {
                 createDBFile();
                 resetDB();
@@ -102,6 +102,7 @@ public class DatabaseManager {
             log.error("Error populating test database", e);
         }
     }
+
     /**
      * Executes SQL statements read from an input stream.
      *
@@ -122,7 +123,6 @@ public class DatabaseManager {
                     if (line.isEmpty() || line.startsWith("--")) {
                         continue;  // Skip empty lines or comments
                     }
-
                     exeStatement.append(line);
                     if (line.endsWith(";")) {
                         statement.addBatch(exeStatement.toString());
@@ -136,7 +136,6 @@ public class DatabaseManager {
                         }
                     }
                 }
-
                 if (statementsExecuted > 0) {
                     statement.executeBatch();
                     conn.commit();

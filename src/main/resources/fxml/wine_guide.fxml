@@ -4,7 +4,6 @@
 <?import javafx.scene.control.Accordion?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
-<?import javafx.scene.control.TitledPane?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
@@ -36,7 +35,7 @@
                                  <Font name="System Bold" size="24.0" />
                               </font>
                            </Text>
-                           <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce non convallis ipsum. Nulla vitae ligula sem. Integer porta, risus ac feugiat aliquam, turpis dui laoreet quam, in finibus ipsum augue id quam. Proin leo arcu, lacinia sit amet turpis quis, porta dignissim tortor. Nulla scelerisque sollicitudin lacus, eget placerat lorem ullamcorper eget. Ut rutrum ante dignissim, bibendum lorem et, varius nibh. Duis porttitor pharetra aliquam. Phasellus scelerisque odio et metus tincidunt porta. Nam varius nibh eget commodo interdum. Cras porttitor scelerisque malesuada. Nullam eget efficitur nisi. Ut sed commodo nisi, vitae pharetra erat. Donec tincidunt bibendum nunc, a dapibus dolor. Morbi nec iaculis arcu. " textAlignment="JUSTIFY" wrappingWidth="800.0" />
+                           <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Whether wine is your second language or you’re just getting started, this page will give you all the resources you need to explore the world of wine. Find out how to read wine labels, dive into the different types of wine, and explore the many popular wine regions in our database." textAlignment="JUSTIFY" wrappingWidth="800.0" />
                            <HBox prefHeight="100.0" prefWidth="200.0" spacing="60.0">
                               <VBox prefHeight="200.0" prefWidth="100.0" spacing="20.0">
                                  <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Reading Wine Labels" textAlignment="JUSTIFY" wrappingWidth="220.0">
@@ -44,7 +43,7 @@
                                        <Font name="System Bold" size="18.0" />
                                     </font>
                                  </Text>
-                                 <Text layoutX="10.0" layoutY="22.0" strokeType="OUTSIDE" strokeWidth="0.0" text=" Quisque ut dolor et eros tincidunt bibendum. Vivamus mi ligula, dignissim a pellentesque ac, interdum sit amet nisi. Suspendisse commodo nisl sed fermentum consequat." textAlignment="JUSTIFY" wrappingWidth="220.0" />
+                                 <Text layoutX="10.0" layoutY="22.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Wine labels will give you four essential pieces of information: the brand or winery (where the wine was produced), the country and/or region it was produced in, the grape variety (e.g. Pinot Noir or Chardonnay), and the vintage (when the grapes were harvested)." textAlignment="JUSTIFY" wrappingWidth="220.0" />
                               </VBox>
                               <VBox prefHeight="200.0" prefWidth="100.0" spacing="20.0">
                                  <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Types of Wine" textAlignment="JUSTIFY" wrappingWidth="220.0">
@@ -52,15 +51,15 @@
                                        <Font name="System Bold" size="18.0" />
                                     </font>
                                  </Text>
-                                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text=" Quisque ut dolor et eros tincidunt bibendum. Vivamus mi ligula, dignissim a pellentesque ac, interdum sit amet nisi. Suspendisse commodo nisl sed fermentum consequat." textAlignment="JUSTIFY" wrappingWidth="220.0" />
+                                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Wines can be categorised into white wines and red wines. When producing wine wines, the grapes are skinned before fermentation, which results in a clear juice. However, in red wines, the grape skins remain in contact with the fermenting juice, which gives the wine its characteristic flavour. " textAlignment="JUSTIFY" wrappingWidth="220.0" />
                               </VBox>
                               <VBox prefHeight="200.0" prefWidth="100.0" spacing="20.0">
-                                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Wine Regions" textAlignment="JUSTIFY" wrappingWidth="220.0">
+                                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="NZ Wine Regions" textAlignment="JUSTIFY" wrappingWidth="220.0">
                                     <font>
                                        <Font name="System Bold" size="18.0" />
                                     </font>
                                  </Text>
-                                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text=" Quisque ut dolor et eros tincidunt bibendum. Vivamus mi ligula, dignissim a pellentesque ac, interdum sit amet nisi. Suspendisse commodo nisl sed fermentum consequat." textAlignment="JUSTIFY" wrappingWidth="220.0" />
+                                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Although small, New Zealand has a globally renowned wine industry. NZ’s Sauvignon Blanc is so popular that it has become a wine style known globally. Locally produced Pinot Noir, Chardonnay and Riesling are becoming increasingly popular due to the high production quality." textAlignment="JUSTIFY" wrappingWidth="220.0" />
                               </VBox>
                            </HBox>
                         </VBox>
@@ -87,8 +86,8 @@
                                  <Font name="System Bold" size="24.0" />
                               </font>
                            </Text>
-                           <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Pellentesque auctor auctor hendrerit. Curabitur eu sollicitudin tortor. Curabitur quis nibh eros. Maecenas placerat ullamcorper urna, ac maximus turpis. Ut imperdiet est et mattis gravida. Fusce accumsan sagittis sem, sed pellentesque eros mattis ut. Interdum et malesuada fames ac ante ipsum primis in faucibus. Donec et ligula eu mauris cursus hendrerit. Nulla at ex accumsan neque rutrum ultrices. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla libero odio, ullamcorper ac eros eget, luctus laoreet ipsum. Aenean malesuada elit metus, eu lacinia augue fermentum a. Interdum et malesuada fames ac ante ipsum primis in faucibus. In scelerisque porttitor sem sit amet finibus. Sed lobortis, turpis eu pharetra sollicitudin, urna nisl molestie massa, a scelerisque lacus elit scelerisque augue. " wrappingWidth="600.0" />
-                           <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Pellentesque auctor auctor hendrerit. Curabitur eu sollicitudin tortor. Curabitur quis nibh eros. Maecenas placerat ullamcorper urna, ac maximus turpis. Ut imperdiet est et mattis gravida. Fusce accumsan sagittis sem, sed pellentesque eros mattis ut. Interdum et malesuada fames ac ante ipsum primis in faucibus. Donec et ligula eu mauris cursus hendrerit. Nulla at ex accumsan neque rutrum ultrices. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla libero odio, ullamcorper ac eros eget, luctus laoreet ipsum. Aenean malesuada elit metus, eu lacinia augue fermentum a. Interdum et malesuada fames ac ante ipsum primis in faucibus. In scelerisque porttitor sem sit amet finibus. Sed lobortis, turpis eu pharetra sollicitudin, urna nisl molestie massa, a scelerisque lacus elit scelerisque augue. " wrappingWidth="600.0" />
+                           <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Flying in soon!" wrappingWidth="600.0" />
+                           <Text strokeType="OUTSIDE" strokeWidth="0.0" wrappingWidth="600.0" />
                         </VBox>
                      </TextFlow>
                   </center>
@@ -104,7 +103,7 @@
                         <padding>
                            <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
                         </padding>
-                        <VBox prefHeight="100.0" prefWidth="900.0" spacing="20.0">
+                        <VBox prefHeight="49.0" prefWidth="900.0" spacing="20.0">
                            <padding>
                               <Insets left="40.0" />
                            </padding>
@@ -113,27 +112,9 @@
                                  <Font name="System Bold" size="24.0" />
                               </font>
                            </Text>
+                           <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Flying in soon!" />
                            <Accordion />
                            <Accordion />
-                           <Accordion>
-                              <panes>
-                                 <TitledPane animated="false" text="White Wine">
-                                    <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
-                                       <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Vivamus eleifend felis purus, quis sagittis nunc rhoncus at. Nulla dui felis, cursus ac risus sit amet, aliquet convallis dui. Vestibulum tempus semper mollis. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Pellentesque porta maximus laoreet. Aliquam faucibus quis magna et dignissim. Duis sollicitudin lacus sed tortor sollicitudin, eget fringilla risus sodales. Nunc dictum lectus congue fringilla sodales. Etiam scelerisque lobortis laoreet. Maecenas ultrices tortor et sapien commodo, vitae tristique augue ornare. Nullam suscipit neque interdum faucibus dictum. Praesent bibendum metus in molestie finibus. Etiam finibus lorem eu diam gravida convallis. Morbi vitae suscipit quam. Sed laoreet risus at sapien auctor scelerisque. Sed felis odio, cursus eget dolor eu, semper rhoncus risus. " wrappingWidth="600.0" />
-                                    </AnchorPane>
-                                 </TitledPane>
-                                 <TitledPane animated="false" text="Red Wine">
-                                    <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
-                                       <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Vivamus eleifend felis purus, quis sagittis nunc rhoncus at. Nulla dui felis, cursus ac risus sit amet, aliquet convallis dui. Vestibulum tempus semper mollis. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Pellentesque porta maximus laoreet. Aliquam faucibus quis magna et dignissim. Duis sollicitudin lacus sed tortor sollicitudin, eget fringilla risus sodales. Nunc dictum lectus congue fringilla sodales. Etiam scelerisque lobortis laoreet. Maecenas ultrices tortor et sapien commodo, vitae tristique augue ornare. Nullam suscipit neque interdum faucibus dictum. Praesent bibendum metus in molestie finibus. Etiam finibus lorem eu diam gravida convallis. Morbi vitae suscipit quam. Sed laoreet risus at sapien auctor scelerisque. Sed felis odio, cursus eget dolor eu, semper rhoncus risus. " wrappingWidth="600.0" />
-                                    </AnchorPane>
-                                 </TitledPane>
-                                 <TitledPane animated="false" text="Rosé Wine">
-                                    <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
-                                       <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Vivamus eleifend felis purus, quis sagittis nunc rhoncus at. Nulla dui felis, cursus ac risus sit amet, aliquet convallis dui. Vestibulum tempus semper mollis. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Pellentesque porta maximus laoreet. Aliquam faucibus quis magna et dignissim. Duis sollicitudin lacus sed tortor sollicitudin, eget fringilla risus sodales. Nunc dictum lectus congue fringilla sodales. Etiam scelerisque lobortis laoreet. Maecenas ultrices tortor et sapien commodo, vitae tristique augue ornare. Nullam suscipit neque interdum faucibus dictum. Praesent bibendum metus in molestie finibus. Etiam finibus lorem eu diam gravida convallis. Morbi vitae suscipit quam. Sed laoreet risus at sapien auctor scelerisque. Sed felis odio, cursus eget dolor eu, semper rhoncus risus. " wrappingWidth="600.0" />
-                                    </AnchorPane>
-                                 </TitledPane>
-                              </panes>
-                           </Accordion>
                         </VBox>
                      </TextFlow>
                   </center>

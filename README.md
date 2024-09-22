@@ -30,7 +30,7 @@ would like more information about please reach out to the tutors.
 ## Importing Project (Using IntelliJ)
 IntelliJ has built-in support for Gradle. To import your project:
 
-- Launch IntelliJ and choose `Open` from the start up window.
+- Launch IntelliJ and choose `Open` from the start-up window.
 - Select the project and click open
 - At this point in the bottom right notifications you may be prompted to 'load gradle scripts', If so, click load
 

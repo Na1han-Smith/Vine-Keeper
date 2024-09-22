@@ -10,7 +10,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * An implementation of the DAOInterface designed to access and manipulate database information related to a country region pair
+ * An implementation of the DAOInterface designed to access and
+ * manipulate database information related to a country region pair.
  */
 public class LocationDAO implements DAOInterface<Location> {
     private static final Logger log = LogManager.getLogger(LocationDAO.class);
@@ -19,15 +20,14 @@ public class LocationDAO implements DAOInterface<Location> {
     /**
      * Returns either all the countries in the Location table or all the regions from a certain country
      * @param parameters List of strings where the first entry decides whether all the countries are returned or the
-     *                   regions for a country are returned. If country is what is being asked for then the second
-     *                   parameter is the country being searched for.
+     * regions for a country are returned. If country is what is being asked for then the second
+     * parameter is the country being searched for.
      * @return A list of country region pairs
      */
     @Override
     public List<Location> getBatch(List<String> parameters) {
         String sqlRegion = "SELECT Country, Region FROM Location WHERE Country=?";
         String sqlCountry = "SELECT DISTINCT Country FROM Location";
-
         String request = parameters.get(0);
         PreparedStatement pstmt;
 
@@ -38,7 +38,6 @@ public class LocationDAO implements DAOInterface<Location> {
                 pstmt = conn.prepareStatement(sqlRegion);
                 pstmt.setString(1, parameters.get(1));
             }
-
             ResultSet rs = pstmt.executeQuery();
             ArrayList<Location> locations = new ArrayList<>();
             Location location;
@@ -72,8 +71,7 @@ public class LocationDAO implements DAOInterface<Location> {
             pstmt.setInt(1, id);
             ResultSet rs = pstmt.executeQuery();
             if (rs.next()) {
-                Location location = new Location(rs.getString("Country"), rs.getString("Region"));
-                return location;
+                return new Location(rs.getString("Country"), rs.getString("Region"));
             }
         } catch (SQLException e) {
             log.error("Error occurred when adding location to location table", e);
@@ -109,7 +107,7 @@ public class LocationDAO implements DAOInterface<Location> {
      */
     @Override
     public boolean delete(int id) {
-        String sql = "DELETE FROM Locatiom WHERE LocId=?";
+        String sql = "DELETE FROM Location WHERE LocId=?";
 
         try (Connection conn = manager.connect();
             PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -135,8 +133,6 @@ public class LocationDAO implements DAOInterface<Location> {
         String deleteFromLocationTable = "DELETE FROM Location WHERE LocID=?";
 
         try (Connection conn = manager.connect()) {
-
-
             PreparedStatement pstmtMake = conn.prepareStatement(sqlMakeLocation);
             pstmtMake.setInt(1, id);
             ResultSet rsMake = pstmtMake.executeQuery();
@@ -148,7 +144,6 @@ public class LocationDAO implements DAOInterface<Location> {
                     return id;
                 } else {
                     int locID = updateNew(conn, entry.getCountry(), entry.getRegion());
-
                     boolean hasRemainingEntries;
                     try (PreparedStatement checkPstmt = conn.prepareStatement(checkRemaining)) {
                         checkPstmt.setInt(1,id);
@@ -156,7 +151,6 @@ public class LocationDAO implements DAOInterface<Location> {
                             hasRemainingEntries = rs.getLong(1) > 0;
                         }
                     }
-
                     // If no Remaining Entries, remove LocID from the Location Table
                     if (!hasRemainingEntries) {
                         try (PreparedStatement removeLocationPstmt = conn.prepareStatement(deleteFromLocationTable)) {
@@ -164,7 +158,6 @@ public class LocationDAO implements DAOInterface<Location> {
                             removeLocationPstmt.executeUpdate();
                         }
                     }
-
                     return locID;
                 }
             }
@@ -194,10 +187,8 @@ public class LocationDAO implements DAOInterface<Location> {
                 }
             }
         }
-
         int locId = -1;
         conn.setAutoCommit(false);
-
         try (PreparedStatement pstmtAddEntry = conn.prepareStatement(sqlAddEntry, Statement.RETURN_GENERATED_KEYS)) {
             pstmtAddEntry.setString(1, country);
             pstmtAddEntry.setString(2, region);
@@ -216,10 +207,6 @@ public class LocationDAO implements DAOInterface<Location> {
         }
         conn.commit();
 
-        if (locId != -1) {
-            return locId;
-        }
-
-        return -1;
+        return locId;
     }
 }

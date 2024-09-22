@@ -3,8 +3,8 @@ package seng202.team4.models;
 import java.util.Objects;
 
 public class Location {
-    private String country;
-    private String region;
+    private final String country;
+    private final String region;
 
     /**
      * Constructor for creating a wine object

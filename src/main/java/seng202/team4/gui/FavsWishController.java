@@ -2,7 +2,6 @@ package seng202.team4.gui;
 
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -13,12 +12,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.text.Text;
 import seng202.team4.models.Wine;
 import seng202.team4.services.WineService;
-
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
-
 
 public class FavsWishController {
 
@@ -46,6 +40,15 @@ public class FavsWishController {
     private TableColumn<Wine, String> ScoreCol;
     private MainPageController mainPageController;
 
+
+    /**
+     * This method updates the window title and the displayed list of wines depending on whether
+     * the isFavourites parameter is true or false. It retrieves the appropriate
+     * list of wines from the WineService and updates the user interface elements such as
+     * the window label, number of wines label, and the table columns and rows.
+     * @param mainPageController the instance for the main controller
+     * @param isFavourites boolean for deciding favourites or wishlist
+     */
     @FXML
     public void setIsFavourites(MainPageController mainPageController, Boolean isFavourites) {
         this.mainPageController = mainPageController;
@@ -60,14 +63,19 @@ public class FavsWishController {
             wines = wineService.getWishlist();
             windowTitle = "Wishlist";
         }
-
         windowLabel.setText(windowTitle);
         setupColumns();
         setupRows(wines);
-
         numFavsWishLabel.setText(String.valueOf(wines.size()));
     }
 
+    /**
+     * Configures the rows of the table view to handle mouse click events and populates the table with the given list of wines.
+     * This method sets a custom row factory for the TableView that listens for double-click events on rows.
+     * When a row is double-clicked, the method retrieves the corresponding Wine object and updates
+     * the main page controller to display detailed information about the selected wine. It also hides the options
+     * bar and navigates to the individual wine view.
+     */
     private void setupRows(List<Wine> wines) {
         mainTableView.setRowFactory(tv -> {
             TableRow<Wine> row = new TableRow<>();
@@ -81,12 +89,19 @@ public class FavsWishController {
             });
             return row;
         });
-
         ObservableList<Wine> addWines = FXCollections.observableArrayList(wines);
-
         mainTableView.setItems(addWines);
     }
 
+
+    /**
+     * Configures the columns of the table view to display wine properties.
+     * This method sets up the table columns to display various attributes of Wine objects, including
+     * name, winery, variety, vintage, country, region, price, and score. Each column is configured to use
+     * a specific property from the Wine class, and the columns are made non-resizable and non-reorder-able.
+     * The price column displays the price formatted to two decimal places, and the score column displays the highest
+     * score from a list of scores or "N/A" if the list is empty or contains only zero.
+     */
     private void setupColumns() {
         NameCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("name"));
         NameCol.setResizable(false);
@@ -117,7 +132,7 @@ public class FavsWishController {
             if (wines.getValue().getPrice() != 0) {
                 price = String.format("%.2f", wines.getValue().getPrice());
             }
-            return (ObservableValue<String>) new SimpleObjectProperty<String>(price);
+            return new SimpleObjectProperty<String>(price);
         });
         PriceCol.setResizable(false);
         PriceCol.setReorderable(false);

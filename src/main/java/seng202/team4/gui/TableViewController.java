@@ -74,7 +74,6 @@ public class TableViewController implements Initializable {
     @FXML
     private TableColumn<Wine, String> PriceCol;
     @FXML
-
     private TableColumn<Wine, String> ScoreCol;
     private MainPageController mainPageController;
     private WineService wineService;
@@ -84,6 +83,16 @@ public class TableViewController implements Initializable {
     private final ObservableList<String> sortByOptions = FXCollections.observableArrayList("None", "Vintage", "Price", "Score");
     private  ObservableList<Wine> wines;
 
+    /**
+     * Initializes the controller class. This method is called automatically after the FXML file has been loaded.
+     * It sets up the services required for the table view, initializes the UI components, and configures the state of
+     * various controls. This includes disabling the "Get Previous" button and region dropdown, setting up the sort
+     * options, applying price formatters, and populating the wine list with the initial batch of wines based on
+     * the collated parameters. Additionally, it marks the search button as the default button and configures the rows
+     * and columns of the table view.
+     * @param url The URL location of the FXML file that was loaded.
+     * @param resourceBundle The resource bundle used to localize the FXML file.
+     */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         tableViewService = new TableViewService(new LocationService(), new WineService());
@@ -94,13 +103,11 @@ public class TableViewController implements Initializable {
         sortByDropdown.setItems(sortByOptions);
         addPriceFormatters();
         setFilteredLists();
-
         wines = FXCollections.observableArrayList(wineService.getBatch(collateParameters()));
-
         searchButton.setDefaultButton(true);
-
         setupRows();
         setupColumns();
+        checkLastBatch();
     }
 
     /**
@@ -125,11 +132,9 @@ public class TableViewController implements Initializable {
             }
             return null; // Reject invalid input
         };
-
         // Create text formatters using the price filter
         TextFormatter<String> priceMinTextFormatter = new TextFormatter<>(priceFilter);
         TextFormatter<String> priceMaxTextFormatter = new TextFormatter<>(priceFilter);
-
         // Set the text formatters to the respective text fields
         priceMinField.setTextFormatter(priceMinTextFormatter);
         priceMaxField.setTextFormatter(priceMaxTextFormatter);
@@ -143,7 +148,6 @@ public class TableViewController implements Initializable {
         FilteredList<String> filteredCountries = new FilteredList<String>(countries);
         countryDropdown.getEditor().textProperty().addListener(new InputFilterController(countryDropdown, filteredCountries));
         countryDropdown.setItems(filteredCountries);
-
         countryDropdown.setOnAction(event -> {
             try {
                 tableViewService.validateCountry(countryDropdown.getValue());
@@ -151,14 +155,11 @@ public class TableViewController implements Initializable {
             } catch (InvalidParameterException e) {
                 regionDropdown.setDisable(true);
             }
-
-
             ObservableList<String> regions = FXCollections.observableArrayList(locationService.getRegions(countryDropdown.getEditor().getText()));
             FilteredList<String> filteredRegions = new FilteredList<String>(regions);
             regionDropdown.getEditor().textProperty().addListener(new InputFilterController(regionDropdown, filteredRegions));
             regionDropdown.setItems(filteredRegions);
         });
-
         ObservableList<String> wineVarieties = FXCollections.observableArrayList(wineService.getVarieties());
         FilteredList<String> filteredVarieties = new FilteredList<String>(wineVarieties);
         varietyDropdown.getEditor().textProperty().addListener(new InputFilterController(varietyDropdown, filteredVarieties));
@@ -189,9 +190,7 @@ public class TableViewController implements Initializable {
             });
             return row;
         });
-
         mainTableView.setItems(wines);
-
     }
 
     /**
@@ -231,7 +230,6 @@ public class TableViewController implements Initializable {
         });
         PriceCol.setResizable(false);
         PriceCol.setReorderable(false);
-
         ScoreCol.setCellValueFactory(wines ->{
             List<Integer> scores = wines.getValue().getScores();
             if (scores.isEmpty()) {
@@ -246,9 +244,7 @@ public class TableViewController implements Initializable {
 
     /**
      * Collects and validates parameters from various UI fields.
-     * <p>
      * Throws {@link InvalidParameterException} if any validation fails,
-     * </p>
      * @return A {@code List<String>} of valid parameters.
      * @throws InvalidParameterException If validation fails.
      */
@@ -269,7 +265,6 @@ public class TableViewController implements Initializable {
         String validVariety;
         List<String> yearRange;
         List<String> priceRange;
-
         try {
             parameters.add(String.valueOf(batchNumber));
             if (!searchField.getText().isBlank()) {
@@ -289,35 +284,26 @@ public class TableViewController implements Initializable {
             errorLabel.setText(e.getMessage());
            throw new InvalidParameterException(e.getMessage());
         }
-
         parameters.add(validCountry);
         parameters.add(validRegion);
         parameters.add(validVariety);
-
         if (!yearRange.isEmpty()) {
-            for (String year : yearRange) {
-                parameters.add(year);
-            }
+            parameters.addAll(yearRange);
         } else {
             parameters.add(null);
             parameters.add(null);
         }
-
         if (!priceRange.isEmpty()) {
-            for (String price : priceRange) {
-                parameters.add(price);
-            }
+            parameters.addAll(priceRange);
         } else {
             parameters.add(null);
             parameters.add(null);
         }
-
         if (sortOption != null && sortOption.toString() != "None") {
             parameters.add(sortOption.toString());
         } else {
             parameters.add(null);
         }
-
         return parameters;
     }
 
@@ -330,14 +316,24 @@ public class TableViewController implements Initializable {
         mainPageController.launchAddEntryPage();
     }
     @FXML
-    public void onUploadSourcePressed() {}
+    public void onUploadSourcePressed() {
+        // Not implemented for deliverable 2.
+    }
 
+    /**
+     * Handles the action event when the "Search" button is pressed.
+
+     * This method collates the necessary parameters for searching the wine data and retrieves the matching batch of wines
+     * using the {@link WineService}. The retrieved wines are displayed by setting up the rows in the UI. If an error
+     * occurs during the search due to invalid parameters, an error message is logged.
+     * @param actionEvent The action event triggered by the user pressing the "Search" button.
+     */
     public void onSearchPressed(ActionEvent actionEvent) {
         try {
             List<String> parameters = collateParameters();
             wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
             setupRows();
-
+            checkLastBatch();
         } catch (InvalidParameterException e) {
             log.error("Error occurred when searching", e);
         }
@@ -355,23 +351,56 @@ public class TableViewController implements Initializable {
         setupRows();
     }
 
+    /**
+     * Handles the action event when the "Get Previous" button is pressed.
+     * This method decrements the batch number and updates the state of the "Get Previous" button based on the new
+     * batch number. It then collates the necessary parameters for querying the wine data and retrieves the previous
+     * batch of wines using the {@link WineService}. The retrieved wines are displayed by setting up the rows in the UI.
+     * @param actionEvent The action event triggered by the user pressing the "Get Previous" button.
+     */
     public void onGetPreviousPressed(ActionEvent actionEvent) {
         batchNumber -= 1;
         getPreviousButton.setDisable(batchNumber == 0);
         List<String> parameters = collateParameters();
-        System.out.println(parameters);
         wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
         setupRows();
         // execute query with collated parameters
+        checkLastBatch();
     }
 
+    /**
+     * Handles the action event when the "Get Next" button is pressed.
+     * This method increments the batch number and updates the state of the "Get Previous" button based on the new
+     * batch number. It then collates the necessary parameters for querying the wine data and retrieves the next batch
+     * of wines using the WineService. The retrieved wines are displayed by setting up the rows in the UI.
+     * @param actionEvent The action event triggered by the user pressing the "Get Next" button.
+     */
     public void onGetNextPressed(ActionEvent actionEvent) {
         batchNumber += 1;
         getPreviousButton.setDisable(batchNumber == 0);
         List<String> parameters = collateParameters();
-        System.out.println(parameters);
         wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
         setupRows();
         // execute query with collated parameters
+        checkLastBatch();
+    }
+
+    /**
+     * If the table displays the last batch, method disables get next button,
+     * and enables it if there are more pages to view.
+     * @return true if user is on the last batch on wines, otherwise false.
+     */
+    public boolean checkLastBatch() {
+        batchNumber += 1;
+        List<String> parameters = collateParameters();
+        if (wineService.getBatch(parameters).size() != 0) {
+            getNextButton.setDisable(false);
+            batchNumber -= 1;
+            return false;  // Another page is available to view
+        } else {
+            getNextButton.setDisable(true);
+        }
+        batchNumber -= 1;
+        return true;  // User is on the last batch
     }
 }

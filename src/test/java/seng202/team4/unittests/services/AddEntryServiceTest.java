@@ -8,6 +8,18 @@ import seng202.team4.services.AddEntryService;
 public class AddEntryServiceTest {
 
     @Test
+    public void testValidCountry() {
+        String country = "New Zealand";
+        Assertions.assertTrue(AddEntryService.validCountry(country));
+    }
+
+    @Test
+    public void testInvalidCountry() {
+        String country = "Outer Space";
+        Assertions.assertFalse(AddEntryService.validCountry(country));
+    }
+
+    @Test
     public void testValidNameWithLettersAndSpace() {
         String field = "Tannin Wines";
         Assertions.assertFalse(AddEntryService.nameError(field));
@@ -33,7 +45,7 @@ public class AddEntryServiceTest {
 
     @Test
     public void testInvalidStringTooLong() {
-        String field = "A very long name indeed";
+        String field = "This is a very long string about wine and i need more characters for the test to fail";
         Assertions.assertTrue(AddEntryService.nameError(field));
     }
 

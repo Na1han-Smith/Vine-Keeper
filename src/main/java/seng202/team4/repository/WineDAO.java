@@ -1,12 +1,11 @@
 package seng202.team4.repository;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.message.ParameterizedMessage;
 import org.apache.logging.log4j.message.ParameterizedMessage;
 import seng202.team4.models.Location;
 import org.jetbrains.annotations.NotNull;
 import seng202.team4.models.Wine;
-
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -48,13 +47,13 @@ public class WineDAO implements DAOInterface<Wine>{
         }
         return null;
     }
+
     /**
      *
      * @param rs ResultSet containing results of the query called from getBatch()
      * @return List of Wine objects created from tuples returned by the query
-     * @throws SQLException
      */
-    private List<Wine> getWinesFromResultSet(ResultSet rs) throws SQLException {
+    private List<Wine> getWinesFromResultSet(ResultSet rs) {
         // Create a Wine object for each tuple returned by the query
         List<Wine> wines = new ArrayList<>();
         try (Connection conn = manager.connect()){
@@ -75,9 +74,11 @@ public class WineDAO implements DAOInterface<Wine>{
                 // Get lists of awards, scores, tasters, by searching for Wine_ID in their respective tables
                 String awardsQuery = "SELECT * FROM WineAwards WHERE Wine_ID = ?"; // Gets WineID, Award
                 String tasterScoreQuery = "SELECT * FROM JudgedBy WHERE WineID = ?"; // Gets WineID, Score, Taster_ID
+                String tasterNameQuery = "SELECT TName FROM TASTER WHERE Taster_ID=?";
 
                 PreparedStatement stmtAwards = conn.prepareStatement(awardsQuery);
                 PreparedStatement stmtTasterScore = conn.prepareStatement(tasterScoreQuery);
+                PreparedStatement stmtTasterName = conn.prepareStatement(tasterNameQuery);
 
                 stmtAwards.setInt(1, id);
                 stmtTasterScore.setInt(1, id);
@@ -93,7 +94,12 @@ public class WineDAO implements DAOInterface<Wine>{
                 }
                 while (rsTasterScore.next()) {
                     scores.add(rsTasterScore.getInt("Score"));
-                    tasters.add(rsTasterScore.getString("Taster_ID"));
+                    int tasterId = rsTasterScore.getInt("Taster_ID");
+                    stmtTasterName.setInt(1, tasterId);
+                    ResultSet rsName = stmtTasterName.executeQuery();
+                    if (rsName.next()) {
+                        tasters.add(rsName.getString("TName"));
+                    }
                 }
 
                 Wine wine = new Wine(id, name, variety, vintage, price, country, region, winery, description, awards, scores, tasters, note, wishlisted, favourited);
@@ -127,7 +133,6 @@ public class WineDAO implements DAOInterface<Wine>{
      */
     @NotNull
     private String getQuery(List<String> parameters, List<String> searchWords) {
-        List<Wine> results = new ArrayList<>();
         List<String> fields = new ArrayList<>(
                 Arrays.asList("name", "variety", "vintage", "price", "country", "region", "winery", "description", "award", "score", "tname"));
 
@@ -183,7 +188,6 @@ public class WineDAO implements DAOInterface<Wine>{
             if (firstField) {
                 query += "(";
             }
-
             for (String field : fields) {
                 if (!firstField && !newCategory) {
                     query += " OR ";
@@ -200,13 +204,12 @@ public class WineDAO implements DAOInterface<Wine>{
             query += ")";
             newCategory = true;
         }
-        Integer offset;
+        int offset;
         if (parameters.get(0) != null) {
             offset = limitAmount * Integer.parseInt(parameters.get(0));
         } else {
             offset = 0;
         }
-
         query += " LIMIT " + limitAmount + " OFFSET " + offset;
         return query;
     }
@@ -281,7 +284,6 @@ public class WineDAO implements DAOInterface<Wine>{
                     scores.add(score);
                     tasters.add(taster);
                 }
-
             }
             // set the wines awards, tasters and scores attributes to aggregated values
             if (wine != null) {
@@ -344,8 +346,8 @@ public class WineDAO implements DAOInterface<Wine>{
             stmtWine.setString(3, entry.getVariety());
             stmtWine.setDouble(4, entry.getPrice());
             stmtWine.setString(5, entry.getWinery());
-            stmtWine.setBoolean(6, false); // Set wishlist bool
-            stmtWine.setBoolean(7, false); // Set favourite bool
+            stmtWine.setInt(6, 0); // Set wishlist bool
+            stmtWine.setInt(7, 0); // Set favourite bool
             stmtWine.setString(8, entry.getDescription());
             stmtWine.setInt(9, locID);
 
@@ -386,7 +388,7 @@ public class WineDAO implements DAOInterface<Wine>{
 
             if (tasters.size() == scores.size()) {
                 for (int i = 0; i < tasters.size(); i++) {
-                    int tasterID = -1;
+                    int tasterID;
                     stmtFindTaster.setString(1, tasters.get(i));
                     ResultSet rsTaster = stmtFindTaster.executeQuery();
 
@@ -414,10 +416,11 @@ public class WineDAO implements DAOInterface<Wine>{
             // Add to TastingNote
             String sqlTastingNote = "INSERT INTO TastingNote (note, wine_ID) VALUES (?, ?)";
             PreparedStatement stmtTastingNote = conn.prepareStatement(sqlTastingNote, Statement.RETURN_GENERATED_KEYS);
-
-            stmtTastingNote.setString(1, entry.getNote());
-            stmtTastingNote.setInt(2, wineID);
-            stmtTastingNote.executeUpdate();
+            if (entry.getNote() != null) {
+                stmtTastingNote.setString(1, entry.getNote());
+                stmtTastingNote.setInt(2, wineID);
+                stmtTastingNote.executeUpdate();
+            }
 
             conn.commit();
 
@@ -466,6 +469,7 @@ public class WineDAO implements DAOInterface<Wine>{
         String checkRemaining = "SELECT COUNT(*) FROM main.WineTable WHERE LocID=?";
         String deleteFromLocationTable = "DELETE FROM Location WHERE LocID=?";
         String deleteFromWineAwardsTable = "DELETE FROM WineAwards WHERE Wine_ID=?";
+        String deleteFromTastingNotesTable = "DELETE FROM TastingNote WHERE Wine_ID=?";
 
         // Try to connect to the DB
         try (Connection conn = manager.connect()) {
@@ -510,11 +514,15 @@ public class WineDAO implements DAOInterface<Wine>{
                 removeAwardsPstmt.executeUpdate();
             }
 
+            try (PreparedStatement removeNotePstmt = conn.prepareStatement(deleteFromTastingNotesTable)) {
+                removeNotePstmt.setInt(1, id);
+                removeNotePstmt.executeUpdate();
+            }
+
             return true;
         } catch (SQLException e) {
             log.error(new ParameterizedMessage("Error occurred while deleting wine record with {} ", id, e));
         }
-
         return false;
     }
 
@@ -620,7 +628,7 @@ public class WineDAO implements DAOInterface<Wine>{
             }
 
             // Set parameters for TastingNotes
-            int rowsAffectedTastingNotes = 0;
+            int rowsAffectedTastingNotes;
             pstmtCheckTatstingNotes.setInt(1, id);
             ResultSet rsCheck = pstmtCheckTatstingNotes.executeQuery();
             if (rsCheck.next()) {
@@ -662,7 +670,6 @@ public class WineDAO implements DAOInterface<Wine>{
             }
             int totalRowsAffected = rowsAffectedWineTable + rowsAffectedWineAwards + rowsAffectedTastingNotes + rowsAffectedTaster + rowsAffectedJudgedBy;
             return totalRowsAffected > 0 ? 0 : 1; // Return 0 for success if at least one row was updated
-
         } catch (SQLException e) {
             log.error(new ParameterizedMessage("Error occurred while updating wine record with ID " + id, e));
             return 1; // Return 1 for error
@@ -677,7 +684,6 @@ public class WineDAO implements DAOInterface<Wine>{
      * @param parameters A string that specifies the attribute to query ("Variety",
      *                   "Price", or "Vintage").
      * @return A list of unique attributes of type <T>, or `null` if an error occurs.
-     * @throws SQLException If an SQL error occurs during the query.
      * @throws ClassCastException If a type mismatch occurs while casting the result.
      */
     public <T> List<T> getUniqueAttributes(String parameters) {
@@ -685,13 +691,11 @@ public class WineDAO implements DAOInterface<Wine>{
         String sqlVintage = "SELECT DISTINCT Vintage FROM WineTable";
         String sqlPrice = "SELECT DISTINCT Price FROM WineTable";
 
-        String request = parameters;
         PreparedStatement pstmt;
-
         try (Connection conn = manager.connect()) {
-            if (Objects.equals(request, "Variety")) {
+            if (Objects.equals(parameters, "Variety")) {
                 pstmt = conn.prepareStatement(sqlVariety);
-            } else if (Objects.equals(request, "Price")) {
+            } else if (Objects.equals(parameters, "Price")) {
                 pstmt = conn.prepareStatement(sqlPrice);
             } else {
                 pstmt = conn.prepareStatement(sqlVintage);
@@ -699,12 +703,11 @@ public class WineDAO implements DAOInterface<Wine>{
 
             ResultSet rs = pstmt.executeQuery();
             List<T> attributes = new ArrayList<>();
-
             while (rs.next()) {
                 Object value;
-                if (Objects.equals(request, "Variety")) {
+                if (Objects.equals(parameters, "Variety")) {
                     value = rs.getString("Variety");
-                } else if (Objects.equals(request, "Price")) {
+                } else if (Objects.equals(parameters, "Price")) {
                     value = rs.getDouble("Price");
                 } else {
                     value = rs.getInt("Vintage");
@@ -749,10 +752,20 @@ public class WineDAO implements DAOInterface<Wine>{
             return null;
         }
     }
+
+    /**
+     * Retrieves a list of Wine objects that are either favourited or wishlisted based on the specified parameter.
+     * This method executes a SQL query to retrieve the IDs of wines that are marked as either favourited or wishlisted
+     * in the database, depending on the value of the parameter. It then fetches the Wine objects associated with these
+     * IDs and returns them in a list.
+     * @param paramter a String that determines whether to retrieve favourited or wishlisted wines.
+     * Must be either "Favourites" or "Wishlist".
+     * @return a list of Wine objects that are either favourited or wishlisted, or null if an error occurs
+     * during the database query.
+     */
     public List<Wine> getFaveWish(String paramter) {
         String sqlFaves = "SELECT ID FROM WineTable WHERE Favourited=?";
         String sqlWish = "SELECT ID FROM WineTable WHERE Wishlisted=?";
-
         List<Integer> ids = new ArrayList<>();
         ResultSet rs;
 
@@ -766,22 +779,17 @@ public class WineDAO implements DAOInterface<Wine>{
                 pstmt.setInt(1, 1);
                 rs = pstmt.executeQuery();
             }
-
             while (rs.next()) {
                 ids.add(rs.getInt("ID"));
             }
-
         } catch (SQLException e) {
             log.error("Error occurred while getting wine ids for favourites or wishlist " + e);
             return null;
         }
-
         List<Wine> wines = new ArrayList<>();
-
         for (int id: ids) {
             wines.add(getOne(id));
         }
-
         return wines;
     }
 
@@ -793,11 +801,9 @@ public class WineDAO implements DAOInterface<Wine>{
         String sql = "SELECT Wine_ID FROM TASTINGNOTE";
 
         List<Integer> ids = new ArrayList<>();
-
         try (Connection conn = manager.connect()) {
             PreparedStatement pstmt = conn.prepareStatement(sql);
             ResultSet rs = pstmt.executeQuery();
-
             while (rs.next()) {
                 ids.add(rs.getInt("Wine_ID"));
             }
@@ -805,13 +811,11 @@ public class WineDAO implements DAOInterface<Wine>{
             log.error("Error occurred while getting wine ids for favourites or wishlist " + e);
             return null;
         }
-
         List<Wine> wines = new ArrayList<>();
 
         for (int id: ids) {
             wines.add(getOne(id));
         }
-
         return wines;
     }
 }
