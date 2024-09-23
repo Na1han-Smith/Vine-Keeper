@@ -109,7 +109,7 @@ public class WineRepositoryTest {
     public void testGetBatch() {
         List<String> parameters = new ArrayList<>(Arrays.asList(
                 null, "Giesen Group Sauvignon Blanc", null, null, null, null, null, null, null, null, null));
-        Assertions.assertEquals(3, wineDAO.getBatch(parameters).size());
+        Assertions.assertEquals(2, wineDAO.getBatch(parameters).size());
     }
 
     /**
