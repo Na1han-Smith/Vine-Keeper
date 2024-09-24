@@ -39,7 +39,7 @@ public class AddEntryService {
             return true;
         } else {
             // Compile a regex pattern that matches any non-letter character
-            Pattern p = Pattern.compile("^[A-Za-z0-9 ()]+$");
+            Pattern p = Pattern.compile("^[A-Za-z0-9 ()&]+$");
             // Create a matcher from the pattern and the text from the text field
             Matcher m = p.matcher(field);
             // Return true if any non-letter, non-number, or non-space characters are found

@@ -530,6 +530,7 @@ public class WineDAO implements DAOInterface<Wine>{
                 removeAwardsPstmt.executeUpdate();
             }
 
+            // Delete from the TastingNotes Table all notes associated with deleted wine
             try (PreparedStatement removeNotePstmt = conn.prepareStatement(deleteFromTastingNotesTable)) {
                 removeNotePstmt.setInt(1, id);
                 removeNotePstmt.executeUpdate();
