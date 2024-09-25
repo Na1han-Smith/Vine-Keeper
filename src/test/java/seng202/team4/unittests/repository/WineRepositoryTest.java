@@ -161,4 +161,9 @@ public class WineRepositoryTest {
         List<Wine> notedWines = wineDAO.getNotedWines();
         assertEquals(9, notedWines.size());
     }
+    @Test
+    public void testGetLastID() {
+        int lastID = wineDAO.getLastID();
+        assertEquals(49, lastID);
+    }
 }
