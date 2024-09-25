@@ -21,8 +21,8 @@ public class WineRepositoryTest {
      static DatabaseManager databaseManager;
     @BeforeAll
     public static void setup(){
-        wineDAO = new WineDAO();
         databaseManager = DatabaseManager.getInstance(true);
+        wineDAO = new WineDAO();
     }
     @BeforeEach
     public void setupTest() {
