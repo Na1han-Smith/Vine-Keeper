@@ -386,6 +386,21 @@ public class TableViewController implements Initializable {
     }
 
     /**
+     * Gets the filter/search parameters and then calls getBatch
+     * Call this method after a filter has been applied to update the table view
+     */
+    public void applyFilter() {
+        try {
+            List<String> parameters = collateParameters();
+            wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
+            setupRows();
+            checkLastBatch();
+        } catch (InvalidParameterException e) {
+            log.error("Error occurred when searching", e);
+        }
+    }
+
+    /**
      * If the table displays the last batch, method disables get next button,
      * and enables it if there are more pages to view.
      * @return true if user is on the last batch on wines, otherwise false.
@@ -405,24 +420,21 @@ public class TableViewController implements Initializable {
     }
 
     /**
-     * Creates action events for filters, and executes
+     * Creates action events for filters, executing applyFilters if dropdown detects a change
+     * Country also resets the Region and remaining filters so validation passes.
      */
     public void checkFilters() {
-        countryDropdown.setOnAction(event -> {applyCountryFilters();});
-        regionDropdown.setOnAction(event -> {onSearchPressed();});
-        varietyDropdown.setOnAction(event -> onSearchPressed());
-        yearMinDropdown.setOnAction(event -> onSearchPressed());
-        yearMaxDropdown.setOnAction(event -> onSearchPressed());
+        countryDropdown.setOnAction(event -> {resetFilters(); setRegionFilter(); applyFilter();});
+        regionDropdown.setOnAction(event -> {applyFilter();});
+        varietyDropdown.setOnAction(event -> applyFilter());
+        yearMinDropdown.setOnAction(event -> applyFilter());
+        yearMaxDropdown.setOnAction(event -> applyFilter());
     }
 
-    public void applyCountryFilters() {
-        regionDropdown.setDisable(true);
-        regionDropdown.setValue(null);
-        varietyDropdown.setValue(null);
-        yearMinDropdown.setValue(null);
-        yearMaxDropdown.setValue(null);
-        onSearchPressed();
-        // Get Regions for the selected Country
+    /**
+     * Sets the region filter based on the selected country and updates the dropdown box.
+     */
+    public void setRegionFilter() {
         try {
             tableViewService.validateCountry(countryDropdown.getValue());
             regionDropdown.setDisable(false);
@@ -433,5 +445,16 @@ public class TableViewController implements Initializable {
         } catch (InvalidParameterException e) {
             regionDropdown.setDisable(true);
         }
+    }
+
+    /**
+     * Resets several dropdown box filters, also setting region to disable.
+     */
+    public void resetFilters() {
+        regionDropdown.setDisable(true);
+        regionDropdown.setValue(null);
+        varietyDropdown.setValue(null);
+        yearMinDropdown.setValue(null);
+        yearMaxDropdown.setValue(null);
     }
 }
