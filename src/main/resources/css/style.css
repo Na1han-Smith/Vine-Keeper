@@ -40,3 +40,7 @@ Off white: #f7f3f3
 #optionsBar {
     -fx-background-color: #f7f3f3;
 }
+
+.combo-box .arrow-button {
+    -fx-background-color: #e6cdc4;
+}
