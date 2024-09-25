@@ -1,0 +1,42 @@
+/*
+Styling
+
+Colour palette:
+Darkest red: #290a08
+Brown: #793c33
+Baby rose: #e6cdc4
+Baby grey: #e2d9d9
+Off white: #f7f3f3
+
+*/
+.button {
+    -fx-background-color: #290a08;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+}
+
+#favouritesIconButton, #wishlistIconButton, #menuButton {
+    -fx-background-color: none;
+}
+
+#vinekeeperButton {
+    -fx-background-color: none;
+}
+
+.button:hover {
+    -fx-background-color: #793c33;
+}
+
+#headerBar {
+    -fx-background-color: #e6cdc4;
+}
+
+#pagePane {
+    -fx-background-color: #f7f3f3;
+}
+
+#optionsBar {
+    -fx-background-color: #f7f3f3;
+}
