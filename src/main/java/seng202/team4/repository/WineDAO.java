@@ -835,4 +835,22 @@ public class WineDAO implements DAOInterface<Wine>{
         }
         return wines;
     }
+
+    public int getLastID() {
+        int lastID = -1;
+        DatabaseManager manager = DatabaseManager.getInstance(false);
+        String getLastID = "SELECT MAX(ID) AS last_id FROM WineTable";
+        try (Connection conn = manager.connect()) {
+            try (PreparedStatement storePstmt = conn.prepareStatement(getLastID)) {
+                try (ResultSet rs = storePstmt.executeQuery()) {
+                    if (rs.next()) {
+                        lastID = rs.getInt("last_id");
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            log.error(new ParameterizedMessage("Error getting last ID in the DB ", e));
+        }
+        return lastID;
+    }
 }

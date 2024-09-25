@@ -23,8 +23,8 @@ public class LocationTest {
 
     @BeforeAll
     public static void setup(){
-        locationDAO = new LocationDAO();
         databaseManager = DatabaseManager.getInstance(true);
+        locationDAO = new LocationDAO();
     }
     @BeforeEach
     public void setupTest() {

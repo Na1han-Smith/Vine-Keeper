@@ -296,21 +296,7 @@ public class AddEntryController {
             price = Double.parseDouble(priceTextField.getText());
         }
 
-        DatabaseManager manager = DatabaseManager.getInstance(false);
-        String getLastID = "SELECT MAX(ID) AS last_id FROM WineTable";
-        int lastID = -1;
-        try (Connection conn = manager.connect()) {
-            try (PreparedStatement storePstmt = conn.prepareStatement(getLastID)) {
-                try (ResultSet rs = storePstmt.executeQuery()) {
-                    if (rs.next()) {
-                        lastID = rs.getInt("last_id");
-                    }
-                }
-            }
-        } catch (SQLException e) {
-                log.error(new ParameterizedMessage("Error creating wine {} ", wineNameTextField.getText(), e));
-        }
-
+        int lastID = wineService.getLastID();
 
         return new Wine(lastID + 1, wineNameTextField.getText(),
                 (String) varietyComboBox.getValue(),
