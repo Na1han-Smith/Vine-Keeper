@@ -2,7 +2,6 @@ package seng202.team4.gui;
 
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -13,11 +12,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.text.Text;
 import seng202.team4.models.Wine;
 import seng202.team4.services.WineService;
-
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 public class FavsWishController {
 
@@ -137,7 +132,7 @@ public class FavsWishController {
             if (wines.getValue().getPrice() != 0) {
                 price = String.format("%.2f", wines.getValue().getPrice());
             }
-            return (ObservableValue<String>) new SimpleObjectProperty<String>(price);
+            return new SimpleObjectProperty<String>(price);
         });
         PriceCol.setResizable(false);
         PriceCol.setReorderable(false);

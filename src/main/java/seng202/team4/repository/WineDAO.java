@@ -52,66 +52,81 @@ public class WineDAO implements DAOInterface<Wine>{
      *
      * @param rs ResultSet containing results of the query called from getBatch()
      * @return List of Wine objects created from tuples returned by the query
-     * @throws SQLException
      */
-    private List<Wine> getWinesFromResultSet(ResultSet rs) throws SQLException {
-        // Create a Wine object for each tuple returned by the query
+    private List<Wine> getWinesFromResultSet(ResultSet rs) {
         List<Wine> wines = new ArrayList<>();
-        try (Connection conn = manager.connect()){
+        Wine wine = null;
+        int lastWineId = -1;  // Keeps track of the last processed WineID
+        List<Integer> scores = new ArrayList<>();
+        List<String> tasters = new ArrayList<>();
+        List<String> awards = new ArrayList<>();
+
+        try (Connection conn = manager.connect()) {
             while (rs.next()) {
-                int id = rs.getInt("id");
-                String name = rs.getString("name");
-                String variety = rs.getString("variety");
-                int vintage = rs.getInt("vintage");
-                double price = rs.getDouble("price");
-                String country = rs.getString("country");
-                String region = rs.getString("region");
-                String winery = rs.getString("winery");
-                String description = rs.getString("description");
-                String note = rs.getString("note");
-                int wishlisted = rs.getInt("wishlisted");
-                int favourited = rs.getInt("favourited");
+                int id = rs.getInt("ID");
 
-                // Get lists of awards, scores, tasters, by searching for Wine_ID in their respective tables
-                String awardsQuery = "SELECT * FROM WineAwards WHERE Wine_ID = ?"; // Gets WineID, Award
-                String tasterScoreQuery = "SELECT * FROM JudgedBy WHERE WineID = ?"; // Gets WineID, Score, Taster_ID
-                String tasterNameQuery = "SELECT TName FROM TASTER WHERE Taster_ID=?";
-
-                PreparedStatement stmtAwards = conn.prepareStatement(awardsQuery);
-                PreparedStatement stmtTasterScore = conn.prepareStatement(tasterScoreQuery);
-                PreparedStatement stmtTasterName = conn.prepareStatement(tasterNameQuery);
-
-                stmtAwards.setInt(1, id);
-                stmtTasterScore.setInt(1, id);
-
-                ResultSet rsAwards = stmtAwards.executeQuery();
-                ResultSet rsTasterScore = stmtTasterScore.executeQuery();
-
-                List<String> awards = new ArrayList<>();
-                List<Integer> scores = new ArrayList<>();
-                List<String> tasters = new ArrayList<>();
-                while (rsAwards.next()) {
-                    awards.add(rsAwards.getString("Award"));
-                }
-                while (rsTasterScore.next()) {
-                    scores.add(rsTasterScore.getInt("Score"));
-                    int tasterId = rsTasterScore.getInt("Taster_ID");
-                    stmtTasterName.setInt(1, tasterId);
-                    ResultSet rsName = stmtTasterName.executeQuery();
-                    if (rsName.next()) {
-                        tasters.add(rsName.getString("TName"));
+                // Check if we're processing a new wine
+                if (id != lastWineId) {
+                    // If we're starting a new wine, store the previous one
+                    if (wine != null) {
+                        wine.setAwards(awards);
+                        wine.setScores(scores);
+                        wine.setTasters(tasters);
+                        wines.add(wine);
                     }
+
+                    // Reset the lists for the new wine
+                    awards = new ArrayList<>();
+                    scores = new ArrayList<>();
+                    tasters = new ArrayList<>();
+
+                    // Collect non-list attributes for the new wine
+                    String name = rs.getString("Name");
+                    String variety = rs.getString("Variety");
+                    int vintage = rs.getInt("Vintage");
+                    float price = (float) rs.getDouble("Price");
+                    String country = rs.getString("Country");
+                    String region = rs.getString("Region");
+                    String winery = rs.getString("Winery");
+                    String description = rs.getString("Description");
+                    String note = rs.getString("Note");
+                    int wishlisted = rs.getInt("Wishlisted");
+                    int favourited = rs.getInt("Favourited");
+
+                    // Create the new Wine object
+                    wine = new Wine(id, name, variety, vintage, price, country, region, winery, description, awards, scores, tasters, note, wishlisted, favourited);
+                    lastWineId = id;  // Update the last processed WineID
                 }
 
-                Wine wine = new Wine(id, name, variety, vintage, price, country, region, winery, description, awards, scores, tasters, note, wishlisted, favourited);
+                // Add the award, score, and taster (ensuring no duplicates)
+                String award = rs.getString("Award");
+                if (award != null && !awards.contains(award)) {
+                    awards.add(award);
+                }
+
+                int score = rs.getInt("Score");
+                String taster = rs.getString("TName");
+                if (taster != null && !tasters.contains(taster)) {
+                    scores.add(score);
+                    tasters.add(taster);
+                }
+            }
+
+            // Add the final wine after the loop
+            if (wine != null) {
+                wine.setAwards(awards);
+                wine.setScores(scores);
+                wine.setTasters(tasters);
                 wines.add(wine);
             }
+
             return wines;
         } catch (SQLException e) {
-            log.error("Error occurred while searching", e);
+            log.error("Error occurred while retrieving wines", e);
         }
         return null;
     }
+
 
     /**
      * Takes a list of filter and search parameters and returns a list of words entered into the search bar by the user
@@ -134,7 +149,6 @@ public class WineDAO implements DAOInterface<Wine>{
      */
     @NotNull
     private String getQuery(List<String> parameters, List<String> searchWords) {
-        List<Wine> results = new ArrayList<>();
         List<String> fields = new ArrayList<>(
                 Arrays.asList("name", "variety", "vintage", "price", "country", "region", "winery", "description", "award", "score", "tname"));
 
@@ -206,7 +220,7 @@ public class WineDAO implements DAOInterface<Wine>{
             query += ")";
             newCategory = true;
         }
-        Integer offset;
+        int offset;
         if (parameters.get(0) != null) {
             offset = limitAmount * Integer.parseInt(parameters.get(0));
         } else {
@@ -390,7 +404,7 @@ public class WineDAO implements DAOInterface<Wine>{
 
             if (tasters.size() == scores.size()) {
                 for (int i = 0; i < tasters.size(); i++) {
-                    int tasterID = -1;
+                    int tasterID;
                     stmtFindTaster.setString(1, tasters.get(i));
                     ResultSet rsTaster = stmtFindTaster.executeQuery();
 
@@ -418,9 +432,12 @@ public class WineDAO implements DAOInterface<Wine>{
             // Add to TastingNote
             String sqlTastingNote = "INSERT INTO TastingNote (note, wine_ID) VALUES (?, ?)";
             PreparedStatement stmtTastingNote = conn.prepareStatement(sqlTastingNote, Statement.RETURN_GENERATED_KEYS);
-            stmtTastingNote.setString(1, entry.getNote());
-            stmtTastingNote.setInt(2, wineID);
-            stmtTastingNote.executeUpdate();
+            if (entry.getNote() != null) {
+                stmtTastingNote.setString(1, entry.getNote());
+                stmtTastingNote.setInt(2, wineID);
+                stmtTastingNote.executeUpdate();
+            }
+
             conn.commit();
 
             // If at least one row was inserted, returns true
@@ -468,6 +485,7 @@ public class WineDAO implements DAOInterface<Wine>{
         String checkRemaining = "SELECT COUNT(*) FROM main.WineTable WHERE LocID=?";
         String deleteFromLocationTable = "DELETE FROM Location WHERE LocID=?";
         String deleteFromWineAwardsTable = "DELETE FROM WineAwards WHERE Wine_ID=?";
+        String deleteFromTastingNotesTable = "DELETE FROM TastingNote WHERE Wine_ID=?";
 
         // Try to connect to the DB
         try (Connection conn = manager.connect()) {
@@ -510,6 +528,12 @@ public class WineDAO implements DAOInterface<Wine>{
             try (PreparedStatement removeAwardsPstmt = conn.prepareStatement(deleteFromWineAwardsTable)) {
                 removeAwardsPstmt.setInt(1, id);
                 removeAwardsPstmt.executeUpdate();
+            }
+
+            // Delete from the TastingNotes Table all notes associated with deleted wine
+            try (PreparedStatement removeNotePstmt = conn.prepareStatement(deleteFromTastingNotesTable)) {
+                removeNotePstmt.setInt(1, id);
+                removeNotePstmt.executeUpdate();
             }
 
             return true;
@@ -621,7 +645,7 @@ public class WineDAO implements DAOInterface<Wine>{
             }
 
             // Set parameters for TastingNotes
-            int rowsAffectedTastingNotes = 0;
+            int rowsAffectedTastingNotes;
             pstmtCheckTatstingNotes.setInt(1, id);
             ResultSet rsCheck = pstmtCheckTatstingNotes.executeQuery();
             if (rsCheck.next()) {
@@ -677,7 +701,6 @@ public class WineDAO implements DAOInterface<Wine>{
      * @param parameters A string that specifies the attribute to query ("Variety",
      *                   "Price", or "Vintage").
      * @return A list of unique attributes of type <T>, or `null` if an error occurs.
-     * @throws SQLException If an SQL error occurs during the query.
      * @throws ClassCastException If a type mismatch occurs while casting the result.
      */
     public <T> List<T> getUniqueAttributes(String parameters) {
@@ -685,12 +708,11 @@ public class WineDAO implements DAOInterface<Wine>{
         String sqlVintage = "SELECT DISTINCT Vintage FROM WineTable";
         String sqlPrice = "SELECT DISTINCT Price FROM WineTable";
 
-        String request = parameters;
         PreparedStatement pstmt;
         try (Connection conn = manager.connect()) {
-            if (Objects.equals(request, "Variety")) {
+            if (Objects.equals(parameters, "Variety")) {
                 pstmt = conn.prepareStatement(sqlVariety);
-            } else if (Objects.equals(request, "Price")) {
+            } else if (Objects.equals(parameters, "Price")) {
                 pstmt = conn.prepareStatement(sqlPrice);
             } else {
                 pstmt = conn.prepareStatement(sqlVintage);
@@ -700,9 +722,9 @@ public class WineDAO implements DAOInterface<Wine>{
             List<T> attributes = new ArrayList<>();
             while (rs.next()) {
                 Object value;
-                if (Objects.equals(request, "Variety")) {
+                if (Objects.equals(parameters, "Variety")) {
                     value = rs.getString("Variety");
-                } else if (Objects.equals(request, "Price")) {
+                } else if (Objects.equals(parameters, "Price")) {
                     value = rs.getDouble("Price");
                 } else {
                     value = rs.getInt("Vintage");
@@ -812,5 +834,23 @@ public class WineDAO implements DAOInterface<Wine>{
             wines.add(getOne(id));
         }
         return wines;
+    }
+
+    public int getLastID() {
+        int lastID = -1;
+        DatabaseManager manager = DatabaseManager.getInstance(false);
+        String getLastID = "SELECT MAX(ID) AS last_id FROM WineTable";
+        try (Connection conn = manager.connect()) {
+            try (PreparedStatement storePstmt = conn.prepareStatement(getLastID)) {
+                try (ResultSet rs = storePstmt.executeQuery()) {
+                    if (rs.next()) {
+                        lastID = rs.getInt("last_id");
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            log.error(new ParameterizedMessage("Error getting last ID in the DB ", e));
+        }
+        return lastID;
     }
 }

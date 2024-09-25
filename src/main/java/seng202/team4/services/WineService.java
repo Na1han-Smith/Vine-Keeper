@@ -80,6 +80,7 @@ public class WineService {
 
     public List<Wine> getWishlist() {return wineDAO.getFaveWish("Wishlist"); }
 
-    public List<Wine> getNotedWines() {return wineDAO.getNotedWines(); }
+    public List<Wine> getNotedWines() { return wineDAO.getNotedWines(); }
 
+    public int getLastID() { return wineDAO.getLastID(); }
 }

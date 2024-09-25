@@ -71,8 +71,7 @@ public class LocationDAO implements DAOInterface<Location> {
             pstmt.setInt(1, id);
             ResultSet rs = pstmt.executeQuery();
             if (rs.next()) {
-                Location location = new Location(rs.getString("Country"), rs.getString("Region"));
-                return location;
+                return new Location(rs.getString("Country"), rs.getString("Region"));
             }
         } catch (SQLException e) {
             log.error("Error occurred when adding location to location table", e);
@@ -108,7 +107,7 @@ public class LocationDAO implements DAOInterface<Location> {
      */
     @Override
     public boolean delete(int id) {
-        String sql = "DELETE FROM Locatiom WHERE LocId=?";
+        String sql = "DELETE FROM Location WHERE LocId=?";
 
         try (Connection conn = manager.connect();
             PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -208,9 +207,6 @@ public class LocationDAO implements DAOInterface<Location> {
         }
         conn.commit();
 
-        if (locId != -1) {
-            return locId;
-        }
-        return -1;
+        return locId;
     }
 }

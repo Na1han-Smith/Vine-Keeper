@@ -11,8 +11,8 @@ import java.util.List;
  * Service class for handling validation related to country, region, variety, year and price range.
  */
 public class TableViewService {
-    private LocationService locationService;
-    private WineService wineService;
+    private final LocationService locationService;
+    private final WineService wineService;
 
     /**
      * Constructs a new TableViewService with the specified LocationService. Dependancy injection used
@@ -138,7 +138,7 @@ public class TableViewService {
     public List<String> validateYearRange(Object yearMin, Object yearMax) throws InvalidParameterException {
         List<String> validYears = new ArrayList<>();
 
-        Integer currentYear = LocalDate.now().getYear();
+        int currentYear = LocalDate.now().getYear();
 
         String minString = (yearMin != null) ? yearMin.toString() : null;
         String maxString = (yearMax != null) ? yearMax.toString() : null;
@@ -169,7 +169,7 @@ public class TableViewService {
                     throw new InvalidParameterException("Minimum year cannot be greater than the current year: " + currentYear);
                 }
                 validYears.add(minString);
-                validYears.add(currentYear.toString());
+                validYears.add(Integer.toString(currentYear));
             }
             if (maxString != null && !maxString.isBlank()) {
                 int minYear = wineService.getOldestYear();

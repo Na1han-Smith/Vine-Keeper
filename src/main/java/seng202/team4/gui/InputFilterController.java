@@ -10,8 +10,8 @@ import javafx.scene.control.ComboBox;
 
 public class InputFilterController implements ChangeListener<String> {
 
-    private ComboBox<String> box;
-    private FilteredList<String> items;
+    private final ComboBox<String> box;
+    private final FilteredList<String> items;
 
     /**
      * @param box The combo box to whose textProperty this listener is added.
@@ -39,7 +39,7 @@ public class InputFilterController implements ChangeListener<String> {
         String selectedString = null;
         // We save the String of the selected item.
         if (selected != null) {
-            selectedString = (String) selected;
+            selectedString = selected;
         }
 
         // If an item is selected and the value in the editor is the same
@@ -50,12 +50,7 @@ public class InputFilterController implements ChangeListener<String> {
             Platform.runLater(() -> box.getEditor().end());
         } else {
             items.setPredicate(item -> {
-                String itemString = item;
-                if (itemString.toUpperCase().contains(value.get().toUpperCase())) {
-                    return true;
-                } else {
-                    return false;
-                }
+                return item.toUpperCase().contains(value.get().toUpperCase());
             });
         }
 
@@ -73,15 +68,14 @@ public class InputFilterController implements ChangeListener<String> {
             if (items.size() == 1) {
                 // We need to get the String differently depending on the
                 // nature of the object.
-                String item = items.get(0);
 
                 // To get the value we want to compare with the written
                 // value, we need to crop the value according to the current
                 // selectionCrop.
-                String comparableItem = item;
+                String comparableItem = items.get(0);
 
                 if (value.get().equals(comparableItem)) {
-                    Platform.runLater(() -> box.hide());
+                    Platform.runLater(box::hide);
                 }
             }
         }
