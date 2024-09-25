@@ -108,6 +108,7 @@ public class TableViewController implements Initializable {
         setupRows();
         setupColumns();
         checkLastBatch();
+        checkFilters();
     }
 
     /**
@@ -330,9 +331,8 @@ public class TableViewController implements Initializable {
      * This method collates the necessary parameters for searching the wine data and retrieves the matching batch of wines
      * using the {@link WineService}. The retrieved wines are displayed by setting up the rows in the UI. If an error
      * occurs during the search due to invalid parameters, an error message is logged.
-     * @param actionEvent The action event triggered by the user pressing the "Search" button.
      */
-    public void onSearchPressed(ActionEvent actionEvent) {
+    public void onSearchPressed() {
         try {
             List<String> parameters = collateParameters();
             wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
@@ -406,5 +406,36 @@ public class TableViewController implements Initializable {
         }
         batchNumber -= 1;
         return true;  // User is on the last batch
+    }
+
+    /**
+     * Creates action events for filters, and executes
+     */
+    public void checkFilters() {
+        countryDropdown.setOnAction(event -> {applyCountryFilters();});
+        regionDropdown.setOnAction(event -> {onSearchPressed();});
+        varietyDropdown.setOnAction(event -> onSearchPressed());
+        yearMinDropdown.setOnAction(event -> onSearchPressed());
+        yearMaxDropdown.setOnAction(event -> onSearchPressed());
+    }
+
+    public void applyCountryFilters() {
+        regionDropdown.setDisable(true);
+        regionDropdown.setValue(null);
+        varietyDropdown.setValue(null);
+        yearMinDropdown.setValue(null);
+        yearMaxDropdown.setValue(null);
+        onSearchPressed();
+        // Get Regions for the selected Country
+        try {
+            tableViewService.validateCountry(countryDropdown.getValue());
+            regionDropdown.setDisable(false);
+            ObservableList<String> regions = FXCollections.observableArrayList(locationService.getRegions(countryDropdown.getEditor().getText()));
+            FilteredList<String> filteredRegions = new FilteredList<String>(regions);
+            regionDropdown.getEditor().textProperty().addListener(new InputFilterController(regionDropdown, filteredRegions));
+            regionDropdown.setItems(filteredRegions);
+        } catch (InvalidParameterException e) {
+            regionDropdown.setDisable(true);
+        }
     }
 }
