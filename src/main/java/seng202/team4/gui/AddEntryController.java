@@ -6,11 +6,23 @@ import javafx.collections.transformation.FilteredList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import org.apache.logging.log4j.message.ParameterizedMessage;
 import seng202.team4.exceptions.InvalidParameterException;
 import seng202.team4.models.Wine;
+import seng202.team4.repository.DatabaseManager;
+import seng202.team4.repository.WineDAO;
 import seng202.team4.services.WineService;
 import seng202.team4.services.AddEntryService;
 import seng202.team4.services.LocationService;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.message.ParameterizedMessage;
+
+import java.sql.PreparedStatement;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.*;
 
 public class AddEntryController {
@@ -73,7 +85,7 @@ public class AddEntryController {
     private MainPageController mainPageController;
     private LocationService locationService;
     private WineService wineService;
-
+    private static final Logger log = LogManager.getLogger(WineDAO.class);
     /**
      * Sets up the mainPageController instance.
      * @param mainPageController instance of mainPageController required to inject addEntry and upload into the scene
@@ -283,7 +295,10 @@ public class AddEntryController {
         if (priceTextField.getText() != null && !priceTextField.getText().isEmpty()) {
             price = Double.parseDouble(priceTextField.getText());
         }
-        return new Wine(0, wineNameTextField.getText(),
+
+        int lastID = wineService.getLastID();
+
+        return new Wine(lastID + 1, wineNameTextField.getText(),
                 (String) varietyComboBox.getValue(),
                 vintageInt,
                 price,

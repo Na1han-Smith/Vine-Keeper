@@ -21,8 +21,8 @@ public class WineRepositoryTest {
      static DatabaseManager databaseManager;
     @BeforeAll
     public static void setup(){
-        wineDAO = new WineDAO();
         databaseManager = DatabaseManager.getInstance(true);
+        wineDAO = new WineDAO();
     }
     @BeforeEach
     public void setupTest() {
@@ -109,7 +109,7 @@ public class WineRepositoryTest {
     public void testGetBatch() {
         List<String> parameters = new ArrayList<>(Arrays.asList(
                 null, "Giesen Group Sauvignon Blanc", null, null, null, null, null, null, null, null, null));
-        Assertions.assertEquals(3, wineDAO.getBatch(parameters).size());
+        Assertions.assertEquals(2, wineDAO.getBatch(parameters).size());
     }
 
     /**
@@ -160,5 +160,10 @@ public class WineRepositoryTest {
     public void testGetNotes() {
         List<Wine> notedWines = wineDAO.getNotedWines();
         assertEquals(9, notedWines.size());
+    }
+    @Test
+    public void testGetLastID() {
+        int lastID = wineDAO.getLastID();
+        assertEquals(49, lastID);
     }
 }
