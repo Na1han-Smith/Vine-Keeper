@@ -1,35 +1,22 @@
 package seng202.team4.utils;
-
 import java.util.LinkedList;
 
 public class History {
-    private static History instance;
-    private final LinkedList<Memento> history;
-    private final int maxSize = 5;
+    private static final LinkedList<Memento> historyList = new LinkedList<>();
+    private static final int maxSize = 10;
 
-    // Constructor to set the maximum size of the history
-    private History() {
-        this.history = new LinkedList<>();
-    }
+    private History() {}
 
-    public static History getInstance() {
-        if (instance == null){
-            instance = new History();
+    public static void addMemento(Memento memento) {
+        if (historyList.size() >= maxSize) {
+            historyList.removeFirst();
         }
-        return instance;
+        historyList.addLast(memento);
     }
 
-    public void addMemento(Memento memento) {
-        // If the history is full, remove the oldest item (from the start of the list)
-        if (history.size() >= maxSize) {
-            history.removeFirst();
-        }
-        history.addLast(memento);
-    }
-
-    public Memento getLastMemento() {
-        if (!history.isEmpty()) {
-            return history.removeLast();
+    public static Memento getLastMemento() {
+        if (!historyList.isEmpty()) {
+            return historyList.removeLast();
         }
         return null;
     }
