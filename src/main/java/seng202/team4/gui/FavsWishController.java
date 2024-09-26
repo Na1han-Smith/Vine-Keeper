@@ -12,9 +12,11 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.text.Text;
 import seng202.team4.models.Wine;
 import seng202.team4.services.WineService;
+import seng202.team4.utils.*;
+
 import java.util.List;
 
-public class FavsWishController {
+public class FavsWishController implements Originator {
 
     @FXML
     private Text numFavsWishLabel;
@@ -39,11 +41,13 @@ public class FavsWishController {
     @FXML
     private TableColumn<Wine, String> ScoreCol;
     private MainPageController mainPageController;
+    private WineService wineService;
+    private boolean isFavourites;
 
 
     /**
      * This method updates the window title and the displayed list of wines depending on whether
-     * the isFavourites parameter is true or false. It retrieves the appropriate
+     * the getIsFavourites parameter is true or false. It retrieves the appropriate
      * list of wines from the WineService and updates the user interface elements such as
      * the window label, number of wines label, and the table columns and rows.
      * @param mainPageController the instance for the main controller
@@ -52,9 +56,13 @@ public class FavsWishController {
     @FXML
     public void setIsFavourites(MainPageController mainPageController, Boolean isFavourites) {
         this.mainPageController = mainPageController;
+        this.isFavourites = isFavourites;
+        this.wineService = new WineService();
+        setUpPage();
+    }
+    private void setUpPage(){
         String windowTitle;
         List<Wine> wines;
-        WineService wineService = new WineService();
 
         if (isFavourites) {
             windowTitle = "Favourites";
@@ -147,5 +155,17 @@ public class FavsWishController {
         });
         ScoreCol.setResizable(false);
         ScoreCol.setReorderable(false);
+    }
+
+    @Override
+    public void saveState() {
+        History.addMemento(new FavWishMomento(isFavourites,"/fxml/favourites_wishlist.fxml", FavsWishController.class));
+    }
+
+    @Override
+    public void restoreState(Memento memento) {
+        FavWishMomento favWishMomento = (FavWishMomento) memento;
+        isFavourites = favWishMomento.getIsFavourites();
+        setUpPage();
     }
 }

@@ -18,6 +18,10 @@ import seng202.team4.models.Wine;
 import seng202.team4.services.LocationService;
 import seng202.team4.services.TableViewService;
 import seng202.team4.services.WineService;
+import seng202.team4.utils.History;
+import seng202.team4.utils.HomePageMemento;
+import seng202.team4.utils.Memento;
+import seng202.team4.utils.Originator;
 
 import java.net.URL;
 import java.util.ArrayList;
@@ -26,7 +30,7 @@ import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.function.UnaryOperator;
 
-public class TableViewController implements Initializable {
+public class TableViewController implements Initializable, Originator {
     private static final Log log = LogFactory.getLog(TableViewController.class);
     @FXML
     private Button getNextButton;
@@ -118,6 +122,19 @@ public class TableViewController implements Initializable {
      */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
+    }
+    @Override
+    public void saveState(){
+        History.addMemento(new HomePageMemento(collateParameters(),"/fxml/table_view.fxml", TableViewController.class));
+    }
+
+    @Override
+    public void restoreState(Memento memento) {
+        HomePageMemento homePageMemento = (HomePageMemento) memento;
+        List<String> parameters = homePageMemento.getSearchParameters();
+        wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
+        setupRows();
+        checkLastBatch();
     }
 
     /**
@@ -315,6 +332,7 @@ public class TableViewController implements Initializable {
      */
     @FXML
     private void onAddEntryPressed() {
+        saveState();
         mainPageController.launchAddEntryPage();
     }
     @FXML

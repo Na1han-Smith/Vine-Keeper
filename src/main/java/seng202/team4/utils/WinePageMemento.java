@@ -18,7 +18,7 @@ public class WinePageMemento implements Memento {
         return fxmlPath;
     }
 
-    public Class<?> getController() {
+    public Class getController() {
         return controller;
     }
 

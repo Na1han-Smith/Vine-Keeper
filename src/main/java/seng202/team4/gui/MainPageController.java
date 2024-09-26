@@ -12,6 +12,10 @@ import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import seng202.team4.models.Wine;
+import seng202.team4.utils.History;
+import seng202.team4.utils.Memento;
+import seng202.team4.utils.Originator;
+
 import java.io.IOException;
 
 /**
@@ -57,6 +61,7 @@ public class MainPageController {
     private Node originalCenter;
     private Node originalTop;
     private Wine individualWine;
+    private Originator currentController;
 
     /**
      * Initialises the main window to the table view
@@ -75,11 +80,12 @@ public class MainPageController {
      * @param controllerClass The class type of the controller associated with the FXML file.
      * @param <T> The type of the controller.
      */
-    public <T> void setMainDisplay(String fxmlPath, Class<T> controllerClass) {
+    public <T extends Originator> void setMainDisplay(String fxmlPath, Class<T> controllerClass) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
             Pane content = loader.load();
             T controller = loader.getController();
+            this.currentController = controller;
 
             // some controllers require extra setup
             if (controller instanceof FavsWishController favsWishController) {
@@ -101,13 +107,26 @@ public class MainPageController {
         }
     }
 
+    private void restorePage(){
+        Memento<? extends Originator> memento = History.getLastMemento(); 
+        if (memento != null) {
+            String fxmlPath = memento.getFxmlPath();
+
+            Class<? extends Originator> controllerClass = memento.getController();
+
+            setMainDisplay(fxmlPath, controllerClass);
+            currentController.restoreState(memento);
+        }
+
+    }
+
     /**
      * Displays the Add Entry page by loading its FXML and setting its controller.
      * This method hides the original content of the {@link BorderPane} and replaces it with the
      * Add Entry page content. It also stores the current top and center regions of the {@link BorderPane}
      * to restore later.
      */
-    void launchAddEntryPage(){
+    public void launchAddEntryPage(){
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/add_entry.fxml"));
             Pane addEntryContent = loader.load();

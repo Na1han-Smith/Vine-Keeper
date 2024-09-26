@@ -5,7 +5,7 @@ import java.util.List;
 public class HomePageMemento implements Memento {
     private final List<String> searchParameters;
     private final String fxmlPath;
-    private final Class<?> controller;  // Generic class reference
+    private final Class<?> controller;
 
     public HomePageMemento(List<String> searchParameters, String fxmlPath, Class<?> controller) {
         this.searchParameters = searchParameters;
@@ -16,12 +16,12 @@ public class HomePageMemento implements Memento {
     public List<String> getSearchParameters() {
         return searchParameters;
     }
-
+    @Override
     public String getFxmlPath() {
         return fxmlPath;
     }
-
-    public Class<?> getController() {
+    @Override
+    public Class getController() {
         return controller;
     }
 }
