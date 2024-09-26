@@ -15,6 +15,7 @@ Off white: #f7f3f3
     -fx-font-size: 14px;
     -fx-border-radius: 5;
     -fx-background-radius: 5;
+    -fx-end-margin: 50;
 }
 
 #favouritesIconButton, #wishlistIconButton, #menuButton {
@@ -23,6 +24,18 @@ Off white: #f7f3f3
 
 #vinekeeperButton {
     -fx-background-color: none;
+    -fx-border-insets: 50px;
+    -fx-background-insets: 50px;
+}
+
+#headerBackButton {
+    -fx-background-color: #793c33;
+    -fx-border-insets: 50px;
+    -fx-background-insets: 50px;
+}
+
+#headerBackButton:hover {
+    -fx-background-color: #290a08;
 }
 
 .button:hover {

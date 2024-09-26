@@ -52,6 +52,8 @@ public class MainPageController {
     public BorderPane outerPagePane;
     @FXML
     private BorderPane pagePane;
+    @FXML
+    private Button headerBackButton;
     private boolean isFavourites;
     private boolean fromIndividual;
     private Node originalCenter;

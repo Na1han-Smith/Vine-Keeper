@@ -57,6 +57,21 @@
                      </image>
                   </ImageView>
                </graphic>
+               <padding>
+                  <Insets left="20.0" />
+               </padding>
+            </Button>
+            <Button fx:id="headerBackButton" alignment="BOTTOM_LEFT" mnemonicParsing="false">
+               <graphic>
+                  <ImageView fitHeight="44.0" fitWidth="58.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@../images/backButton.png" />
+                     </image>
+                  </ImageView>
+               </graphic>
+               <padding>
+                  <Insets left="20.0" top="20.0" />
+               </padding>
             </Button>
          </AnchorPane>
       </top>
