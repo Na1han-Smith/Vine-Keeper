@@ -22,6 +22,7 @@ import seng202.team4.services.WineService;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.function.UnaryOperator;
 
@@ -300,7 +301,7 @@ public class TableViewController implements Initializable {
             parameters.add(null);
             parameters.add(null);
         }
-        if (sortOption != null && sortOption.toString() != "None") {
+        if (sortOption != null && !Objects.equals(sortOption.toString(), "None")) {
             parameters.add(sortOption.toString());
         } else {
             parameters.add(null);
@@ -323,20 +324,10 @@ public class TableViewController implements Initializable {
 
     /**
      * Handles the action event when the "Search" button is pressed.
-
-     * This method collates the necessary parameters for searching the wine data and retrieves the matching batch of wines
-     * using the {@link WineService}. The retrieved wines are displayed by setting up the rows in the UI. If an error
-     * occurs during the search due to invalid parameters, an error message is logged.
+     * calls the execute search button.
      */
     public void onSearchPressed() {
-        try {
-            List<String> parameters = collateParameters();
-            wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
-            setupRows();
-            checkLastBatch();
-        } catch (InvalidParameterException e) {
-            log.error("Error occurred when searching", e);
-        }
+        executeSearch();
     }
 
     /**
@@ -353,43 +344,33 @@ public class TableViewController implements Initializable {
 
     /**
      * Handles the action event when the "Get Previous" button is pressed.
-     * This method decrements the batch number and updates the state of the "Get Previous" button based on the new
-     * batch number. It then collates the necessary parameters for querying the wine data and retrieves the previous
-     * batch of wines using the {@link WineService}. The retrieved wines are displayed by setting up the rows in the UI.
+     * This method increments the batch number and updates the state of the "Get Previous" button based on the new
+     * batch number. Then calls the execute search method.
      * @param actionEvent The action event triggered by the user pressing the "Get Previous" button.
      */
     public void onGetPreviousPressed(ActionEvent actionEvent) {
         batchNumber -= 1;
         getPreviousButton.setDisable(batchNumber == 0);
-        List<String> parameters = collateParameters();
-        wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
-        setupRows();
-        // execute query with collated parameters
-        checkLastBatch();
+        executeSearch();
     }
 
     /**
      * Handles the action event when the "Get Next" button is pressed.
      * This method increments the batch number and updates the state of the "Get Previous" button based on the new
-     * batch number. It then collates the necessary parameters for querying the wine data and retrieves the next batch
-     * of wines using the WineService. The retrieved wines are displayed by setting up the rows in the UI.
+     * batch number. Then calls the execute search method.
      * @param actionEvent The action event triggered by the user pressing the "Get Next" button.
      */
     public void onGetNextPressed(ActionEvent actionEvent) {
         batchNumber += 1;
         getPreviousButton.setDisable(batchNumber == 0);
-        List<String> parameters = collateParameters();
-        wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
-        setupRows();
-        // execute query with collated parameters
-        checkLastBatch();
+        executeSearch();
     }
 
     /**
      * Gets the filter/search parameters and then calls getBatch
      * Call this method after a filter has been applied to update the table view
      */
-    public void applyFilter() {
+    public void executeSearch() {
         try {
             List<String> parameters = collateParameters();
             wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
@@ -403,20 +384,18 @@ public class TableViewController implements Initializable {
     /**
      * If the table displays the last batch, method disables get next button,
      * and enables it if there are more pages to view.
-     * @return true if user is on the last batch on wines, otherwise false.
      */
-    public boolean checkLastBatch() {
+    public void checkLastBatch() {
         batchNumber += 1;
         List<String> parameters = collateParameters();
         if (wineService.getBatch(parameters).size() != 0) {
             getNextButton.setDisable(false);
             batchNumber -= 1;
-            return false;  // Another page is available to view
+            return;  // Another page is available to view
         } else {
             getNextButton.setDisable(true);
         }
         batchNumber -= 1;
-        return true;  // User is on the last batch
     }
 
     /**
@@ -424,11 +403,12 @@ public class TableViewController implements Initializable {
      * Country also resets the Region and remaining filters so validation passes.
      */
     public void checkFilters() {
-        countryDropdown.setOnAction(event -> {resetFilters(); setRegionFilter(); applyFilter();});
-        regionDropdown.setOnAction(event -> {applyFilter();});
-        varietyDropdown.setOnAction(event -> applyFilter());
-        yearMinDropdown.setOnAction(event -> applyFilter());
-        yearMaxDropdown.setOnAction(event -> applyFilter());
+        countryDropdown.setOnAction(event -> {resetFilters(); setRegionFilter(); executeSearch();});
+        regionDropdown.setOnAction(event -> {
+            executeSearch();});
+        varietyDropdown.setOnAction(event -> executeSearch());
+        yearMinDropdown.setOnAction(event -> executeSearch());
+        yearMaxDropdown.setOnAction(event -> executeSearch());
     }
 
     /**
