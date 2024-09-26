@@ -1,0 +1,28 @@
+package seng202.team4.utils;
+
+import seng202.team4.models.Wine;
+
+public class WinePageMemento implements Memento {
+
+    private final Wine wine;
+    private final String fxmlPath;
+    private final Class<?> controller;
+
+    public WinePageMemento(Wine wine, String fxmlPath, Class<?> controller) {
+        this.wine = wine;
+        this.fxmlPath = fxmlPath;
+        this.controller = controller;
+    }
+
+    public String getFxmlPath() {
+        return fxmlPath;
+    }
+
+    public Class<?> getController() {
+        return controller;
+    }
+
+    public Wine getWine() {
+        return wine;
+    }
+}
