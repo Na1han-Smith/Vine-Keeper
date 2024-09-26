@@ -147,7 +147,7 @@ public class TastingNotesController implements Originator {
 
     @Override
     public void saveState() {
-        History.addMemento(new StandardMemento("/fxml/tasting_notes.fxml", TastingNotesController.class));
+        History.addMemento(new StandardMemento<TastingNotesController>("/fxml/tasting_notes.fxml", TastingNotesController.class));
     }
 
     @Override

@@ -32,7 +32,7 @@ public class WineGuideController implements Originator {
 
     @Override
     public void saveState() {
-        History.addMemento(new StandardMemento("/fxml/wine_guide.fxml", WineGuideController.class));
+        History.addMemento(new StandardMemento<>("/fxml/wine_guide.fxml", WineGuideController.class));
     }
 
     @Override

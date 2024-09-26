@@ -108,10 +108,9 @@ public class MainPageController {
     }
 
     private void restorePage(){
-        Memento<? extends Originator> memento = History.getLastMemento(); 
+        Memento memento = History.getLastMemento();
         if (memento != null) {
             String fxmlPath = memento.getFxmlPath();
-
             Class<? extends Originator> controllerClass = memento.getController();
 
             setMainDisplay(fxmlPath, controllerClass);

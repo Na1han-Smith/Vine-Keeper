@@ -111,27 +111,27 @@ public class FavsWishController implements Originator {
      * score from a list of scores or "N/A" if the list is empty or contains only zero.
      */
     private void setupColumns() {
-        NameCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("name"));
+        NameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
         NameCol.setResizable(false);
         NameCol.setReorderable(false);
 
-        WineryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("winery"));
+        WineryCol.setCellValueFactory(new PropertyValueFactory<>("winery"));
         WineryCol.setResizable(false);
         WineryCol.setReorderable(false);
 
-        VarietyCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("variety"));
+        VarietyCol.setCellValueFactory(new PropertyValueFactory<>("variety"));
         VarietyCol.setResizable(false);
         VarietyCol.setReorderable(false);
 
-        VintageCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("vintage"));
+        VintageCol.setCellValueFactory(new PropertyValueFactory<>("vintage"));
         VintageCol.setResizable(false);
         VintageCol.setReorderable(false);
 
-        CountryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("country"));
+        CountryCol.setCellValueFactory(new PropertyValueFactory<>("country"));
         CountryCol.setResizable(false);
         CountryCol.setReorderable(false);
 
-        RegionCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("region"));
+        RegionCol.setCellValueFactory(new PropertyValueFactory<>("region"));
         RegionCol.setResizable(false);
         RegionCol.setReorderable(false);
 
@@ -140,7 +140,7 @@ public class FavsWishController implements Originator {
             if (wines.getValue().getPrice() != 0) {
                 price = String.format("%.2f", wines.getValue().getPrice());
             }
-            return new SimpleObjectProperty<String>(price);
+            return new SimpleObjectProperty<>(price);
         });
         PriceCol.setResizable(false);
         PriceCol.setReorderable(false);

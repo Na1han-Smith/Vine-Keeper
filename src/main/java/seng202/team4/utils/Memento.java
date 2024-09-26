@@ -1,7 +1,6 @@
 package seng202.team4.utils;
 
-public interface Memento<T> {
+public interface Memento {
      String getFxmlPath();
-     Class<T> getController();
-
+     <T extends Originator> Class<T> getController();
 }

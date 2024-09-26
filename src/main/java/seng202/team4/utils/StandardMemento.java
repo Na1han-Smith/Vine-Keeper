@@ -1,17 +1,17 @@
 package seng202.team4.utils;
 
-public class StandardMemento implements Memento {
+public class StandardMemento<T extends Originator> implements Memento {
     private final String fxmlPath;
-    private final Class<?> controller;
-    public StandardMemento(String fxmlPath, Class<?> controller) {
-        this.fxmlPath = fxmlPath;this.controller = controller;
+    private final Class<T> controller;
+    public StandardMemento(String fxmlPath, Class<T> controller) {
+        this.fxmlPath = fxmlPath;
+        this.controller = controller;
     }
 
     public String getFxmlPath() {
         return fxmlPath;
     }
-
-    public Class<?> getController() {
+    public Class<T> getController() {
         return controller;
     }
 }
