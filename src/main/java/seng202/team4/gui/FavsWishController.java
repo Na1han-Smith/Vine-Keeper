@@ -1,21 +1,32 @@
 package seng202.team4.gui;
 
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableRow;
-import javafx.scene.control.TableView;
+import javafx.geometry.Side;
+import javafx.scene.chart.PieChart;
+import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.ScrollEvent;
 import javafx.scene.text.Text;
 import seng202.team4.models.Wine;
 import seng202.team4.services.WineService;
+
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+
 
 public class FavsWishController {
 
+    @FXML
+    public Spinner<String> dataSelector;
     @FXML
     private Text numFavsWishLabel;
     @FXML
@@ -38,7 +49,13 @@ public class FavsWishController {
     private TableColumn<Wine, String> PriceCol;
     @FXML
     private TableColumn<Wine, String> ScoreCol;
+    @FXML
+    private PieChart varietyChart;
     private MainPageController mainPageController;
+    private List<Wine> wines;
+    private HashMap<String, Integer> varieties;
+    private HashMap<String, Integer> countries;
+    private HashMap<String, Integer> vintage;
 
 
     /**
@@ -53,9 +70,7 @@ public class FavsWishController {
     public void setIsFavourites(MainPageController mainPageController, Boolean isFavourites) {
         this.mainPageController = mainPageController;
         String windowTitle;
-        List<Wine> wines;
         WineService wineService = new WineService();
-
         if (isFavourites) {
             windowTitle = "Favourites";
             wines = wineService.getFavourites();
@@ -67,6 +82,79 @@ public class FavsWishController {
         setupColumns();
         setupRows(wines);
         numFavsWishLabel.setText(String.valueOf(wines.size()));
+        initializeGraphing();
+    }
+
+    /**
+     * Populates spinner selector with the wine attributes
+     * Sets the attributes to graph by calling getStatistics()
+     * Runs createPieCharts() if a spinner input is detected
+     */
+    public void initializeGraphing() {
+        // Setup spinner
+        ObservableList<String> items = FXCollections.observableArrayList("Variety", "Country", "Vintage");
+        SpinnerValueFactory<String> valueFactory = new SpinnerValueFactory.ListSpinnerValueFactory<>(items);
+        dataSelector.setValueFactory(valueFactory);
+        dataSelector.getValueFactory().setValue(items.getFirst());
+
+        // Setup data to graph
+        varieties = getStatistics(Wine::getVariety);
+        countries = getStatistics(Wine::getCountry);
+        vintage = getStatistics(wine -> String.valueOf(wine.getVintage()));
+        createPieCharts(varieties);  // Initialize graph to varieties
+
+        // Create spinner listener
+        dataSelector.valueProperty().addListener((observable, oldValue, newValue) -> {
+            switch (newValue) {
+                case "Variety":
+                    createPieCharts(varieties);
+                    break;
+                case "Country":
+                    createPieCharts(countries);
+                    break;
+                case "Vintage":
+                    createPieCharts(vintage);
+                    break;
+            }
+        });
+    }
+
+    /**
+     * Gets extracts the fields in favs/wish wines and count the frequency of each field.
+     * @param attributeExtractor the attribute/wine field to get the frequencies of
+     * @return HashMap of the wine attribute with a count of each attributes frequency appearing in favs/wish
+     */
+    public HashMap<String, Integer> getStatistics(Function<Wine, String> attributeExtractor) {
+        HashMap<String, Integer> varieties = new HashMap<>();
+        for (Wine wine : wines) {
+            String attribute = attributeExtractor.apply(wine);
+            if (varieties.containsKey(attribute)) {
+                varieties.put(attribute, varieties.get(attribute) + 1);
+            } else {
+                varieties.put(attribute, 1);
+            }
+        }
+        return varieties;
+    }
+
+    /**
+     * Plots a pie chart of attributes from Wine for wines in favs/wish
+     * @param data HashMap containing the attribute names to plot along with its frequencies
+     */
+    public void createPieCharts(HashMap<String, Integer> data) {
+        varietyChart.getData().clear();
+        ObservableList<PieChart.Data> pieChartData = FXCollections.observableArrayList();
+        for (Map.Entry<String, Integer> entry : data.entrySet()) {
+            // Add each variety and its count to the PieChart data
+            pieChartData.add(new PieChart.Data(entry.getKey(), entry.getValue()));
+        }
+
+        // Setup pie chart legends and data
+        varietyChart.setLabelsVisible(false);
+        varietyChart.setLabelLineLength(0);
+        varietyChart.setLegendVisible(true);
+        varietyChart.setLegendSide(Side.TOP);
+        varietyChart.getData().addAll(pieChartData);
     }
 
     /**
