@@ -164,6 +164,12 @@ public class TableViewController implements Initializable, Originator {
         if (!Objects.equals(parameters.get(9), "null")) {
             sortByDropdown.setValue(parameters.get(9));
         }
+        try {
+            tableViewService.validateCountry(countryDropdown.getValue());
+            regionDropdown.setDisable(countryDropdown.getValue() == null);
+        } catch (InvalidParameterException e) {
+            regionDropdown.setDisable(true);
+        }
         searchField.requestFocus();
         searchField.positionCaret(searchField.getText().length());
     }
