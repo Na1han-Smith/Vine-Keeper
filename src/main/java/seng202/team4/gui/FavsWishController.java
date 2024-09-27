@@ -92,6 +92,7 @@ public class FavsWishController implements Originator {
                     Wine rowData = row.getItem();
                     mainPageController.optionsBar.setVisible(false);
                     mainPageController.setWine(rowData);
+                    saveState();
                     mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
                 }
             });

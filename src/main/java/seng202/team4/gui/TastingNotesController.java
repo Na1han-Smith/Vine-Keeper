@@ -18,7 +18,7 @@ import java.util.List;
 
 public class TastingNotesController implements Originator {
     @FXML
-    public TableView notes;
+    public TableView<Wine> notes;
     @FXML
     public TableColumn<Wine, String> NameCol;
     @FXML
@@ -43,7 +43,7 @@ public class TastingNotesController implements Originator {
     /**
      * Performs operations to setup tasting notes page
      * @param mainPageController instance to control scene switching and navigation components
-     * @param fromIndividual
+     * @param fromIndividual flag to show the page was launched from individual wine page
      */
     public void setupTastingNotesPage(MainPageController mainPageController, boolean fromIndividual) {
         this.mainPageController = mainPageController;
@@ -78,6 +78,7 @@ public class TastingNotesController implements Originator {
                     Wine rowData = row.getItem();
                     mainPageController.optionsBar.setVisible(false);
                     mainPageController.setWine(rowData);
+                    saveState();
                     mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
                 }
             });
@@ -147,7 +148,7 @@ public class TastingNotesController implements Originator {
 
     @Override
     public void saveState() {
-        History.addMemento(new StandardMemento<TastingNotesController>("/fxml/tasting_notes.fxml", TastingNotesController.class));
+        History.addMemento(new StandardMemento<>("/fxml/tasting_notes.fxml", TastingNotesController.class));
     }
 
     @Override

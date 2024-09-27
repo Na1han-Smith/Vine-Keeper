@@ -173,7 +173,7 @@ public class AddEntryController {
         Optional<ButtonType> result = backAlert.showAndWait();
         if (result.get() == ButtonType.OK) {
             mainPageController.resetMainPage();
-            mainPageController.setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
+            mainPageController.restorePage();
         }
 
     }
@@ -245,9 +245,10 @@ public class AddEntryController {
         if (!error) {
             Wine newEntry = createWine();
             if (wineService.add(newEntry)) {
+                log.info("add entry successful");
                 mainPageController.setWine(newEntry);
                 mainPageController.resetMainPage();
-                mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
+                mainPageController.restorePage();
             }
         }
     }

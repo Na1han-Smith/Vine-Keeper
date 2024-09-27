@@ -3,7 +3,7 @@ import java.util.LinkedList;
 
 public class History {
     private static final LinkedList<Memento> historyList = new LinkedList<>();
-    private static final int maxSize = 10;
+    private static final int maxSize = 5;
 
     private History() {}
 
@@ -19,5 +19,9 @@ public class History {
             return historyList.removeLast();
         }
         return null;
+    }
+
+    public static int getLength() {
+        return historyList.size();
     }
 }

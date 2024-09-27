@@ -148,6 +148,7 @@ public class IndividualWineController implements Originator {
     private void onTastingNotesPressed(){
         mainPageController.optionsBar.setVisible(false);
         mainPageController.setFromIndividual(true);
+        saveState();
         mainPageController.setMainDisplay("/fxml/tasting_notes.fxml", TastingNotesController.class);
     }
 
@@ -160,7 +161,6 @@ public class IndividualWineController implements Originator {
      */
     @FXML
     private void onWishlistPressed() {
-
         if (wishlistButton.isSelected()) {
             wine.setWishlisted(1);
             starImage.setImage(new Image("/images/star-filled.png"));
@@ -207,7 +207,7 @@ public class IndividualWineController implements Originator {
                 deleteAlert.setContentText("An error occurred trying to delete this item.");
                 deleteAlert.show();
             } else {
-                mainPageController.setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
+                mainPageController.restorePage();
             }
         }
     }
