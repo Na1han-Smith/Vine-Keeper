@@ -247,6 +247,8 @@ public class MainPageController {
     @FXML
     private void onMapPressed() {
         savePage();
+        optionsBar.setVisible(false);
+        setMainDisplay("/fxml/mapping.fxml", MappingController.class);
     }
 
     @FXML
