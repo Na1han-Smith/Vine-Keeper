@@ -33,7 +33,7 @@ public class MainWindow extends Application {
             Scene scene = new Scene(root);
             primaryStage.setScene(scene);
             primaryStage.setResizable(false);
-            primaryStage.setTitle("Main Window");
+            primaryStage.setTitle("VineKeeper - Home");
             primaryStage.show();
 
         } catch (Exception e) {
