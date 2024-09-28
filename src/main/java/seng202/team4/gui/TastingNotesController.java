@@ -9,12 +9,16 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import seng202.team4.models.Wine;
 import seng202.team4.services.WineService;
+import seng202.team4.utils.History;
+import seng202.team4.utils.Memento;
+import seng202.team4.utils.Originator;
+import seng202.team4.utils.StandardMemento;
 
 import java.util.List;
 
-public class TastingNotesController {
+public class TastingNotesController implements Originator {
     @FXML
-    public TableView notes;
+    public TableView<Wine> notes;
     @FXML
     public TableColumn<Wine, String> NameCol;
     @FXML
@@ -39,7 +43,7 @@ public class TastingNotesController {
     /**
      * Performs operations to setup tasting notes page
      * @param mainPageController instance to control scene switching and navigation components
-     * @param fromIndividual
+     * @param fromIndividual flag to show the page was launched from individual wine page
      */
     public void setupTastingNotesPage(MainPageController mainPageController, boolean fromIndividual) {
         this.mainPageController = mainPageController;
@@ -74,6 +78,7 @@ public class TastingNotesController {
                     Wine rowData = row.getItem();
                     mainPageController.optionsBar.setVisible(false);
                     mainPageController.setWine(rowData);
+                    saveState();
                     mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
                 }
             });
@@ -140,4 +145,12 @@ public class TastingNotesController {
         VintageCol.setResizable(false);
         VintageCol.setReorderable(false);
     }
+
+    @Override
+    public void saveState() {
+        History.addMemento(new StandardMemento<>("/fxml/tasting_notes.fxml", TastingNotesController.class));
+    }
+
+    @Override
+    public void restoreState(Memento memento) {}
 }
