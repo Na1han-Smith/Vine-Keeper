@@ -40,6 +40,11 @@ Off white: #f7f3f3
 
 .button:hover {
     -fx-background-color: #793c33;
+    -fx-cursor: hand;
+}
+
+#sortByDropdown:hover {
+    -fx-cursor: hand;
 }
 
 #headerBar {
@@ -48,6 +53,11 @@ Off white: #f7f3f3
 
 #pagePane {
     -fx-background-color: #f7f3f3;
+}
+
+.text-field:focused {
+    -fx-border-color: blue;
+    -fx-border-radius: 5;
 }
 
 #optionsBar {
