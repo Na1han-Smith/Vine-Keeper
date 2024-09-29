@@ -17,12 +17,6 @@ import seng202.team4.services.LocationService;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.message.ParameterizedMessage;
-
-import java.sql.PreparedStatement;
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.*;
 
 public class AddEntryController {
@@ -141,9 +135,7 @@ public class AddEntryController {
         // set on actions for awards and score-tasters, so they can only be edited once the above row is not empty
         for (int j = 0; j < 4; j++) {
             int finalJ = j;
-            awards.get(finalJ).setOnKeyPressed(event -> {
-                awards.get(finalJ +1).setDisable(false);
-            });
+            awards.get(finalJ).setOnKeyPressed(event -> awards.get(finalJ +1).setDisable(false));
             scores.get(finalJ).setOnKeyPressed(event -> {
                 if (!scores.get(finalJ).getText().isEmpty() && !tasters.get(finalJ).getText().isEmpty()) {
                     scores.get(finalJ).setStyle("");
@@ -164,16 +156,15 @@ public class AddEntryController {
     /**
      * Handles the action event to stop the Add Entry process and return to the main table view.
      * This method resets the main page and then displays the table view.*
-     * @param actionEvent The action event that triggered this method.
      */
     @FXML
-    private void stopAddEntry(ActionEvent actionEvent) {
+    private void stopAddEntry() {
         Alert backAlert = new Alert(Alert.AlertType.CONFIRMATION);
         backAlert.setContentText("Are you sure you want to go back? Your current progress will be lost.");
         Optional<ButtonType> result = backAlert.showAndWait();
         if (result.get() == ButtonType.OK) {
             mainPageController.resetMainPage();
-            mainPageController.setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
+            mainPageController.restorePage();
         }
 
     }
@@ -197,7 +188,7 @@ public class AddEntryController {
             if (score.isDisabled()) {
                 break;
             }
-            if ((score.getText().equals("") != taster.getText().equals("")) || AddEntryService.scoreError(score.getText())) {
+            if ((score.getText().isEmpty() != taster.getText().isEmpty()) || AddEntryService.scoreError(score.getText())) {
                 score.setStyle("-fx-border-color: #EE4B2B;");
                 taster.setStyle("-fx-border-color: #EE4B2B;");
                 // Error in taster and score pair
@@ -245,9 +236,10 @@ public class AddEntryController {
         if (!error) {
             Wine newEntry = createWine();
             if (wineService.add(newEntry)) {
+                log.info("add entry successful");
                 mainPageController.setWine(newEntry);
                 mainPageController.resetMainPage();
-                mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
+                mainPageController.restorePage();
             }
         }
     }
@@ -342,13 +334,5 @@ public class AddEntryController {
     @FXML
     private void scoreClicked1() {
         scoreTextField1.setStyle("");
-    }
-    @FXML
-    private void countryClicked() {
-        countryMenuButton.setStyle("");
-    }
-    @FXML
-    private void regionClicked() {
-        regionMenuButton.setStyle("");
     }
 }

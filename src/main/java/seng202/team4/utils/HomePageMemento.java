@@ -1,0 +1,29 @@
+package seng202.team4.utils;
+
+import seng202.team4.gui.TableViewController;
+
+import java.util.List;
+
+public class HomePageMemento implements Memento {
+    private final List<String> searchParameters;
+    private final String fxmlPath;
+    private final Class<TableViewController> controller;
+
+    public HomePageMemento(List<String> searchParameters, String fxmlPath, Class<TableViewController> controller) {
+        this.searchParameters = searchParameters;
+        this.fxmlPath = fxmlPath;
+        this.controller = controller;
+    }
+
+    public List<String> getSearchParameters() {
+        return searchParameters;
+    }
+    @Override
+    public String getFxmlPath() {
+        return fxmlPath;
+    }
+    @Override
+    public Class<TableViewController> getController() {
+        return controller;
+    }
+}

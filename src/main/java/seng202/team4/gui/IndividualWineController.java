@@ -9,11 +9,13 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import seng202.team4.models.Wine;
 import seng202.team4.services.WineService;
+import seng202.team4.utils.*;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.StringJoiner;
 
-public class IndividualWineController {
+public class IndividualWineController implements Originator {
     public ImageView starImage;
     public ImageView heartImage;
     public Button editNotesButton;
@@ -146,6 +148,7 @@ public class IndividualWineController {
     private void onTastingNotesPressed(){
         mainPageController.optionsBar.setVisible(false);
         mainPageController.setFromIndividual(true);
+        saveState();
         mainPageController.setMainDisplay("/fxml/tasting_notes.fxml", TastingNotesController.class);
     }
 
@@ -158,7 +161,6 @@ public class IndividualWineController {
      */
     @FXML
     private void onWishlistPressed() {
-
         if (wishlistButton.isSelected()) {
             wine.setWishlisted(1);
             starImage.setImage(new Image("/images/star-filled.png"));
@@ -205,12 +207,24 @@ public class IndividualWineController {
                 deleteAlert.setContentText("An error occurred trying to delete this item.");
                 deleteAlert.show();
             } else {
-                mainPageController.setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
+                mainPageController.restorePage();
             }
         }
     }
 
     public void onEditPressed() {
         // not yet implemented
+    }
+
+    @Override
+    public void saveState() {
+        History.addMemento(new WinePageMemento(wine, "/fxml/individual_wine.fxml", IndividualWineController.class));
+    }
+
+    @Override
+    public void restoreState(Memento memento) {
+        WinePageMemento winePageMemento = (WinePageMemento) memento;
+        wine = winePageMemento.getWine();
+        setLabels();
     }
 }
