@@ -7,6 +7,7 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
@@ -142,6 +143,9 @@
                <padding>
                   <Insets bottom="3.0" left="3.0" right="3.0" top="3.0" />
                </padding>
+               <tooltip>
+                  <Tooltip text="Add wine entry" />
+               </tooltip>
             </Button>
             <TextField fx:id="searchField" layoutX="5.0" layoutY="8.0" prefHeight="34.0" prefWidth="332.0" promptText="Search for wines....." />
             <Button fx:id="searchButton" layoutX="343.0" layoutY="7.0" maxHeight="34.0" minHeight="23.0" mnemonicParsing="false" onAction="#onSearchPressed" prefHeight="34.0" prefWidth="85.0" text="Search" />
