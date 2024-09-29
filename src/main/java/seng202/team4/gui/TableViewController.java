@@ -24,10 +24,7 @@ import seng202.team4.utils.Memento;
 import seng202.team4.utils.Originator;
 
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.ResourceBundle;
+import java.util.*;
 import java.util.function.UnaryOperator;
 
 public class TableViewController implements Initializable, Originator {
@@ -200,8 +197,13 @@ public class TableViewController implements Initializable, Originator {
      * Sets the filtered lists for the editable dropdowns and
      */
     public void setFilteredLists() {
-        ObservableList<String> countries = FXCollections.observableArrayList(locationService.getCountries());
-        FilteredList<String> filteredCountries = new FilteredList<String>(countries);
+        ArrayList<String> databseCountries = locationService.getCountries();
+        ArrayList<String> countries = new ArrayList<>();
+        countries.add("Any Country");
+        Collections.sort(databseCountries);
+        countries.addAll(databseCountries);
+        ObservableList<String> countriesList = FXCollections.observableArrayList(countries);
+        FilteredList<String> filteredCountries = new FilteredList<String>(countriesList);
         countryDropdown.getEditor().textProperty().addListener(new InputFilterController(countryDropdown, filteredCountries));
         countryDropdown.setItems(filteredCountries);
         countryDropdown.setOnAction(event -> {
@@ -330,6 +332,9 @@ public class TableViewController implements Initializable, Originator {
             } else {
                 parameters.add(null);
             }
+            if (country == "Any Country") {
+                regionDropdown.setDisable(true);
+            }
             validCountry = tableViewService.validateCountry(country);
             if (validCountry != null) {
                 validRegion = tableViewService.validateRegion(region, country.toString());
@@ -378,7 +383,12 @@ public class TableViewController implements Initializable, Originator {
     public void onUploadSourcePressed() {
         // Not implemented for deliverable 2.
     }
-
+    @FXML
+    public void onResetFilters(ActionEvent actionEvent) {
+        resetFilters();
+        countryDropdown.setValue(null);
+        regionDropdown.setDisable(true);
+    }
     /**
      * Handles the action event when the "Search" button is pressed.
      * calls the execute search button.
@@ -475,8 +485,13 @@ public class TableViewController implements Initializable, Originator {
         try {
             tableViewService.validateCountry(countryDropdown.getValue());
             regionDropdown.setDisable(false);
-            ObservableList<String> regions = FXCollections.observableArrayList(locationService.getRegions(countryDropdown.getEditor().getText()));
-            FilteredList<String> filteredRegions = new FilteredList<String>(regions);
+            ArrayList<String> databaseRegions = locationService.getRegions(countryDropdown.getEditor().getText());
+            ArrayList<String> regions = new ArrayList<>();
+            regions.add("Any Region");
+            Collections.sort(databaseRegions);
+            regions.addAll(databaseRegions);
+            ObservableList<String> regionsList = FXCollections.observableArrayList(regions);
+            FilteredList<String> filteredRegions = new FilteredList<String>(regionsList);
             regionDropdown.getEditor().textProperty().addListener(new InputFilterController(regionDropdown, filteredRegions));
             regionDropdown.setItems(filteredRegions);
         } catch (InvalidParameterException e) {

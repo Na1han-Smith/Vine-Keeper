@@ -1,7 +1,9 @@
 package seng202.team4.gui;
 
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.css.PseudoClass;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -37,8 +39,11 @@ public class TastingNotesController implements Originator {
     public Label wineName;
     @FXML
     public MainPageController mainPageController;
+    @FXML
+    public Label messageLabel;
     public Wine selected;
     public WineService wineService;
+
 
     /**
      * Performs operations to setup tasting notes page
@@ -51,12 +56,21 @@ public class TastingNotesController implements Originator {
         noteMainText.setAlignment(Pos.TOP_LEFT);
         if (fromIndividual) {
             selected = mainPageController.getWine();
+            if (selected.getNote() == null) {
+                selected.setNote("");
+                wineService.update(selected.getId(), selected);
+            }
             wineName.setText(selected.getName());
             noteMainText.setText(selected.getNote());
+            setRows(true);
+            setColumns();
             mainPageController.setFromIndividual(false);
+        } else {
+            setRows(false);
+            setColumns();
         }
-        setRows();
-        setColumns();
+
+
     }
 
     /**
@@ -65,7 +79,7 @@ public class TastingNotesController implements Originator {
      * wine name and note details in the UI, while a double-click opens the detailed view of the selected wine. The method
      * also populates the table view with wines that have notes by retrieving them from the {@link WineService}.
      */
-    public void setRows() {
+    public void setRows(Boolean select) {
         notes.setRowFactory(tv -> {
             TableRow<Wine> row = new TableRow<>();
             row.setOnMouseClicked(event -> {
@@ -73,6 +87,7 @@ public class TastingNotesController implements Originator {
                     selected = row.getItem();
                     wineName.setText(selected.getName());
                     noteMainText.setText(selected.getNote());
+                    messageLabel.setText("");
                 }
                 if (event.getClickCount() == 2 && (!row.isEmpty())) {
                     Wine rowData = row.getItem();
@@ -87,6 +102,15 @@ public class TastingNotesController implements Originator {
         List<Wine> wines = wineService.getNotedWines();
         ObservableList<Wine> goodWines = FXCollections.observableArrayList(wines);
         notes.setItems(goodWines);
+        if (select) {
+            int index = goodWines.indexOf(selected);
+            if (index != -1) {
+                notes.getSelectionModel().select(index);
+                notes.getFocusModel().focus(index);
+
+                Platform.runLater(() -> notes.requestFocus());
+            }
+        }
     }
 
     /**
@@ -96,15 +120,17 @@ public class TastingNotesController implements Originator {
      * the {@link WineService} and resets the selected wine to {@code null}. Finally, the rows in the table view are
      * refreshed to reflect the changes.
      */
-    public void removeNote() {
+    @FXML
+    public void onRemoveNote() {
         if (selected != null) {
             selected.setNote(null);
             wineName.setText("Select a wine");
             noteMainText.setText("");
             wineService.update(selected.getId(), selected);
             selected = null;
+            messageLabel.setText("Note has been deleted");
         }
-        setRows();
+        setRows(false);
     }
 
     /**
@@ -114,15 +140,19 @@ public class TastingNotesController implements Originator {
      * updates the wine record in the {@link WineService} and resets the selected wine to {@code null}. Finally, the
      * rows in the table view are refreshed to reflect the updated information.
      */
-    public void saveNote() {
+    @FXML
+    public void onSaveNote() {
         if (selected != null) {
             selected.setNote(noteMainText.getText());
             wineName.setText("Select a wine");
             noteMainText.setText("");
             wineService.update(selected.getId(), selected);
             selected = null;
+            messageLabel.setText("Note has been saved");
+        } else {
+            messageLabel.setText("No note selected");
         }
-        setRows();
+        setRows(false);
     }
 
     /**
