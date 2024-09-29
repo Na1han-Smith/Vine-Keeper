@@ -18,8 +18,34 @@ Off white: #f7f3f3
     -fx-end-margin: 50;
 }
 
+.combo-box {
+    -fx-border-color: #793c33;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+}
+
+.text-field {
+    -fx-border-color: #793c33;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-text-fill: #793c33;
+}
+
 #favouritesIconButton, #wishlistIconButton, #menuButton {
     -fx-background-color: none;
+}
+
+#uploadSourceButton, #searchButton, #addEntryButton {
+    -fx-background-color: linear-gradient(to bottom, #e6cdc4, #f7f3f3);
+    -fx-text-fill: #290a08;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-border-color: #793c33;
+}
+
+#uploadSourceButton:hover, #searchButton:hover, #addEntryButton:hover {
+    -fx-background-color: #e6cdc4;
+    -fx-text-fill: #290a08;
 }
 
 #vinekeeperButton {
@@ -65,8 +91,13 @@ Off white: #f7f3f3
 }
 
 .combo-box .arrow-button {
-    -fx-background-color: #e6cdc4;
+    -fx-background-color: linear-gradient(to bottom, #e6cdc4, #f7f3f3);
 }
+.combo-box .arrow-button:hover {
+    -fx-background-color: #e6cdc4;
+    -fx-cursor: hand;
+}
+
 
 /* Style tableview. Inspiration from edencoding.com */
 .table-view {
