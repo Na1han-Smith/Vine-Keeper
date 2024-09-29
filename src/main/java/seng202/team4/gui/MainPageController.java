@@ -12,6 +12,10 @@ import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import seng202.team4.models.Wine;
+import seng202.team4.utils.History;
+import seng202.team4.utils.Memento;
+import seng202.team4.utils.Originator;
+
 import java.io.IOException;
 
 /**
@@ -50,6 +54,7 @@ public class MainPageController {
     public AnchorPane headerBar;
     @FXML
     public BorderPane outerPagePane;
+    public Button backButton;
     @FXML
     private BorderPane pagePane;
     private boolean isFavourites;
@@ -57,6 +62,7 @@ public class MainPageController {
     private Node originalCenter;
     private Node originalTop;
     private Wine individualWine;
+    private Originator currentController;
 
     /**
      * Initialises the main window to the table view
@@ -65,6 +71,7 @@ public class MainPageController {
     public void init(Stage stage) {
         setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
         stage.sizeToScene();
+        backButton.setDisable(true);
         optionsBar.setVisible(false);
     }
 
@@ -75,11 +82,15 @@ public class MainPageController {
      * @param controllerClass The class type of the controller associated with the FXML file.
      * @param <T> The type of the controller.
      */
-    public <T> void setMainDisplay(String fxmlPath, Class<T> controllerClass) {
+    public <T extends Originator> void setMainDisplay(String fxmlPath, Class<T> controllerClass) {
+        if (History.getLength() > 0){
+            backButton.setDisable(false);
+        }
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
             Pane content = loader.load();
             T controller = loader.getController();
+            this.currentController = controller;
 
             // some controllers require extra setup
             if (controller instanceof FavsWishController favsWishController) {
@@ -101,13 +112,30 @@ public class MainPageController {
         }
     }
 
+    public void restorePage(){
+        Memento memento = History.getLastMemento();
+        if (memento != null) {
+            String fxmlPath = memento.getFxmlPath();
+            Class<? extends Originator> controllerClass = memento.getController();
+
+            setMainDisplay(fxmlPath, controllerClass);
+            currentController.restoreState(memento);
+        }
+        if (History.getLength() == 0){
+            backButton.setDisable(true);
+        }
+    }
+    public void savePage(){
+        currentController.saveState();
+    }
+
     /**
      * Displays the Add Entry page by loading its FXML and setting its controller.
      * This method hides the original content of the {@link BorderPane} and replaces it with the
      * Add Entry page content. It also stores the current top and center regions of the {@link BorderPane}
      * to restore later.
      */
-    void launchAddEntryPage(){
+    public void launchAddEntryPage(){
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/add_entry.fxml"));
             Pane addEntryContent = loader.load();
@@ -135,6 +163,10 @@ public class MainPageController {
         outerPagePane.setCenter(originalCenter);
         headerBar.setVisible(true);
     }
+    @FXML
+    private void onBackButtonPressed() {
+        restorePage();
+    }
 
     /**
      * Handles the event when the "Wine Guide" button is pressed.
@@ -143,12 +175,16 @@ public class MainPageController {
     @FXML
     private void onWineGuidePressed() {
         optionsBar.setVisible(false);
+        savePage();
         setMainDisplay("/fxml/wine_guide.fxml", WineGuideController.class);
     }
 
     @FXML
     private void onVinekeeperPressed() {
         optionsBar.setVisible(false);
+        if (!(currentController instanceof TableViewController)) {
+            savePage();
+        }
         setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
     }
 
@@ -156,6 +192,7 @@ public class MainPageController {
     private void onFavouritesIconPressed() {
         optionsBar.setVisible(false);
         isFavourites = true;
+        savePage();
         setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
     }
 
@@ -163,18 +200,21 @@ public class MainPageController {
     private void onWishlistIconPressed() {
         optionsBar.setVisible(false);
         isFavourites = false;
+        savePage();
         setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
     }
 
     @FXML
     private void onHomePressed() {
         optionsBar.setVisible(false);
+        savePage();
         setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
     }
 
     @FXML
     private void onTastingNotesPressed() {
         optionsBar.setVisible(false);
+        savePage();
         setMainDisplay("/fxml/tasting_notes.fxml", TastingNotesController.class);
     }
 
@@ -182,6 +222,7 @@ public class MainPageController {
     private void onFavouritesPressed() {
         optionsBar.setVisible(false);
         isFavourites = true;
+        savePage();
         setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
     }
 
@@ -189,6 +230,7 @@ public class MainPageController {
     private void onWishlistPressed() {
         optionsBar.setVisible(false);
         isFavourites = false;
+        savePage();
         setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
     }
 
@@ -203,11 +245,14 @@ public class MainPageController {
     }
 
     @FXML
-    private void onMapPressed() {}
+    private void onMapPressed() {
+        savePage();
+    }
 
     @FXML
     private void onGraphPressed() {
         optionsBar.setVisible(false);
+        savePage();
         setMainDisplay("/fxml/data_visualisation.fxml", DataVisualisationController.class);
     }
 

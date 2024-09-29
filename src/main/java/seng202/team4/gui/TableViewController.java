@@ -18,6 +18,10 @@ import seng202.team4.models.Wine;
 import seng202.team4.services.LocationService;
 import seng202.team4.services.TableViewService;
 import seng202.team4.services.WineService;
+import seng202.team4.utils.History;
+import seng202.team4.utils.HomePageMemento;
+import seng202.team4.utils.Memento;
+import seng202.team4.utils.Originator;
 
 import java.net.URL;
 import java.util.ArrayList;
@@ -26,7 +30,7 @@ import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.function.UnaryOperator;
 
-public class TableViewController implements Initializable {
+public class TableViewController implements Initializable, Originator {
     private static final Log log = LogFactory.getLog(TableViewController.class);
     @FXML
     private Button getNextButton;
@@ -119,6 +123,56 @@ public class TableViewController implements Initializable {
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
     }
+    @Override
+    public void saveState(){
+        History.addMemento(new HomePageMemento(collateParameters(),"/fxml/table_view.fxml", TableViewController.class));
+    }
+
+    @Override
+    public void restoreState(Memento memento) {
+        HomePageMemento homePageMemento = (HomePageMemento) memento;
+        List<String> parameters = homePageMemento.getSearchParameters();
+        batchNumber = Integer.parseInt(parameters.getFirst());
+        getPreviousButton.setDisable(batchNumber == 0);
+        wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
+        setupRows();
+        checkLastBatch();
+        if (!Objects.equals(parameters.get(1), null)) {
+            searchField.setText(parameters.get(1));
+        }
+        if (!Objects.equals(parameters.get(2), "null")){
+            countryDropdown.setValue(parameters.get(2));
+        }
+        if (!Objects.equals(parameters.get(3), "null")){
+            regionDropdown.setValue(parameters.get(3));
+        }
+        if (!Objects.equals(parameters.get(4), "null")){
+            varietyDropdown.setValue(parameters.get(4));
+        }
+        if (!Objects.equals(parameters.get(5), "null")){
+            yearMinDropdown.setValue(parameters.get(5));
+        }
+        if (!Objects.equals(parameters.get(6), "null")){
+            yearMaxDropdown.setValue(parameters.get(6));
+        }
+        if (!Objects.equals(parameters.get(7), "null")) {
+            priceMinField.setText(parameters.get(7));
+        }
+        if (!Objects.equals(parameters.get(8), "null")) {
+            priceMaxField.setText(parameters.get(8));
+        }
+        if (!Objects.equals(parameters.get(9), "null")) {
+            sortByDropdown.setValue(parameters.get(9));
+        }
+        try {
+            tableViewService.validateCountry(countryDropdown.getValue());
+            regionDropdown.setDisable(countryDropdown.getValue() == null);
+        } catch (InvalidParameterException e) {
+            regionDropdown.setDisable(true);
+        }
+        searchField.requestFocus();
+        searchField.positionCaret(searchField.getText().length());
+    }
 
     /**
      * Adds the text formatters to the price fields to
@@ -184,6 +238,7 @@ public class TableViewController implements Initializable {
             TableRow<Wine> row = new TableRow<>();
             row.setOnMouseClicked(event -> {
                 if (event.getClickCount() == 2 && (! row.isEmpty())) {
+                    saveState();
                     Wine rowData = row.getItem();
                     mainPageController.optionsBar.setVisible(false);
                     mainPageController.setWine(rowData);
@@ -248,6 +303,7 @@ public class TableViewController implements Initializable {
      * Collects and validates parameters from various UI fields.
      * Throws {@link InvalidParameterException} if any validation fails,
      * @return A {@code List<String>} of valid parameters.
+     * In the form [batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
      * @throws InvalidParameterException If validation fails.
      */
     @NotNull
@@ -315,6 +371,7 @@ public class TableViewController implements Initializable {
      */
     @FXML
     private void onAddEntryPressed() {
+        saveState();
         mainPageController.launchAddEntryPage();
     }
     @FXML
@@ -388,7 +445,7 @@ public class TableViewController implements Initializable {
     public void checkLastBatch() {
         batchNumber += 1;
         List<String> parameters = collateParameters();
-        if (wineService.getBatch(parameters).size() != 0) {
+        if (!wineService.getBatch(parameters).isEmpty()) {
             getNextButton.setDisable(false);
             batchNumber -= 1;
             return;  // Another page is available to view
