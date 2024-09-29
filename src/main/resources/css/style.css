@@ -67,3 +67,29 @@ Off white: #f7f3f3
 .combo-box .arrow-button {
     -fx-background-color: #e6cdc4;
 }
+
+/* Style tableview. Inspiration from edencoding.com */
+.table-view {
+    -fx-background-color: transparent;
+}
+
+.table-view .column-header-background{
+    -fx-background-color: linear-gradient(to bottom, #e6cdc4, #f7f3f3);
+    -fx-background-radius: 7px 7px 0px 0px;
+    -fx-background-insets: 0 0 0 0;
+    -fx-padding: 0 0 5px 0;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+
+}
+
+.table-view .column-header:hover {
+    -fx-background-color: #e6cdc4;
+    -fx-cursor: hand;
+}
+
+.table-view:row-selection .table-row-cell:hover {
+    -fx-background-color: #e6cdc4;
+}
