@@ -835,7 +835,10 @@ public class WineDAO implements DAOInterface<Wine>{
         }
         return wines;
     }
-
+    /**
+     * Retrieves the ID of the last wine in the DB.
+     * @return an integer which is the ID of the last wine.
+     */
     public int getLastID() {
         int lastID = -1;
         DatabaseManager manager = DatabaseManager.getInstance(false);
