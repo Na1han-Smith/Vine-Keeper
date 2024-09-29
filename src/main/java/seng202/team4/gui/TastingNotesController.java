@@ -35,8 +35,11 @@ public class TastingNotesController {
     public Label wineName;
     @FXML
     public MainPageController mainPageController;
+    @FXML
+    public Label messageLabel;
     public Wine selected;
     public WineService wineService;
+
 
     /**
      * Performs operations to setup tasting notes page
@@ -80,6 +83,7 @@ public class TastingNotesController {
                     selected = row.getItem();
                     wineName.setText(selected.getName());
                     noteMainText.setText(selected.getNote());
+                    messageLabel.setText("");
                 }
                 if (event.getClickCount() == 2 && (!row.isEmpty())) {
                     Wine rowData = row.getItem();
@@ -119,6 +123,7 @@ public class TastingNotesController {
             noteMainText.setText("");
             wineService.update(selected.getId(), selected);
             selected = null;
+            messageLabel.setText("Note has been deleted");
         }
         setRows(false);
     }
@@ -138,6 +143,9 @@ public class TastingNotesController {
             noteMainText.setText("");
             wineService.update(selected.getId(), selected);
             selected = null;
+            messageLabel.setText("Note has been saved");
+        } else {
+            messageLabel.setText("No note selected");
         }
         setRows(false);
     }
