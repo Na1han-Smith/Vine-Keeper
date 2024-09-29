@@ -149,6 +149,7 @@ public class TastingNotesController implements Originator {
             wineService.update(selected.getId(), selected);
             selected = null;
             messageLabel.setText("Note has been saved");
+            notes.getSelectionModel().select(null);
         } else {
             messageLabel.setText("No note selected");
         }
