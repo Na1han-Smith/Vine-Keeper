@@ -214,23 +214,27 @@ public class TableViewController implements Initializable, Originator {
                 regionDropdown.setDisable(true);
             }
             ObservableList<String> regions = FXCollections.observableArrayList(locationService.getRegions(countryDropdown.getEditor().getText()));
+            Collections.sort(regions);
             FilteredList<String> filteredRegions = new FilteredList<String>(regions);
             regionDropdown.getEditor().textProperty().addListener(new InputFilterController(regionDropdown, filteredRegions));
             regionDropdown.setItems(filteredRegions);
         });
         ObservableList<String> wineVarieties = FXCollections.observableArrayList(wineService.getVarieties());
+        Collections.sort(wineVarieties);
         FilteredList<String> filteredVarieties = new FilteredList<String>(wineVarieties);
         varietyDropdown.getEditor().textProperty().addListener(new InputFilterController(varietyDropdown, filteredVarieties));
         varietyDropdown.setItems(filteredVarieties);
 
         ObservableList<String> years = FXCollections.observableArrayList(wineService.getVintageRange());
-        FilteredList<String> filteredYearMin = new FilteredList<String>(years);
-        yearMinDropdown.getEditor().textProperty().addListener(new InputFilterController(yearMinDropdown, filteredYearMin));
-        yearMinDropdown.setItems(filteredYearMin);
 
         FilteredList<String> filteredYearMax = new FilteredList<String>(years);
         yearMaxDropdown.getEditor().textProperty().addListener(new InputFilterController(yearMaxDropdown, filteredYearMax));
         yearMaxDropdown.setItems(filteredYearMax);
+
+        FilteredList<String> filteredYearMin = new FilteredList<String>(years);
+        yearMinDropdown.getEditor().textProperty().addListener(new InputFilterController(yearMinDropdown, filteredYearMin));
+        yearMinDropdown.setItems(filteredYearMin);
+
     }
     /**
      * Configures filtered lists for editable dropdowns and sets up action events for updates.
@@ -308,7 +312,6 @@ public class TableViewController implements Initializable, Originator {
      * In the form [batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
      * @throws InvalidParameterException If validation fails.
      */
-    @NotNull
     private List<String> collateParameters() throws InvalidParameterException{
         errorLabel.setVisible(false);
         List<String> parameters = new ArrayList<String>();

@@ -310,11 +310,15 @@ public class AddEntryController {
                 }
             } else {
                 Wine newEntry = createWine();
-                if (wineService.add(newEntry)) {
-                    log.info("add entry successful");
-                    mainPageController.setWine(newEntry);
-                    mainPageController.resetMainPage();
-                    mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
+                if (!wineService.isDuplicate(newEntry)) {
+                    if (wineService.add(newEntry)) {
+                        mainPageController.setWine(newEntry);
+                        mainPageController.resetMainPage();
+                        mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
+                    }
+                }
+                else {
+                    submitResultLabel.setText("Wine entry already exists. Please enter a unique wine.");
                 }
             }
         }
@@ -444,5 +448,13 @@ public class AddEntryController {
     @FXML
     private void scoreClicked1() {
         scoreTextField1.setStyle("");
+    }
+    @FXML
+    private void countryClicked() {
+        countryMenuButton.setStyle("");
+    }
+    @FXML
+    private void regionClicked() {
+        regionMenuButton.setStyle("");
     }
 }
