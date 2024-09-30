@@ -236,4 +236,8 @@ public class MainPageController {
     public void setFromIndividual(boolean fromIndividual) {
         this.fromIndividual = fromIndividual;
     }
+
+    public Stage getStage() {
+        return stage;
+    }
 }

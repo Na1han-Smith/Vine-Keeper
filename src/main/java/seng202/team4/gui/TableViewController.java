@@ -7,9 +7,18 @@ import javafx.collections.transformation.FilteredList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.jetbrains.annotations.NotNull;
@@ -19,11 +28,18 @@ import seng202.team4.services.LocationService;
 import seng202.team4.services.TableViewService;
 import seng202.team4.services.WineService;
 
+import java.awt.*;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.function.UnaryOperator;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class TableViewController implements Initializable {
     private static final Log log = LogFactory.getLog(TableViewController.class);
@@ -82,6 +98,7 @@ public class TableViewController implements Initializable {
     private LocationService locationService;
     private final ObservableList<String> sortByOptions = FXCollections.observableArrayList("None", "Vintage", "Price", "Score");
     private  ObservableList<Wine> wines;
+    private Desktop desktop = Desktop.getDesktop();
 
     /**
      * Initializes the controller class. This method is called automatically after the FXML file has been loaded.
@@ -316,9 +333,55 @@ public class TableViewController implements Initializable {
     private void onAddEntryPressed() {
         mainPageController.launchAddEntryPage();
     }
+
+    /**
+     * Creates a file chooser to open files of type *.csv, then passes the file into processCSV().
+     */
     @FXML
     public void onUploadSourcePressed() {
-        // Not implemented for deliverable 2.
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Open CSV");
+        FileChooser.ExtensionFilter csvFilter = new FileChooser.ExtensionFilter("CSV files (*.csv)", "*.csv");
+        fileChooser.setSelectedExtensionFilter(csvFilter);
+        fileChooser.setInitialDirectory(new File(System.getProperty("user.home")));
+
+        // Open file chooser
+        File file = fileChooser.showOpenDialog(mainPageController.getStage());
+        if (file != null) {
+            processCSV(file);
+        }
+
+    }
+
+    /**
+     * Processes CSV file. Work in progress.
+     * @param file The chosen .csv file
+     */
+    private void processCSV(File file) {
+        // TEST CODE
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+            String headerLine = reader.readLine();
+            String[] headerFields = new String[0];
+            String[] line1Data = new String[0];
+                    
+            if (headerLine != null) {
+                headerFields = headerLine.split(",");
+            }
+            String line1 = reader.readLine();
+            // Get first line
+            if (line1 != null) {
+                line1Data = line1.split(",");
+            }
+            
+            confirmFieldOrder(headerFields, line1Data);
+
+        } catch (IOException ex) {
+            Logger.getLogger(TableViewController.class.getName()).log(Level.SEVERE, "Error processing CSV file", ex);
+        }
+    }
+
+    private void confirmFieldOrder(String[] headerFields, String[] line1Data) {
+        // To be implemented
     }
 
     /**
