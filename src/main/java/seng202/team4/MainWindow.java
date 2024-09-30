@@ -3,6 +3,7 @@ package seng202.team4;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
@@ -33,7 +34,9 @@ public class MainWindow extends Application {
             Scene scene = new Scene(root);
             primaryStage.setScene(scene);
             primaryStage.setResizable(false);
-            primaryStage.setTitle("Main Window");
+            primaryStage.setTitle("VineKeeper - Home");
+            Image icon = new Image(getClass().getResourceAsStream("/images/vk-icon.png"));
+            primaryStage.getIcons().add(icon);
             primaryStage.show();
 
         } catch (Exception e) {

@@ -1,0 +1,163 @@
+/*
+Styling
+
+Colour palette:
+Darkest red: #290a08
+Brown: #793c33
+Baby rose: #e6cdc4
+Baby grey: #e2d9d9
+Off white: #f7f3f3
+
+*/
+.button {
+    -fx-background-color: #290a08;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-end-margin: 50;
+}
+
+.combo-box {
+    -fx-border-color: #793c33;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+}
+
+.text-field {
+    -fx-border-color: #793c33;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-text-fill: #793c33;
+}
+
+#favouritesIconButton, #wishlistIconButton, #menuButton {
+    -fx-background-color: none;
+}
+
+#uploadSourceButton, #searchButton, #addEntryButton {
+    -fx-background-color: linear-gradient(to bottom, #e6cdc4, #f7f3f3);
+    -fx-text-fill: #290a08;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-border-color: #793c33;
+}
+
+#uploadSourceButton:hover, #searchButton:hover, #addEntryButton:hover {
+    -fx-background-color: #e6cdc4;
+    -fx-text-fill: #290a08;
+}
+
+#vinekeeperButton {
+    -fx-background-color: none;
+    -fx-border-insets: 50px;
+    -fx-background-insets: 50px;
+}
+
+#backButton {
+    -fx-background-color: #793c33;
+    -fx-border-insets: 50px;
+    -fx-background-insets: 50px;
+}
+
+#backButton:hover {
+    -fx-background-color: #290a08;
+}
+
+.button:hover {
+    -fx-background-color: #793c33;
+    -fx-cursor: hand;
+}
+
+#sortByDropdown:hover {
+    -fx-cursor: hand;
+}
+
+#headerBar {
+    -fx-background-color: #e6cdc4;
+}
+
+#pagePane {
+    -fx-background-color: #f7f3f3;
+}
+
+.text-field:focused {
+    -fx-border-color: blue;
+    -fx-border-radius: 5;
+}
+
+#optionsBar {
+    -fx-background-color: #f7f3f3;
+}
+
+.combo-box .arrow-button {
+    -fx-background-color: linear-gradient(to bottom, #e6cdc4, #f7f3f3);
+}
+.combo-box .arrow-button:hover {
+    -fx-background-color: #e6cdc4;
+    -fx-cursor: hand;
+}
+
+
+/* Style tableview. Inspiration from edencoding.com */
+.table-view {
+    -fx-background-color: transparent;
+}
+
+.table-view .column-header-background{
+    -fx-background-color: linear-gradient(to bottom, #e6cdc4, #f7f3f3);
+    -fx-background-radius: 7px 7px 0px 0px;
+    -fx-background-insets: 0 0 0 0;
+    -fx-padding: 0 0 5px 0;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+
+}
+
+.table-view .column-header:hover {
+    -fx-background-color: #e6cdc4;
+    -fx-cursor: hand;
+}
+
+.table-view:row-selection .table-row-cell:hover {
+    -fx-background-color: #e6cdc4;
+}
+
+/* Style tab-pane */
+.tab-header-area .tab-header-background {
+    -fx-background-color: #e6cdc4;
+}
+
+.tab .tab-label {
+    -fx-alignment: CENTER;
+    -fx-text-fill: #290a08;
+    -fx-font-weight: bold;
+    -fx-padding: 0 10 0 10;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: white;
+}
+
+.tab-pane .tab:hover {
+    -fx-background-color: #f7f3f3;
+}
+
+.tab-pane {
+    -fx-background-color: transparent;
+    -fx-tab-min-width: 100px;
+    -fx-tab-min-height: 30px;
+    -fx-tab-max-height: 30px;
+}
+
+.tab-pane .tab {
+    -fx-background-color: transparent;
+}
+
+.tab-pane:focused .tab-header-area .headers-region .tab:selected .focus-indicator {
+    -fx-border-width: 0;
+    -fx-border-insets: 0 0 0 0;
+    -fx-border-radius: 0;
+}
