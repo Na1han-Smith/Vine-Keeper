@@ -14,7 +14,6 @@
 <?import javafx.scene.text.Font?>
 
 <fx:root prefHeight="600.0" prefWidth="1200.0" stylesheets="@../css/style.css" type="AnchorPane" xmlns="http://javafx.com/javafx/21.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.MainPageController">
-<fx:root prefHeight="600.0" prefWidth="1200.0" type="AnchorPane" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.MainPageController">
    <BorderPane fx:id="outerPagePane" maxHeight="-Infinity" maxWidth="1200.0" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1200.0" style="-fx-background-color: WHITE;">
       <top>
          <AnchorPane fx:id="headerBar" prefHeight="90.0" prefWidth="1200.0" BorderPane.alignment="CENTER">
