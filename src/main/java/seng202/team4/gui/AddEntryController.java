@@ -316,8 +316,7 @@ public class AddEntryController {
                         mainPageController.resetMainPage();
                         mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
                     }
-                }
-                else {
+                } else {
                     submitResultLabel.setText("Wine entry already exists. Please enter a unique wine.");
                 }
             }
