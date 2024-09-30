@@ -63,9 +63,7 @@ public class TableViewServiceTest {
     @Test
     public void testValidateCountry_ValidCountry() throws InvalidParameterException {
         Object validCountry = "New Zealand";
-        assertDoesNotThrow(() -> {
-            assertEquals(validCountry, tableViewService.validateCountry(validCountry));
-        });
+        assertEquals(validCountry, tableViewService.validateCountry(validCountry));
     }
 
     /**
@@ -84,14 +82,14 @@ public class TableViewServiceTest {
      * Tests validateCountry() method with a null parameter to ensure no exception is thrown.
      */
     @Test
-    public void testValidateCountry_NullOrBlankCountry() {
-        assertDoesNotThrow(() -> {
-            assertNull(tableViewService.validateCountry(null));
-        });
+    public void testValidateCountry_NullCountry() {
+        assertNull(tableViewService.validateCountry(null));
+        assertNull(tableViewService.validateCountry(""));
+    }
 
-        assertDoesNotThrow(() -> {
-            assertNull(tableViewService.validateCountry(""));
-        });
+    @Test
+    public void testValidateCountry_BlankCountry() {
+        assertNull(tableViewService.validateCountry(""));
     }
 
     /**
@@ -102,9 +100,7 @@ public class TableViewServiceTest {
     public void testValidateRegion_ValidRegion() {
         String validRegion = "Canterbury";
         String country = "New Zealand";
-        assertDoesNotThrow(() -> {
-            assertEquals(validRegion, tableViewService.validateRegion(validRegion, country));
-        });
+        assertEquals(validRegion, tableViewService.validateRegion(validRegion, country));
     }
 
     /**
@@ -125,14 +121,12 @@ public class TableViewServiceTest {
      * Tests that the validateRegion method returns null when given a null or blank region.
      */
     @Test
-    public void testValidateRegion_NullOrBlankRegion() throws InvalidParameterException {
-        assertDoesNotThrow(() -> {
-            assertNull(tableViewService.validateRegion(null, "New Zealand"));
-        });
-
-        assertDoesNotThrow(() -> {
-            assertNull(tableViewService.validateRegion("", "New Zealand"));
-        });
+    public void testValidateRegion_NullRegion() throws InvalidParameterException {
+        assertNull(tableViewService.validateRegion(null, "New Zealand"));
+    }
+    @Test
+    public void testValidateRegion_BlankRegion() throws InvalidParameterException {
+        assertNull(tableViewService.validateRegion("", "New Zealand"));
     }
 
     /**
@@ -170,16 +164,14 @@ public class TableViewServiceTest {
      * Asserts that the first string returned is the minimum, and the second string is the maximum price in database.
      */
     @Test
-    public void testValidatePriceRange_OnlyMinPrice() {
+    public void testValidatePriceRange_OnlyMinPrice() throws InvalidParameterException {
         String min = "10.0";
 
-        assertDoesNotThrow(() -> {
-            List<String> validPrices = tableViewService.validatePriceRange(min, "");
+        List<String> validPrices = tableViewService.validatePriceRange(min, "");
 
-            assertEquals(2, validPrices.size());
-            assertEquals(min, validPrices.get(0));
-            assertEquals(mockWineService.getPriceMinMax().getLast().toString(), validPrices.get(1));
-        });
+        assertEquals(2, validPrices.size());
+        assertEquals(min, validPrices.get(0));
+        assertEquals(mockWineService.getPriceMinMax().getLast().toString(), validPrices.get(1));
     }
 
     /**
@@ -190,13 +182,11 @@ public class TableViewServiceTest {
     public void testValidatePriceRange_OnlyMaxPrice() {
         String max = "20.0";
 
-        assertDoesNotThrow(() -> {
-            List<String> validPrices = tableViewService.validatePriceRange("", max);
+        List<String> validPrices = tableViewService.validatePriceRange("", max);
 
-            assertEquals(2, validPrices.size());
-            assertEquals(mockWineService.getPriceMinMax().getFirst().toString(), validPrices.get(0));
-            assertEquals(max, validPrices.get(1));
-        });
+        assertEquals(2, validPrices.size());
+        assertEquals(mockWineService.getPriceMinMax().getFirst().toString(), validPrices.get(0));
+        assertEquals(max, validPrices.get(1));
     }
 
     /**
@@ -204,12 +194,9 @@ public class TableViewServiceTest {
      * Asserts that the returned list, which normally contains a min and max, is empty.
      */
     @Test
-    public void testValidatePriceRange_BothPricesBlank() {
-        assertDoesNotThrow(() -> {
-            List<String> validPrices = tableViewService.validatePriceRange("", "");
-
-            assertEquals(0, validPrices.size());
-        });
+    public void testValidatePriceRange_BothPricesBlank() throws InvalidParameterException{
+        List<String> validPrices = tableViewService.validatePriceRange("", "");
+        assertEquals(0, validPrices.size());
     }
 
     /**
@@ -220,11 +207,9 @@ public class TableViewServiceTest {
     public void testValidateYearRange_BothValid() {
         String testMinYear = "2005";
         String testMaxYear = "2018";
-        assertDoesNotThrow(() -> {
-            List<String> validYears = tableViewService.validateYearRange(testMinYear, testMaxYear);
-            assertEquals(testMinYear, validYears.get(0));
-            assertEquals(testMaxYear, validYears.get(1));
-        });
+        List<String> validYears = tableViewService.validateYearRange(testMinYear, testMaxYear);
+        assertEquals(testMinYear, validYears.get(0));
+        assertEquals(testMaxYear, validYears.get(1));
     }
 
     /**
@@ -234,12 +219,10 @@ public class TableViewServiceTest {
     @Test
     public void testValidateYearRange_NoMin() {
         String testMaxYear = "2018";
-        assertDoesNotThrow(() -> {
-            List<String> validYearsNoMin = tableViewService.validateYearRange("", testMaxYear);
-            String oldestYear = "1999";
-            assertEquals(oldestYear, validYearsNoMin.get(0));
-            assertEquals(testMaxYear, validYearsNoMin.get(1));
-        });
+        List<String> validYearsNoMin = tableViewService.validateYearRange("", testMaxYear);
+        String oldestYear = "1999";
+        assertEquals(oldestYear, validYearsNoMin.get(0));
+        assertEquals(testMaxYear, validYearsNoMin.get(1));
     }
 
     /**
@@ -249,11 +232,9 @@ public class TableViewServiceTest {
     @Test
     public void testValidateYearRange_NoMax() {
         String testMinYear = "2005";
-        assertDoesNotThrow(() -> {
-            List<String> validYearsNoMax = tableViewService.validateYearRange(testMinYear, "");
-            assertEquals(testMinYear, validYearsNoMax.get(0));
-            assertEquals(Integer.toString(LocalDate.now().getYear()), validYearsNoMax.get(1));
-        });
+        List<String> validYearsNoMax = tableViewService.validateYearRange(testMinYear, "");
+        assertEquals(testMinYear, validYearsNoMax.get(0));
+        assertEquals(Integer.toString(LocalDate.now().getYear()), validYearsNoMax.get(1));
     }
 
     /**
@@ -288,10 +269,8 @@ public class TableViewServiceTest {
      */
     @Test
     public void testValidateYearRange_BothBlank() {
-        assertDoesNotThrow(() -> {
-            List<String> validYearsBothBlank = tableViewService.validateYearRange("", "");
-            assertEquals(0, validYearsBothBlank.size());
-        });
+        List<String> validYearsBothBlank = tableViewService.validateYearRange("", "");
+        assertEquals(0, validYearsBothBlank.size());
     }
 
     /**
@@ -300,11 +279,9 @@ public class TableViewServiceTest {
      */
     @Test
     public void testValidateVariety_Valid() {
-        assertDoesNotThrow(() -> {
-            String testVariety = "Pinot Noir";
-            String returnedResult = tableViewService.validateVariety(testVariety);
-            assertEquals(testVariety, returnedResult);
-        });
+        String testVariety = "Pinot Noir";
+        String returnedResult = tableViewService.validateVariety(testVariety);
+        assertEquals(testVariety, returnedResult);
     }
 
     /**
