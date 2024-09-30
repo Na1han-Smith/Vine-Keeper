@@ -17,6 +17,8 @@ import seng202.team4.services.LocationService;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import seng202.team4.utils.History;
+
 import java.util.*;
 
 public class AddEntryController {
@@ -299,8 +301,9 @@ public class AddEntryController {
         if (!error) {
             if (this.wine != null) {
                 Wine updatedEntry = updateWine();
-                if (wineService.update(wineID, updatedEntry) == 0) {
+                if (wineService.update(this.wineID, updatedEntry) == 0) {
                     log.info("entry successfully updated");
+                    History.getLastMemento();
                     mainPageController.setWine(updatedEntry);
                     mainPageController.resetMainPage();
                     mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
@@ -396,7 +399,7 @@ public class AddEntryController {
         if (priceTextField.getText() != null && !priceTextField.getText().isEmpty()) {
             price = Double.parseDouble(priceTextField.getText());
         }
-        return new Wine(wineID, wineNameTextField.getText(),
+        return new Wine(this.wineID, wineNameTextField.getText(),
                 (String) varietyComboBox.getValue(),
                 vintageInt,
                 price,

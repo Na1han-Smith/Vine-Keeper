@@ -555,7 +555,6 @@ public class WineDAO implements DAOInterface<Wine>{
      */
     @Override
     public int update(int id, Wine entry) {
-
         String sqlGetLocation = "SELECT LocID " +
                 "FROM WineTable " +
                 "WHERE ID = ?";
@@ -626,7 +625,7 @@ public class WineDAO implements DAOInterface<Wine>{
             pstmtWineTable.setString(8, entry.getDescription());
             pstmtWineTable.setInt(9, newLocID);
             pstmtWineTable.setInt(10, id);
-
+            pstmtWineTable.executeUpdate();
 
             // Delete all awards that were originally associated with the wine
             removeAwardsPstmt.setInt(1, id);
