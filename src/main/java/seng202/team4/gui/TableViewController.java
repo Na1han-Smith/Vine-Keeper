@@ -119,6 +119,7 @@ public class TableViewController implements Initializable, Originator {
      */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
+        mainPageController.setWines(wines);
     }
     @Override
     public void saveState(){
@@ -132,6 +133,7 @@ public class TableViewController implements Initializable, Originator {
         batchNumber = Integer.parseInt(parameters.getFirst());
         getPreviousButton.setDisable(batchNumber == 0);
         wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
+        mainPageController.setWines(wines);
         setupRows();
         checkLastBatch();
         if (!Objects.equals(parameters.get(1), null)) {
@@ -409,6 +411,7 @@ public class TableViewController implements Initializable, Originator {
     public void onSortBySelected(ActionEvent actionEvent) {
         String sortByValue = (String) sortByDropdown.getValue();
         wines = FXCollections.observableArrayList(wineService.sortBy(sortByValue));
+        mainPageController.setWines(wines);
         setupRows();
     }
 
@@ -444,6 +447,7 @@ public class TableViewController implements Initializable, Originator {
         try {
             List<String> parameters = collateParameters();
             wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
+            mainPageController.setWines(wines);
             setupRows();
             checkLastBatch();
         } catch (InvalidParameterException e) {
@@ -511,5 +515,13 @@ public class TableViewController implements Initializable, Originator {
         varietyDropdown.setValue(null);
         yearMinDropdown.setValue(null);
         yearMaxDropdown.setValue(null);
+    }
+
+    /**
+     * method called by button 'Visualise', and launches the graph tab
+     */
+    @FXML
+    public void graphResults(ActionEvent actionEvent) {
+        mainPageController.setMainDisplay("/fxml/data_visualisation.fxml", DataVisualisationController.class);
     }
 }

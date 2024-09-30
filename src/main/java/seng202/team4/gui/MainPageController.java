@@ -1,5 +1,6 @@
 package seng202.team4.gui;
 
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -54,16 +55,16 @@ public class MainPageController {
     public AnchorPane headerBar;
     @FXML
     public BorderPane outerPagePane;
+    public Button backButton;
     @FXML
     private BorderPane pagePane;
-    @FXML
-    private Button backButton;
     private boolean isFavourites;
     private boolean fromIndividual;
     private Node originalCenter;
     private Node originalTop;
     private Wine individualWine;
     private Originator currentController;
+    private ObservableList<Wine> wines;  // wines returned from getBatch()
     private Stage stage;
 
     /**
@@ -77,6 +78,14 @@ public class MainPageController {
         stage.setTitle("VineKeeper - Home");
         backButton.setDisable(true);
         optionsBar.setVisible(false);
+    }
+
+    public ObservableList<Wine> getWines() {
+        return wines;
+    }
+
+    public void setWines(ObservableList<Wine> wines) {
+        this.wines = wines;
     }
 
     /**
@@ -105,6 +114,8 @@ public class MainPageController {
                 individualWineController.setMainPageController(this);
             } else if (controller instanceof TastingNotesController tastingNotesController) {
                 tastingNotesController.setupTastingNotesPage(this, fromIndividual);
+            } else if (controller instanceof DataVisualisationController dataVisualisationController) {
+                dataVisualisationController.setMainPageController(this);
             }
             pagePane.setCenter(content);
         } catch (IOException e) {
