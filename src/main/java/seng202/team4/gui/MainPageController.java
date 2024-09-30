@@ -53,7 +53,7 @@ public class MainPageController {
     @FXML
     private BorderPane pagePane;
     @FXML
-    private Button headerBackButton;
+    private Button backButton;
     private boolean isFavourites;
     private boolean fromIndividual;
     private Node originalCenter;
@@ -217,6 +217,9 @@ public class MainPageController {
 
     @FXML
     private void onMapPressed() {}
+
+    @FXML
+    private void onBackButtonPressed() {}
 
     @FXML
     private void onGraphPressed() {
