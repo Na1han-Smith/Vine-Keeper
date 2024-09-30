@@ -377,7 +377,7 @@ public class TableViewController implements Initializable, Originator {
     @FXML
     private void onAddEntryPressed() {
         saveState();
-        mainPageController.launchAddEntryPage();
+        mainPageController.launchAddEntryPage(-1);
     }
     @FXML
     public void onUploadSourcePressed() {

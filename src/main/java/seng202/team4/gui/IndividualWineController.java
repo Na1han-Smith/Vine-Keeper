@@ -213,7 +213,8 @@ public class IndividualWineController implements Originator {
     }
 
     public void onEditPressed() {
-        // not yet implemented
+        saveState();
+        mainPageController.launchAddEntryPage(wine.getId());
     }
 
     @Override

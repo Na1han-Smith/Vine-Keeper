@@ -135,12 +135,14 @@ public class MainPageController {
      * Add Entry page content. It also stores the current top and center regions of the {@link BorderPane}
      * to restore later.
      */
-    public void launchAddEntryPage(){
+    public void launchAddEntryPage(int id){
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/add_entry.fxml"));
             Pane addEntryContent = loader.load();
             AddEntryController addEntryController = loader.getController();
             addEntryController.setMainPageController(this);
+
+            addEntryController.setWine(id);
 
             originalTop = outerPagePane.getTop();
             originalCenter = outerPagePane.getCenter();
