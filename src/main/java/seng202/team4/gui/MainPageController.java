@@ -142,7 +142,7 @@ public class MainPageController {
             AddEntryController addEntryController = loader.getController();
             addEntryController.setMainPageController(this);
 
-            addEntryController.setWineID(id);
+            addEntryController.setWine(id);
 
             originalTop = outerPagePane.getTop();
             originalCenter = outerPagePane.getCenter();

@@ -157,7 +157,7 @@ public class AddEntryController {
 
     }
 
-    public void setWineID(int id) {
+    public void setWine(int id) {
         this.wineID = id;
         if (wineID != -1) {
             this.wine = wineService.getOne(wineID);
@@ -172,6 +172,10 @@ public class AddEntryController {
         wineryTextField.setText(wine.getWinery());
         wineNameTextField.setText(wine.getName());
         countryMenuButton.setValue(wine.getCountry());
+        ObservableList<String> regionsInCountry = FXCollections.observableArrayList(locationService.getRegions(((String) countryMenuButton.getValue()).strip())); // will do region DAO for regions in country from database
+        FilteredList<String> filteredRegions = new FilteredList<>(regionsInCountry);
+        regionMenuButton.getEditor().textProperty().addListener(new InputFilterController(regionMenuButton, filteredRegions));
+        regionMenuButton.setItems(filteredRegions);
         regionMenuButton.setValue(wine.getRegion());
         regionMenuButton.setDisable(false);
         vintageComboBox.setValue(wine.getVintage());
@@ -299,8 +303,7 @@ public class AddEntryController {
                     log.info("entry successfully updated");
                     mainPageController.setWine(updatedEntry);
                     mainPageController.resetMainPage();
-                    mainPageController.restorePage();
-                    //need to ask the team how to make it open to the individual wine entry page
+                    mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
                 }
             } else {
                 Wine newEntry = createWine();
@@ -308,7 +311,7 @@ public class AddEntryController {
                     log.info("add entry successful");
                     mainPageController.setWine(newEntry);
                     mainPageController.resetMainPage();
-                    mainPageController.restorePage();
+                    mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
                 }
             }
         }
