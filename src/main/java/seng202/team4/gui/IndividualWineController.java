@@ -95,7 +95,7 @@ public class IndividualWineController {
         int vintage = wine.getVintage();
         String vintageString = String.valueOf(vintage);
         vintageLabel.setText(vintageString);
-        locationLabel.setText(wine.getWinery() + " - " + wine.getRegion() + " " + wine.getCountry());
+        locationLabel.setText(wine.getWinery() + " - " + wine.getRegion() + " (" + wine.getCountry() + ")");
         if (wine.getDescription() != null && !wine.getDescription().isBlank()) {
             descriptionText.setText(wine.getDescription());
         } else {

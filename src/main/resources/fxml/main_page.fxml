@@ -76,7 +76,7 @@
             </Button>
             <Button fx:id="headerBackButton" alignment="BOTTOM_LEFT" layoutX="6.0" layoutY="5.0" mnemonicParsing="false" prefHeight="65.0" prefWidth="65.0">
                <graphic>
-                  <ImageView fitHeight="44.0" fitWidth="58.0" pickOnBounds="true" preserveRatio="true">
+                  <ImageView fx:id="backButton" fitHeight="44.0" fitWidth="58.0" onDragDetected="#onBackButtonPressed" pickOnBounds="true" preserveRatio="true">
                      <image>
                         <Image url="@../images/back-button.png" />
                      </image>
