@@ -71,7 +71,7 @@
                <Insets top="50.0" />
             </BorderPane.margin>
             <TabPane prefHeight="448.0" prefWidth="622.0" tabClosingPolicy="UNAVAILABLE" GridPane.rowIndex="1">
-               <Tab text="Line Chart">
+               <Tab text="Scores / Region">
                   <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
                      <children>
                         <LineChart fx:id="lineChart" horizontalGridLinesVisible="false" layoutY="15.0" prefHeight="385.0" prefWidth="791.0" title="My Search Results...">
@@ -84,7 +84,7 @@
                         </LineChart>
                      </children></AnchorPane>
                </Tab>
-               <Tab text="Scatter Chart">
+               <Tab text="Price / Score">
                   <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
                      <children>
                         <ScatterChart fx:id="scatterChart" prefHeight="400.0" prefWidth="783.0">
