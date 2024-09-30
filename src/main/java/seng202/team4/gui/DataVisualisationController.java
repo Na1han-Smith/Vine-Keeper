@@ -1,22 +1,18 @@
 package seng202.team4.gui;
 
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.chart.LineChart;
-import javafx.scene.chart.ScatterChart;
-import javafx.scene.chart.XYChart;
+import javafx.scene.chart.*;
 import javafx.scene.shape.Circle;
 import seng202.team4.models.Wine;
 import seng202.team4.utils.History;
 import seng202.team4.utils.Memento;
 import seng202.team4.utils.Originator;
 import seng202.team4.utils.StandardMemento;
-import javafx.collections.FXCollections;
-import javafx.scene.chart.NumberAxis;
-import javafx.scene.chart.NumberAxis;
-import javafx.scene.chart.BubbleChart;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.chart.XYChart;
-import javafx.scene.shape.Circle;
+
+import java.util.HashMap;
+import java.util.Map;
 
 
 public class DataVisualisationController implements Originator {
@@ -25,7 +21,7 @@ public class DataVisualisationController implements Originator {
     @FXML
     public ScatterChart scatterChart;
     @FXML
-    private BubbleChart bubbleChart;
+    private BarChart barChart;
     private  MainPageController mainPageController;
 
     /**
@@ -35,48 +31,59 @@ public class DataVisualisationController implements Originator {
         this.mainPageController = mainPageController;
         initializeLineChart();
         initializeScatterChart();
-        initializeBubbleChart();
+        //initializeBarChart();
     }
 
     public void initializeLineChart() {
         // Assuming lineChart is already set up in SceneBuilder
-        lineChart.setTitle("Wine Scores vs Price");
 
-        // Create the series
-        XYChart.Series<String, Number> series = new XYChart.Series<>();
-        series.setName("Wine Scores and Prices");
+        // Create a series for each region
+        Map<String, XYChart.Series<String, Number>> regionSeriesMap = new HashMap<>();
 
-        // Populate the LineChart
+        // Populate the LineChart with data
         for (Wine wine : mainPageController.getWines()) {
-            // Use the first score from the score list (assuming it exists)
+            // Use the scores from the wine and region
             if (!wine.getScores().isEmpty()) {
-                String scoreLabel = String.valueOf(wine.getScores().get(0)); // Convert first score to String
-                double price = wine.getPrice(); // Get the price (double)
+                String region = wine.getRegion(); // Get the wine's region
 
-                XYChart.Data<String, Number> data = new XYChart.Data<>(scoreLabel, price);
+                // Check if there's already a series for the region
+                XYChart.Series<String, Number> series = regionSeriesMap.get(region);
+                if (series == null) {
+                    // Create a new series for the region if it doesn't exist
+                    series = new XYChart.Series<>();
+                    series.setName(region);  // Set the region name as the series name
+                    regionSeriesMap.put(region, series);
+                }
 
-                // Attach a circle for better interactivity
-                data.setNode(new Circle(5));
+                // Add each score as a separate data point
+                for (Integer score : wine.getScores()) {
+                    XYChart.Data<String, Number> data = new XYChart.Data<>(region, score);
 
-                // Add click event to view the corresponding wine details
-                data.getNode().setOnMouseClicked(event -> {
-                    mainPageController.setWine(wine);
-                    mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
-                });
+                    // Attach a circle for better interactivity
+                    data.setNode(new Circle(5));
 
-                // Add data to the series
-                series.getData().add(data);
+                    // Add click event to view the corresponding wine details
+                    data.getNode().setOnMouseClicked(event -> {
+                        mainPageController.setWine(wine);
+                        mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
+                    });
+
+                    // Add data to the series
+                    series.getData().add(data);
+                }
             }
         }
 
-        // Add the series to the LineChart
-        lineChart.getData().add(series);
+        // Add all region series to the LineChart
+        for (XYChart.Series<String, Number> series : regionSeriesMap.values()) {
+            lineChart.getData().add(series);
+        }
     }
+
 
     // Change the method name accordingly
     public void initializeScatterChart() {
         // Assuming scatterChart is already set up in SceneBuilder
-        scatterChart.setTitle("Wine Scores vs Price");
 
         // Create the series
         XYChart.Series<String, Number> series = new XYChart.Series<>();
@@ -112,43 +119,40 @@ public class DataVisualisationController implements Originator {
 
 
 
-    public void initializeBubbleChart() {
-        // Assuming bubbleChart is already set up in SceneBuilder
-        bubbleChart.setTitle("Wine Scores vs Price");
+    public void initializeBarChart() {
+        // Assuming barChart is already set up in SceneBuilder
 
         // Create the series
-        XYChart.Series<Number, Number> series = new XYChart.Series<>();
-        series.setName("Wine Scores and Prices");
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        series.setName("Wine Scores by Region");
 
-        // Populate the BubbleChart
+        // Populate the BarChart
         for (Wine wine : mainPageController.getWines()) {
             // Use the first score from the score list (assuming it exists)
             if (!wine.getScores().isEmpty()) {
-                double score = wine.getScores().get(0); // Get the first score (double)
-                double price = wine.getPrice(); // Get the price (double)
+                String region = wine.getRegion(); // Get the wine's region (String)
+                int score = wine.getScores().get(0); // Get the first score (int)
 
-                // Create a BubbleChart data point
-                XYChart.Data<Number, Number> data = new XYChart.Data<>(price, score); // X is price, Y is score
+                XYChart.Data<String, Number> data = new XYChart.Data<>(region, score);
 
-                // Attach a circle for better interactivity
-                Circle circle = new Circle(5); // Create a circle for the bubble
-                data.setNode(circle);
+                // Manually create a Node (e.g., Rectangle) for each bar
+                Rectangle rect = new Rectangle(10, 10);
+                data.setNode(rect);
 
                 // Add click event to view the corresponding wine details
-                circle.setOnMouseClicked(event -> {
+                data.getNode().setOnMouseClicked(event -> {
                     mainPageController.setWine(wine);
                     mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
                 });
 
-                // Add data to the series
+                // Add the data to the series
                 series.getData().add(data);
             }
         }
 
-        // Add the series to the BubbleChart
-        bubbleChart.getData().add(series);
+        // Add the series to the BarChart
+        barChart.getData().add(series);
     }
-
 
 
 
@@ -162,5 +166,4 @@ public class DataVisualisationController implements Originator {
     public void restoreState(Memento memento) {
 
     }
-    // Class not implemented for deliverable 2.
 }

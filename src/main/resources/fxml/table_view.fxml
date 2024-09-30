@@ -190,14 +190,14 @@
             <Insets bottom="53.0" left="20.0" />
          </GridPane.margin>
       </Label>
-      <Button fx:id="resetFilters" mnemonicParsing="false" onAction="#onResetFilters" prefHeight="25.0" prefWidth="96.0" text="Reset">
+      <Button fx:id="resetFilters" mnemonicParsing="false" onAction="#onResetFilters" prefHeight="30.0" prefWidth="80.0" text="Reset" GridPane.halignment="LEFT" GridPane.valignment="BOTTOM">
          <GridPane.margin>
-            <Insets left="50.0" top="300.0" />
+            <Insets bottom="90.0" left="20.0" />
          </GridPane.margin>
       </Button>
-      <Button mnemonicParsing="false" onAction="#graphResults" text="Visualise" textAlignment="CENTER" GridPane.halignment="CENTER" GridPane.valignment="BOTTOM">
+      <Button mnemonicParsing="false" onAction="#graphResults" prefHeight="30.0" prefWidth="80.0" text="Visualise" textAlignment="CENTER" GridPane.halignment="RIGHT" GridPane.valignment="BOTTOM">
          <GridPane.margin>
-            <Insets bottom="100.0" />
+            <Insets bottom="90.0" right="20.0" />
          </GridPane.margin>
       </Button>
    </GridPane>

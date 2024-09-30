@@ -1,29 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.chart.BubbleChart?>
+<?import javafx.scene.chart.BarChart?>
 <?import javafx.scene.chart.CategoryAxis?>
 <?import javafx.scene.chart.LineChart?>
 <?import javafx.scene.chart.NumberAxis?>
 <?import javafx.scene.chart.ScatterChart?>
 <?import javafx.scene.control.CheckBox?>
-<?import javafx.scene.control.Label?>
 <?import javafx.scene.control.MenuButton?>
 <?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
-<?import javafx.scene.image.Image?>
-<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.RowConstraints?>
 
-<AnchorPane stylesheets="@../css/style.css" prefHeight="510.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/21.0.1"
-            xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.DataVisualisationController">
-   <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="510.0"
-               prefWidth="1200.0" style="-fx-background-color: WHITE;">
+<AnchorPane prefHeight="510.0" prefWidth="1200.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.DataVisualisationController">
+   <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="510.0" prefWidth="1200.0" style="-fx-background-color: WHITE;">
       <left>
          <GridPane BorderPane.alignment="CENTER">
             <columnConstraints>
@@ -73,18 +68,18 @@
                <RowConstraints maxHeight="96.0" minHeight="0.0" prefHeight="0.0" vgrow="SOMETIMES" />
             </rowConstraints>
             <BorderPane.margin>
-               <Insets top="50.0"/>
+               <Insets top="50.0" />
             </BorderPane.margin>
             <TabPane prefHeight="448.0" prefWidth="622.0" tabClosingPolicy="UNAVAILABLE" GridPane.rowIndex="1">
                <Tab text="Scores / Region">
                   <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
                      <children>
-                        <LineChart fx:id="lineChart" horizontalGridLinesVisible="false" layoutY="15.0" prefHeight="385.0" prefWidth="791.0" title="My Search Results...">
+                        <LineChart fx:id="lineChart" layoutY="15.0" prefHeight="400.0" prefWidth="800.0" title="My Search Results...">
                           <xAxis>
-                            <CategoryAxis label="Scores" side="BOTTOM" />
+                            <CategoryAxis label="Region" side="BOTTOM" />
                           </xAxis>
                           <yAxis>
-                            <NumberAxis label="Prices" side="LEFT" />
+                            <NumberAxis label="Score" side="LEFT" />
                           </yAxis>
                         </LineChart>
                      </children></AnchorPane>
@@ -92,7 +87,7 @@
                <Tab text="Price / Score">
                   <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
                      <children>
-                        <ScatterChart fx:id="scatterChart" prefHeight="400.0" prefWidth="783.0">
+                        <ScatterChart fx:id="scatterChart" layoutY="15.0" prefHeight="400.0" prefWidth="800.0" title="My Search Results...">
                           <xAxis>
                             <CategoryAxis label="Score" side="BOTTOM" />
                           </xAxis>
@@ -102,17 +97,17 @@
                         </ScatterChart>
                      </children></AnchorPane>
                </Tab>
-               <Tab text="Bubble Chart">
+               <Tab text="Price / Vintage">
                   <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="422.0" prefWidth="706.0">
                      <children>
-                        <BubbleChart fx:id="bubbleChart" prefHeight="400.0" prefWidth="790.0">
+                        <BarChart fx:id="barChart" layoutY="15.0" prefHeight="400.0" prefWidth="800.0" title="Graph not Implemented">
                           <xAxis>
-                            <NumberAxis side="BOTTOM" />
+                            <CategoryAxis label="Vintage" side="BOTTOM" />
                           </xAxis>
                           <yAxis>
-                            <NumberAxis side="LEFT" />
+                            <NumberAxis label="Price" side="LEFT" />
                           </yAxis>
-                        </BubbleChart>
+                        </BarChart>
                      </children>
                   </AnchorPane>
                </Tab>
