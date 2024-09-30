@@ -27,7 +27,7 @@ public class DatabaseManager {
             if (!checkDatabaseExists(url)) {
                 createDBFile();
                 resetDB();
-                populateDB("/sql/Deliv2DBPopulate.sql");
+                populateDB("/sql/Deliv3DBPopulate.sql");
             }
         }
     }
