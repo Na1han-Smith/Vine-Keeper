@@ -1,12 +1,19 @@
 package seng202.team4.utils;
 import java.util.LinkedList;
-
+/**
+ * Static class that manages a linked list containing momentos up to a max length.
+ * */
 public class History {
     private static final LinkedList<Memento> historyList = new LinkedList<>();
     private static final int maxSize = 8;
 
     private History() {}
 
+    /**
+     * Adds the supplied momento to historyList removing the momento at the head of the list(last chronologically)
+     * if the list is greater than the max length.
+     * @param memento An object that implements the momento interface.
+     */
     public static void addMemento(Memento memento) {
         if (historyList.size() >= maxSize) {
             historyList.removeFirst();
@@ -14,6 +21,10 @@ public class History {
         historyList.addLast(memento);
     }
 
+    /**
+     * Retrieves the momento at the tail of the list(most recent chronologically) and removing it from history lis
+     * @return Momento at the tail of the list or null if list is empty.
+     */
     public static Memento getLastMemento() {
         if (!historyList.isEmpty()) {
             return historyList.removeLast();
@@ -23,5 +34,12 @@ public class History {
 
     public static int getLength() {
         return historyList.size();
+    }
+
+    /**
+     * THIS METHOD IS ONLY USED FOR TESTING, clears history list effectively erasing the history.
+     */
+    public static void eraseHistory(){
+        historyList.clear();
     }
 }
