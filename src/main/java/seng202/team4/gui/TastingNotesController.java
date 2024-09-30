@@ -11,6 +11,7 @@ import seng202.team4.models.Wine;
 import seng202.team4.services.WineService;
 
 import java.util.List;
+import java.util.Optional;
 
 public class TastingNotesController {
     @FXML
@@ -93,11 +94,16 @@ public class TastingNotesController {
      */
     public void removeNote() {
         if (selected != null) {
-            selected.setNote(null);
-            wineName.setText("Select a wine");
-            noteMainText.setText("");
-            wineService.update(selected.getId(), selected);
-            selected = null;
+            Alert backAlert = new Alert(Alert.AlertType.CONFIRMATION);
+            backAlert.setContentText("Are you sure you want to delete this note?");
+            Optional<ButtonType> result = backAlert.showAndWait();
+            if (result.get() == ButtonType.OK) {
+                selected.setNote(null);
+                wineName.setText("Select a wine");
+                noteMainText.setText("");
+                wineService.update(selected.getId(), selected);
+                selected = null;
+            }
         }
         setRows();
     }

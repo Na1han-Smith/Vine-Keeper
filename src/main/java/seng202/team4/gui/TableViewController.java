@@ -20,10 +20,7 @@ import seng202.team4.services.TableViewService;
 import seng202.team4.services.WineService;
 
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.ResourceBundle;
+import java.util.*;
 import java.util.function.UnaryOperator;
 
 public class TableViewController implements Initializable {
@@ -147,6 +144,7 @@ public class TableViewController implements Initializable {
      */
     public void setFilteredLists() {
         ObservableList<String> countries = FXCollections.observableArrayList(locationService.getCountries());
+        Collections.sort(countries);
         FilteredList<String> filteredCountries = new FilteredList<String>(countries);
         countryDropdown.getEditor().textProperty().addListener(new InputFilterController(countryDropdown, filteredCountries));
         countryDropdown.setItems(filteredCountries);
@@ -158,23 +156,27 @@ public class TableViewController implements Initializable {
                 regionDropdown.setDisable(true);
             }
             ObservableList<String> regions = FXCollections.observableArrayList(locationService.getRegions(countryDropdown.getEditor().getText()));
+            Collections.sort(regions);
             FilteredList<String> filteredRegions = new FilteredList<String>(regions);
             regionDropdown.getEditor().textProperty().addListener(new InputFilterController(regionDropdown, filteredRegions));
             regionDropdown.setItems(filteredRegions);
         });
         ObservableList<String> wineVarieties = FXCollections.observableArrayList(wineService.getVarieties());
+        Collections.sort(wineVarieties);
         FilteredList<String> filteredVarieties = new FilteredList<String>(wineVarieties);
         varietyDropdown.getEditor().textProperty().addListener(new InputFilterController(varietyDropdown, filteredVarieties));
         varietyDropdown.setItems(filteredVarieties);
 
         ObservableList<String> years = FXCollections.observableArrayList(wineService.getVintageRange());
-        FilteredList<String> filteredYearMin = new FilteredList<String>(years);
-        yearMinDropdown.getEditor().textProperty().addListener(new InputFilterController(yearMinDropdown, filteredYearMin));
-        yearMinDropdown.setItems(filteredYearMin);
 
         FilteredList<String> filteredYearMax = new FilteredList<String>(years);
         yearMaxDropdown.getEditor().textProperty().addListener(new InputFilterController(yearMaxDropdown, filteredYearMax));
         yearMaxDropdown.setItems(filteredYearMax);
+
+        FilteredList<String> filteredYearMin = new FilteredList<String>(years);
+        yearMinDropdown.getEditor().textProperty().addListener(new InputFilterController(yearMinDropdown, filteredYearMin));
+        yearMinDropdown.setItems(filteredYearMin);
+
     }
     /**
      * Configures filtered lists for editable dropdowns and sets up action events for updates.
@@ -250,7 +252,6 @@ public class TableViewController implements Initializable {
      * @return A {@code List<String>} of valid parameters.
      * @throws InvalidParameterException If validation fails.
      */
-    @NotNull
     private List<String> collateParameters() throws InvalidParameterException{
         errorLabel.setVisible(false);
         List<String> parameters = new ArrayList<String>();
