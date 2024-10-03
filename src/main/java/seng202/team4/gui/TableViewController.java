@@ -80,6 +80,7 @@ public class TableViewController implements Initializable, Originator {
     private MainPageController mainPageController;
     private WineService wineService;
     private int batchNumber = 0;
+    private boolean isNewSearch = true;
     private TableViewService tableViewService;
     private LocationService locationService;
     private final ObservableList<String> sortByOptions = FXCollections.observableArrayList("None", "Vintage", "Price", "Score");
@@ -399,6 +400,7 @@ public class TableViewController implements Initializable, Originator {
      * calls the execute search button.
      */
     public void onSearchPressed() {
+        isNewSearch = true;
         executeSearch();
     }
 
@@ -423,6 +425,7 @@ public class TableViewController implements Initializable, Originator {
      */
     public void onGetPreviousPressed(ActionEvent actionEvent) {
         batchNumber -= 1;
+        isNewSearch = false;
         getPreviousButton.setDisable(batchNumber == 0);
         executeSearch();
     }
@@ -435,6 +438,7 @@ public class TableViewController implements Initializable, Originator {
      */
     public void onGetNextPressed(ActionEvent actionEvent) {
         batchNumber += 1;
+        isNewSearch = false;
         getPreviousButton.setDisable(batchNumber == 0);
         executeSearch();
     }
@@ -445,6 +449,11 @@ public class TableViewController implements Initializable, Originator {
      */
     public void executeSearch() {
         try {
+            if (isNewSearch) {
+                batchNumber = 0;
+                isNewSearch = false;
+                getPreviousButton.setDisable(true);
+            }
             List<String> parameters = collateParameters();
             wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
             mainPageController.setWines(wines);
@@ -477,12 +486,11 @@ public class TableViewController implements Initializable, Originator {
      * Country also resets the Region and remaining filters so validation passes.
      */
     public void checkFilters() {
-        countryDropdown.setOnAction(event -> {resetFilters(); setRegionFilter(); executeSearch();});
-        regionDropdown.setOnAction(event -> {
-            executeSearch();});
-        varietyDropdown.setOnAction(event -> executeSearch());
-        yearMinDropdown.setOnAction(event -> executeSearch());
-        yearMaxDropdown.setOnAction(event -> executeSearch());
+        countryDropdown.setOnAction(event -> {resetFilters(); setRegionFilter(); isNewSearch = true; executeSearch();});
+        regionDropdown.setOnAction(event -> {isNewSearch = true; executeSearch();});
+        varietyDropdown.setOnAction(event -> {isNewSearch = true; executeSearch();});
+        yearMinDropdown.setOnAction(event -> {isNewSearch = true; executeSearch();});
+        yearMaxDropdown.setOnAction(event -> {isNewSearch = true; executeSearch();});
     }
 
     /**
