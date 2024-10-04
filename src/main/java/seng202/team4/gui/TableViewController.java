@@ -24,10 +24,7 @@ import seng202.team4.utils.Memento;
 import seng202.team4.utils.Originator;
 
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.ResourceBundle;
+import java.util.*;
 import java.util.function.UnaryOperator;
 
 public class TableViewController implements Initializable, Originator {
@@ -122,6 +119,7 @@ public class TableViewController implements Initializable, Originator {
      */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
+        mainPageController.setWines(wines);
     }
     @Override
     public void saveState(){
@@ -135,6 +133,7 @@ public class TableViewController implements Initializable, Originator {
         batchNumber = Integer.parseInt(parameters.getFirst());
         getPreviousButton.setDisable(batchNumber == 0);
         wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
+        mainPageController.setWines(wines);
         setupRows();
         checkLastBatch();
         if (!Objects.equals(parameters.get(1), null)) {
@@ -200,8 +199,13 @@ public class TableViewController implements Initializable, Originator {
      * Sets the filtered lists for the editable dropdowns and
      */
     public void setFilteredLists() {
-        ObservableList<String> countries = FXCollections.observableArrayList(locationService.getCountries());
-        FilteredList<String> filteredCountries = new FilteredList<String>(countries);
+        ArrayList<String> databseCountries = locationService.getCountries();
+        ArrayList<String> countries = new ArrayList<>();
+        countries.add("Any Country");
+        Collections.sort(databseCountries);
+        countries.addAll(databseCountries);
+        ObservableList<String> countriesList = FXCollections.observableArrayList(countries);
+        FilteredList<String> filteredCountries = new FilteredList<String>(countriesList);
         countryDropdown.getEditor().textProperty().addListener(new InputFilterController(countryDropdown, filteredCountries));
         countryDropdown.setItems(filteredCountries);
         countryDropdown.setOnAction(event -> {
@@ -212,23 +216,27 @@ public class TableViewController implements Initializable, Originator {
                 regionDropdown.setDisable(true);
             }
             ObservableList<String> regions = FXCollections.observableArrayList(locationService.getRegions(countryDropdown.getEditor().getText()));
+            Collections.sort(regions);
             FilteredList<String> filteredRegions = new FilteredList<String>(regions);
             regionDropdown.getEditor().textProperty().addListener(new InputFilterController(regionDropdown, filteredRegions));
             regionDropdown.setItems(filteredRegions);
         });
         ObservableList<String> wineVarieties = FXCollections.observableArrayList(wineService.getVarieties());
+        Collections.sort(wineVarieties);
         FilteredList<String> filteredVarieties = new FilteredList<String>(wineVarieties);
         varietyDropdown.getEditor().textProperty().addListener(new InputFilterController(varietyDropdown, filteredVarieties));
         varietyDropdown.setItems(filteredVarieties);
 
         ObservableList<String> years = FXCollections.observableArrayList(wineService.getVintageRange());
-        FilteredList<String> filteredYearMin = new FilteredList<String>(years);
-        yearMinDropdown.getEditor().textProperty().addListener(new InputFilterController(yearMinDropdown, filteredYearMin));
-        yearMinDropdown.setItems(filteredYearMin);
 
         FilteredList<String> filteredYearMax = new FilteredList<String>(years);
         yearMaxDropdown.getEditor().textProperty().addListener(new InputFilterController(yearMaxDropdown, filteredYearMax));
         yearMaxDropdown.setItems(filteredYearMax);
+
+        FilteredList<String> filteredYearMin = new FilteredList<String>(years);
+        yearMinDropdown.getEditor().textProperty().addListener(new InputFilterController(yearMinDropdown, filteredYearMin));
+        yearMinDropdown.setItems(filteredYearMin);
+
     }
     /**
      * Configures filtered lists for editable dropdowns and sets up action events for updates.
@@ -306,7 +314,6 @@ public class TableViewController implements Initializable, Originator {
      * In the form [batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
      * @throws InvalidParameterException If validation fails.
      */
-    @NotNull
     private List<String> collateParameters() throws InvalidParameterException{
         errorLabel.setVisible(false);
         List<String> parameters = new ArrayList<String>();
@@ -329,6 +336,9 @@ public class TableViewController implements Initializable, Originator {
                 parameters.add(searchField.getText());
             } else {
                 parameters.add(null);
+            }
+            if (country == "Any Country") {
+                regionDropdown.setDisable(true);
             }
             validCountry = tableViewService.validateCountry(country);
             if (validCountry != null) {
@@ -372,13 +382,18 @@ public class TableViewController implements Initializable, Originator {
     @FXML
     private void onAddEntryPressed() {
         saveState();
-        mainPageController.launchAddEntryPage();
+        mainPageController.launchAddEntryPage(-1);
     }
     @FXML
     public void onUploadSourcePressed() {
         // Not implemented for deliverable 2.
     }
-
+    @FXML
+    public void onResetFilters(ActionEvent actionEvent) {
+        resetFilters();
+        countryDropdown.setValue(null);
+        regionDropdown.setDisable(true);
+    }
     /**
      * Handles the action event when the "Search" button is pressed.
      * calls the execute search button.
@@ -396,6 +411,7 @@ public class TableViewController implements Initializable, Originator {
     public void onSortBySelected(ActionEvent actionEvent) {
         String sortByValue = (String) sortByDropdown.getValue();
         wines = FXCollections.observableArrayList(wineService.sortBy(sortByValue));
+        mainPageController.setWines(wines);
         setupRows();
     }
 
@@ -431,6 +447,7 @@ public class TableViewController implements Initializable, Originator {
         try {
             List<String> parameters = collateParameters();
             wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
+            mainPageController.setWines(wines);
             setupRows();
             checkLastBatch();
         } catch (InvalidParameterException e) {
@@ -475,8 +492,13 @@ public class TableViewController implements Initializable, Originator {
         try {
             tableViewService.validateCountry(countryDropdown.getValue());
             regionDropdown.setDisable(false);
-            ObservableList<String> regions = FXCollections.observableArrayList(locationService.getRegions(countryDropdown.getEditor().getText()));
-            FilteredList<String> filteredRegions = new FilteredList<String>(regions);
+            ArrayList<String> databaseRegions = locationService.getRegions(countryDropdown.getEditor().getText());
+            ArrayList<String> regions = new ArrayList<>();
+            regions.add("Any Region");
+            Collections.sort(databaseRegions);
+            regions.addAll(databaseRegions);
+            ObservableList<String> regionsList = FXCollections.observableArrayList(regions);
+            FilteredList<String> filteredRegions = new FilteredList<String>(regionsList);
             regionDropdown.getEditor().textProperty().addListener(new InputFilterController(regionDropdown, filteredRegions));
             regionDropdown.setItems(filteredRegions);
         } catch (InvalidParameterException e) {
@@ -493,5 +515,13 @@ public class TableViewController implements Initializable, Originator {
         varietyDropdown.setValue(null);
         yearMinDropdown.setValue(null);
         yearMaxDropdown.setValue(null);
+    }
+
+    /**
+     * method called by button 'Visualise', and launches the graph tab
+     */
+    @FXML
+    public void graphResults(ActionEvent actionEvent) {
+        mainPageController.setMainDisplay("/fxml/data_visualisation.fxml", DataVisualisationController.class);
     }
 }

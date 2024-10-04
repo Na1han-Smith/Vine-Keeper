@@ -1,5 +1,6 @@
 package seng202.team4.gui;
 
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -63,16 +64,28 @@ public class MainPageController {
     private Node originalTop;
     private Wine individualWine;
     private Originator currentController;
+    private ObservableList<Wine> wines;  // wines returned from getBatch()
+    private Stage stage;
 
     /**
      * Initialises the main window to the table view
      * @param stage stage to load
      */
     public void init(Stage stage) {
+        this.stage = stage;
         setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
         stage.sizeToScene();
+        stage.setTitle("VineKeeper - Home");
         backButton.setDisable(true);
         optionsBar.setVisible(false);
+    }
+
+    public ObservableList<Wine> getWines() {
+        return wines;
+    }
+
+    public void setWines(ObservableList<Wine> wines) {
+        this.wines = wines;
     }
 
     /**
@@ -101,6 +114,8 @@ public class MainPageController {
                 individualWineController.setMainPageController(this);
             } else if (controller instanceof TastingNotesController tastingNotesController) {
                 tastingNotesController.setupTastingNotesPage(this, fromIndividual);
+            } else if (controller instanceof DataVisualisationController dataVisualisationController) {
+                dataVisualisationController.setMainPageController(this);
             }
             pagePane.setCenter(content);
         } catch (IOException e) {
@@ -135,12 +150,14 @@ public class MainPageController {
      * Add Entry page content. It also stores the current top and center regions of the {@link BorderPane}
      * to restore later.
      */
-    public void launchAddEntryPage(){
+    public void launchAddEntryPage(int id){
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/add_entry.fxml"));
             Pane addEntryContent = loader.load();
             AddEntryController addEntryController = loader.getController();
             addEntryController.setMainPageController(this);
+
+            addEntryController.setWine(id);
 
             originalTop = outerPagePane.getTop();
             originalCenter = outerPagePane.getCenter();
@@ -176,6 +193,7 @@ public class MainPageController {
     private void onWineGuidePressed() {
         optionsBar.setVisible(false);
         savePage();
+        stage.setTitle("VineKeeper - Wine Guide");
         setMainDisplay("/fxml/wine_guide.fxml", WineGuideController.class);
     }
 
@@ -185,6 +203,7 @@ public class MainPageController {
         if (!(currentController instanceof TableViewController)) {
             savePage();
         }
+        stage.setTitle("VineKeeper - Home");
         setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
     }
 
@@ -193,6 +212,7 @@ public class MainPageController {
         optionsBar.setVisible(false);
         isFavourites = true;
         savePage();
+        stage.setTitle("VineKeeper - Your Favourites");
         setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
     }
 
@@ -201,6 +221,7 @@ public class MainPageController {
         optionsBar.setVisible(false);
         isFavourites = false;
         savePage();
+        stage.setTitle("VineKeeper - Your Wishlist");
         setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
     }
 
@@ -208,6 +229,7 @@ public class MainPageController {
     private void onHomePressed() {
         optionsBar.setVisible(false);
         savePage();
+        stage.setTitle("VineKeeper - Home");
         setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
     }
 
@@ -215,6 +237,7 @@ public class MainPageController {
     private void onTastingNotesPressed() {
         optionsBar.setVisible(false);
         savePage();
+        stage.setTitle("VineKeeper - Tasting Notes");
         setMainDisplay("/fxml/tasting_notes.fxml", TastingNotesController.class);
     }
 
@@ -223,6 +246,7 @@ public class MainPageController {
         optionsBar.setVisible(false);
         isFavourites = true;
         savePage();
+        stage.setTitle("VineKeeper - View Favourites");
         setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
     }
 
@@ -231,6 +255,7 @@ public class MainPageController {
         optionsBar.setVisible(false);
         isFavourites = false;
         savePage();
+        stage.setTitle("VineKeeper - View Wishlist");
         setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
     }
 
@@ -255,6 +280,7 @@ public class MainPageController {
     private void onGraphPressed() {
         optionsBar.setVisible(false);
         savePage();
+        stage.setTitle("VineKeeper - Graph View");
         setMainDisplay("/fxml/data_visualisation.fxml", DataVisualisationController.class);
     }
 

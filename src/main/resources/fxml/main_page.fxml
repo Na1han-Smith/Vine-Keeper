@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
@@ -12,11 +13,11 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.text.Font?>
 
-<fx:root prefHeight="600.0" prefWidth="1200.0" type="AnchorPane" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.MainPageController">
+<fx:root prefHeight="600.0" prefWidth="1200.0" stylesheets="@../css/style.css" type="AnchorPane" xmlns="http://javafx.com/javafx/21.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.MainPageController">
    <BorderPane fx:id="outerPagePane" maxHeight="-Infinity" maxWidth="1200.0" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1200.0" style="-fx-background-color: WHITE;">
       <top>
-         <AnchorPane fx:id="headerBar" prefHeight="90.0" prefWidth="1200.0" style="-fx-background-color: #cccfcd;" BorderPane.alignment="CENTER">
-            <Button fx:id="wishlistIconButton" layoutX="1039.0" layoutY="25.0" mnemonicParsing="false" onAction="#onWishlistIconPressed" prefHeight="25.0" prefWidth="25.0" style="-fx-background-color: #cccfcd;">
+         <AnchorPane fx:id="headerBar" prefHeight="90.0" prefWidth="1200.0" BorderPane.alignment="CENTER">
+            <Button fx:id="wishlistIconButton" layoutX="1039.0" layoutY="25.0" mnemonicParsing="false" onAction="#onWishlistIconPressed" prefHeight="25.0" prefWidth="25.0">
                <padding>
                   <Insets top="-1.0" />
                </padding>
@@ -25,8 +26,11 @@
                      <Image url="@../images/star.png" />
                   </ImageView>
                </graphic>
+               <tooltip>
+                  <Tooltip text="View wishlist" />
+               </tooltip>
             </Button>
-            <Button fx:id="favouritesIconButton" layoutX="1090.0" layoutY="26.0" mnemonicParsing="false" onAction="#onFavouritesIconPressed" style="-fx-background-color: #cccfcd;">
+            <Button fx:id="favouritesIconButton" layoutX="1090.0" layoutY="26.0" mnemonicParsing="false" onAction="#onFavouritesIconPressed">
                <padding>
                   <Insets bottom="-1.0" left="-1.0" right="-1.0" top="-1.0" />
                </padding>
@@ -35,8 +39,11 @@
                      <Image url="@../images/heart.png" />
                   </ImageView>
                </graphic>
+               <tooltip>
+                  <Tooltip text="View favourites list" />
+               </tooltip>
             </Button>
-            <Button fx:id="menuButton" layoutX="1139.0" layoutY="26.0" mnemonicParsing="false" onAction="#onMenuPressed" style="-fx-background-color: #cccfcd;">
+            <Button fx:id="menuButton" layoutX="1139.0" layoutY="26.0" mnemonicParsing="false" onAction="#onMenuPressed">
                <padding>
                   <Insets bottom="-1.0" left="-1.0" right="-1.0" top="-1.0" />
                </padding>
@@ -45,13 +52,40 @@
                      <Image url="@../images/menu.png" />
                   </ImageView>
                </graphic>
+               <tooltip>
+                  <Tooltip text="More options" />
+               </tooltip>
             </Button>
-            <Button fx:id="vinekeeperButton" layoutX="54.0" layoutY="18.0" mnemonicParsing="false" onAction="#onVinekeeperPressed" style="-fx-background-color: #cccfcd;" text="VineKeeper">
+            <Button fx:id="vinekeeperButton" layoutX="71.0" layoutY="10.0" mnemonicParsing="false" onAction="#onVinekeeperPressed" prefHeight="70.0" prefWidth="174.0">
                <font>
                   <Font size="20.0" />
                </font>
+               <padding>
+                  <Insets left="20.0" />
+               </padding>
+               <graphic>
+                  <ImageView fitHeight="121.0" fitWidth="150.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@../images/logo.png" />
+                     </image>
+                  </ImageView>
+               </graphic>
+               <tooltip>
+                  <Tooltip text="Home - View Wines" />
+               </tooltip>
             </Button>
-            <Button fx:id="backButton" layoutX="464.0" layoutY="25.0" mnemonicParsing="false" onAction="#onBackButtonPressed" text="Back" />
+            <Button fx:id="backButton" alignment="BOTTOM_LEFT" layoutX="6.0" layoutY="5.0" mnemonicParsing="false" onAction="#onBackButtonPressed" prefHeight="65.0" prefWidth="65.0">
+               <graphic>
+                  <ImageView fitHeight="44.0" fitWidth="58.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@../images/back-button.png" />
+                     </image>
+                  </ImageView>
+               </graphic>
+               <tooltip>
+                  <Tooltip text="Go back" />
+               </tooltip>
+            </Button>
          </AnchorPane>
       </top>
       <center>
@@ -81,32 +115,32 @@
             <Font size="16.0" />
          </font>
       </Label>
-      <Button fx:id="mapButton" mnemonicParsing="false" onAction="#onMapPressed" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Map" GridPane.halignment="CENTER" GridPane.rowIndex="7">
+      <Button fx:id="mapButton" mnemonicParsing="false" onAction="#onMapPressed" prefWidth="150.0" style="-fx-border-color: BLACK; -fx-border-width: 2;" text="Map" GridPane.halignment="CENTER" GridPane.rowIndex="7">
          <font>
             <Font size="16.0" />
          </font>
       </Button>
-      <Button fx:id="graphButton" mnemonicParsing="false" onAction="#onGraphPressed" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Graph Data" GridPane.halignment="CENTER" GridPane.rowIndex="6">
+      <Button fx:id="graphButton" mnemonicParsing="false" onAction="#onGraphPressed" prefWidth="150.0" style="-fx-border-color: BLACK; -fx-border-width: 2;" text="Graph Data" GridPane.halignment="CENTER" GridPane.rowIndex="6">
          <font>
             <Font size="16.0" />
          </font>
       </Button>
-      <Button fx:id="wineGuideButton" mnemonicParsing="false" onAction="#onWineGuidePressed" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Wine Guide" GridPane.halignment="CENTER" GridPane.rowIndex="5">
+      <Button fx:id="wineGuideButton" mnemonicParsing="false" onAction="#onWineGuidePressed" prefWidth="150.0" style="-fx-border-color: BLACK; -fx-border-width: 2;" text="Wine Guide" GridPane.halignment="CENTER" GridPane.rowIndex="5">
          <font>
             <Font size="16.0" />
          </font>
       </Button>
-      <Button fx:id="tastingNotesButton" mnemonicParsing="false" onAction="#onTastingNotesPressed" prefHeight="24.0" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Tasting Notes" GridPane.halignment="CENTER" GridPane.rowIndex="4">
+      <Button fx:id="tastingNotesButton" mnemonicParsing="false" onAction="#onTastingNotesPressed" prefHeight="24.0" prefWidth="150.0" style="-fx-border-color: BLACK; -fx-border-width: 2;" text="Tasting Notes" GridPane.halignment="CENTER" GridPane.rowIndex="4">
          <font>
             <Font size="16.0" />
          </font>
       </Button>
-      <Button fx:id="favouritesButton" mnemonicParsing="false" onAction="#onFavouritesPressed" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Favourites" GridPane.halignment="CENTER" GridPane.rowIndex="2">
+      <Button fx:id="favouritesButton" mnemonicParsing="false" onAction="#onFavouritesPressed" prefWidth="150.0" style="-fx-border-color: BLACK; -fx-border-width: 2;" text="Favourites" GridPane.halignment="CENTER" GridPane.rowIndex="2">
          <font>
             <Font size="16.0" />
          </font>
       </Button>
-      <Button fx:id="wishlistButton" mnemonicParsing="false" onAction="#onWishlistPressed" prefHeight="24.0" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Wishlist" GridPane.halignment="CENTER" GridPane.rowIndex="3">
+      <Button fx:id="wishlistButton" mnemonicParsing="false" onAction="#onWishlistPressed" prefHeight="24.0" prefWidth="150.0" style="-fx-border-color: BLACK; -fx-border-width: 2;" text="Wishlist" GridPane.halignment="CENTER" GridPane.rowIndex="3">
          <font>
             <Font size="16.0" />
          </font>
@@ -114,7 +148,7 @@
       <Button fx:id="closeButton" alignment="CENTER_RIGHT" mnemonicParsing="false" onAction="#onCloseButtonPressed" style="-fx-background-color: WHITE;">
          <graphic>
             <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
-               <Image url="@../images/cancelButton.png" />
+               <Image url="@../images/cancel-button.png" />
             </ImageView>
          </graphic>
          <padding>
@@ -124,10 +158,18 @@
             <Insets left="130.0" />
          </GridPane.margin>
       </Button>
-      <Button fx:id="homeButton" layoutX="24.0" layoutY="357.0" mnemonicParsing="false" onAction="#onHomePressed" prefHeight="24.0" prefWidth="150.0" style="-fx-background-color: WHITE; -fx-border-color: BLACK; -fx-border-width: 2;" text="Home" GridPane.halignment="CENTER" GridPane.rowIndex="1">
+      <Button fx:id="homeButton" layoutX="24.0" layoutY="357.0" mnemonicParsing="false" onAction="#onHomePressed" prefHeight="24.0" prefWidth="150.0" style="-fx-border-color: BLACK; -fx-border-width: 2;" text="Home" GridPane.halignment="CENTER" GridPane.rowIndex="1">
          <font>
             <Font size="16.0" />
          </font>
       </Button>
+      <ImageView fitHeight="120.0" fitWidth="120.0" pickOnBounds="true" preserveRatio="true" GridPane.rowIndex="8">
+         <image>
+            <Image url="@../images/thumbnail-logo.png" />
+         </image>
+         <GridPane.margin>
+            <Insets left="25.0" />
+         </GridPane.margin>
+      </ImageView>
    </GridPane>
 </fx:root>

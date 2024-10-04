@@ -1,0 +1,19 @@
+@startuml
+skinparam sequenceMessageAlign right
+actor User
+User -> "Interface: UI" : Enter keyword(s)
+User -> "Interface: UI" : Click search button
+"Interface: UI" -> Controller : Button event
+Controller -> Service : Collate parameters
+Service -> Controller : Collate parameters
+Controller -> Service : Request search results
+Service -> "DAO Layer": Get search results
+"DAO Layer" -> "DAO Layer": Create query string
+"DAO Layer" -> Database: Query tables
+Database -> "DAO Layer": Return response
+"DAO Layer" -> Service: Return search results
+Service -> Controller: Return search results
+Controller -> "Interface: UI": Refresh table
+"Interface: UI" -> User: Display results
+
+@enduml

@@ -40,7 +40,7 @@ public class WineService {
         List<Integer> vintages = wineDAO.getUniqueAttributes("Vintage");
         int oldestYear = Collections.min(vintages);
         ArrayList<String> vintageNames = new ArrayList<>();
-        for (int i = oldestYear; i <= Year.now().getValue(); i++) {
+        for (int i = Year.now().getValue(); i >= oldestYear; i--) {
             vintageNames.add(Integer.toString(i));
         }
         return vintageNames;
@@ -83,4 +83,29 @@ public class WineService {
     public List<Wine> getNotedWines() { return wineDAO.getNotedWines(); }
 
     public int getLastID() { return wineDAO.getLastID(); }
+
+    public boolean isDuplicate(Wine wine) {
+        List<String> parameters = new ArrayList<String>();
+        parameters.add("0");
+        parameters.add(wine.getName() + " " + wine.getWinery());
+        parameters.add(wine.getCountry());
+        parameters.add(null);
+        parameters.add(wine.getVariety());
+        parameters.add(Integer.toString(wine.getVintage()));
+        parameters.add(Integer.toString(Year.now().getValue()));
+        parameters.add(null);
+        parameters.add(null);
+        parameters.add(null);
+        List<Wine> matches = wineDAO.getBatch(parameters);
+        System.out.println(matches);
+        if (matches == null || matches.isEmpty()) { // no matches, no possible duplicates
+            return false;
+        }
+        for (Wine match: matches) { // if any wines show up in batch, check that they are equal
+            if (wine.equals(match)) {
+                return true;
+            }
+        }
+        return false; // no duplicates found
+    }
 }

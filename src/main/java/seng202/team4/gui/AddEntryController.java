@@ -17,6 +17,8 @@ import seng202.team4.services.LocationService;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import seng202.team4.utils.History;
+
 import java.util.*;
 
 public class AddEntryController {
@@ -79,7 +81,10 @@ public class AddEntryController {
     private MainPageController mainPageController;
     private LocationService locationService;
     private WineService wineService;
+    private int wineID;
+    private Wine wine;
     private static final Logger log = LogManager.getLogger(WineDAO.class);
+
     /**
      * Sets up the mainPageController instance.
      * @param mainPageController instance of mainPageController required to inject addEntry and upload into the scene
@@ -89,7 +94,7 @@ public class AddEntryController {
     }
 
     /**
-     * Initializes the setup screen by setting text fields and populating thr table view.
+     * Initializes the setup screen by setting text fields and populating the table view.
      */
     public void initialize() {
         locationService = new LocationService();
@@ -150,6 +155,66 @@ public class AddEntryController {
                     tasters.get(finalJ + 1).setDisable(false);
                 }
             });
+        }
+
+    }
+
+    public void setWine(int id) {
+        this.wineID = id;
+        if (wineID != -1) {
+            this.wine = wineService.getOne(wineID);
+            populateFields();
+        } else {
+            this.wine = null;
+        }
+    }
+
+    private void populateFields() {
+        headerLabel.setText("Update Wine Entry");
+        wineryTextField.setText(wine.getWinery());
+        wineNameTextField.setText(wine.getName());
+        countryMenuButton.setValue(wine.getCountry());
+        ObservableList<String> regionsInCountry = FXCollections.observableArrayList(locationService.getRegions(((String) countryMenuButton.getValue()).strip())); // will do region DAO for regions in country from database
+        FilteredList<String> filteredRegions = new FilteredList<>(regionsInCountry);
+        regionMenuButton.getEditor().textProperty().addListener(new InputFilterController(regionMenuButton, filteredRegions));
+        regionMenuButton.setItems(filteredRegions);
+        regionMenuButton.setValue(wine.getRegion());
+        regionMenuButton.setDisable(false);
+        vintageComboBox.setValue(wine.getVintage());
+        varietyComboBox.setValue(wine.getVariety());
+        double price = wine.getPrice();
+        if (price > 0) {
+            priceTextField.setText(String.format("%.2f", price));
+        }
+        if (wine.getDescription() != null) {
+            descriptionTextArea.setText(wine.getDescription());
+        }
+        List<String> tastersList = wine.getTasters();
+        for (int i = 0; i < tastersList.size(); i++) {
+            if (tastersList.get(i) != null) {
+                tasters.get(i).setText(tastersList.get(i));
+                if (i < 4) {
+                    tasters.get(i + 1).setDisable(false);
+                }
+            }
+        }
+        List<Integer> scoresList = wine.getScores();
+        for (int i = 0; i < scoresList.size(); i++) {
+            if (scoresList.get(i) != 0) {
+                scores.get(i).setText(String.valueOf(scoresList.get(i)));
+                if (i < 4) {
+                    scores.get(i + 1).setDisable(false);
+                }
+            }
+        }
+        List<String> wineAwards = wine.getAwards();
+        for (int i = 0; i < wineAwards.size(); i++) {
+            if (wineAwards.get(i) != null) {
+                awards.get(i).setText(wineAwards.get(i));
+                if (i < 4) {
+                    awards.get(i + 1).setDisable(false);
+                }
+            }
         }
     }
 
@@ -234,12 +299,26 @@ public class AddEntryController {
             error = true;
         }
         if (!error) {
-            Wine newEntry = createWine();
-            if (wineService.add(newEntry)) {
-                log.info("add entry successful");
-                mainPageController.setWine(newEntry);
-                mainPageController.resetMainPage();
-                mainPageController.restorePage();
+            if (this.wine != null) {
+                Wine updatedEntry = updateWine();
+                if (wineService.update(this.wineID, updatedEntry) == 0) {
+                    log.info("entry successfully updated");
+                    History.getLastMemento();
+                    mainPageController.setWine(updatedEntry);
+                    mainPageController.resetMainPage();
+                    mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
+                }
+            } else {
+                Wine newEntry = createWine();
+                if (!wineService.isDuplicate(newEntry)) {
+                    if (wineService.add(newEntry)) {
+                        mainPageController.setWine(newEntry);
+                        mainPageController.resetMainPage();
+                        mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
+                    }
+                } else {
+                    submitResultLabel.setText("Wine entry already exists. Please enter a unique wine.");
+                }
             }
         }
     }
@@ -306,6 +385,40 @@ public class AddEntryController {
                 0);
     }
 
+    private Wine updateWine() {
+        for (int i = 0; i < 5; i++) {
+            if (!awards.get(i).getText().isEmpty()) {
+                awardsList.add(awards.get(i).getText());
+            }
+            if (!tasters.get(i).getText().isEmpty()) {
+                tastersList.add(tasters.get(i).getText());
+            }
+            if (!scores.get(i).getText().isEmpty()) {
+                scoresList.add(Integer.parseInt(scores.get(i).getText()));
+            }
+        }
+        int vintageInt = Integer.parseInt(vintageComboBox.getValue().toString());
+        double price = 0;
+        if (priceTextField.getText() != null && !priceTextField.getText().isEmpty()) {
+            price = Double.parseDouble(priceTextField.getText());
+        }
+        return new Wine(this.wineID, wineNameTextField.getText(),
+                (String) varietyComboBox.getValue(),
+                vintageInt,
+                price,
+                ((String) countryMenuButton.getValue()).strip(),
+                (String) regionMenuButton.getValue(),
+                wineryTextField.getText(),
+                descriptionTextArea.getText(),
+                awardsList,
+                scoresList,
+                tastersList,
+                wine.getNote(),
+                wine.getWishlisted(),
+                wine.getFavourited());
+    }
+
+
     // Reset text fields to empty strings.
     @FXML
     private void wineryClicked() {
@@ -334,5 +447,13 @@ public class AddEntryController {
     @FXML
     private void scoreClicked1() {
         scoreTextField1.setStyle("");
+    }
+    @FXML
+    private void countryClicked() {
+        countryMenuButton.setStyle("");
+    }
+    @FXML
+    private void regionClicked() {
+        regionMenuButton.setStyle("");
     }
 }

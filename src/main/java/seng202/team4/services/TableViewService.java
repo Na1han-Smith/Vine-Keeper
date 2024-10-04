@@ -36,6 +36,9 @@ public class TableViewService {
      * @throws InvalidParameterException if the country is invalid
      */
     public String validateCountry(Object country) throws InvalidParameterException {
+        if (country == "Any Country") {
+            return null;
+        }
         if (country != null && !country.toString().isBlank()) {
             if (locationService.getCountries().contains(country.toString())) {
                 return country.toString();
@@ -57,6 +60,9 @@ public class TableViewService {
      * @throws InvalidParameterException if the region is invalid
      */
     public String validateRegion(Object region, String country) throws InvalidParameterException {
+        if (region == "Any Region") {
+            return null;
+        }
         if (region != null && !region.toString().isBlank()) {
             if (locationService.getRegions(country).contains(region.toString())) {
                 return region.toString();
