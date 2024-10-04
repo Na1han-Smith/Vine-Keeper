@@ -10,6 +10,7 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.text.Text;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.jetbrains.annotations.NotNull;
@@ -77,14 +78,21 @@ public class TableViewController implements Initializable, Originator {
     private TableColumn<Wine, String> PriceCol;
     @FXML
     private TableColumn<Wine, String> ScoreCol;
+    @FXML
+    private Text currentPageText;
+    @FXML
+    private Text finalPageText;
+    @FXML private Button startButton;
+    @FXML private Button endButton;
     private MainPageController mainPageController;
     private WineService wineService;
     private int batchNumber = 0;
-    private boolean isNewSearch = true;
+    private boolean isNewSearch = false;
     private TableViewService tableViewService;
     private LocationService locationService;
     private final ObservableList<String> sortByOptions = FXCollections.observableArrayList("None", "Vintage", "Price", "Score");
     private  ObservableList<Wine> wines;
+    private int totalWinesPages;
 
     /**
      * Initializes the controller class. This method is called automatically after the FXML file has been loaded.
@@ -102,16 +110,20 @@ public class TableViewController implements Initializable, Originator {
         locationService = new LocationService();
         wineService = new WineService();
         getPreviousButton.setDisable(true);
+        startButton.setDisable(true);
         regionDropdown.setDisable(true);
         sortByDropdown.setItems(sortByOptions);
         addPriceFormatters();
         setFilteredLists();
         wines = FXCollections.observableArrayList(wineService.getBatch(collateParameters()));
+        totalWinesPages =  wineService.getTotalPages(collateParameters());
         searchButton.setDefaultButton(true);
         setupRows();
         setupColumns();
         checkLastBatch();
         checkFilters();
+        currentPageText.setVisible(false);
+        updateFinalPageText(totalWinesPages);
     }
 
     /**
@@ -133,6 +145,7 @@ public class TableViewController implements Initializable, Originator {
         List<String> parameters = homePageMemento.getSearchParameters();
         batchNumber = Integer.parseInt(parameters.getFirst());
         getPreviousButton.setDisable(batchNumber == 0);
+        startButton.setDisable(batchNumber == 0);
         wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
         mainPageController.setWines(wines);
         setupRows();
@@ -417,6 +430,14 @@ public class TableViewController implements Initializable, Originator {
         setupRows();
     }
 
+    public void onStartPressed(ActionEvent actionEvent) {
+        batchNumber = 0;
+        isNewSearch = false;
+        getPreviousButton.setDisable(true);
+        startButton.setDisable(true);
+        executeSearch();
+    }
+
     /**
      * Handles the action event when the "Get Previous" button is pressed.
      * This method increments the batch number and updates the state of the "Get Previous" button based on the new
@@ -427,6 +448,7 @@ public class TableViewController implements Initializable, Originator {
         batchNumber -= 1;
         isNewSearch = false;
         getPreviousButton.setDisable(batchNumber == 0);
+        startButton.setDisable(batchNumber == 0);
         executeSearch();
     }
 
@@ -440,7 +462,32 @@ public class TableViewController implements Initializable, Originator {
         batchNumber += 1;
         isNewSearch = false;
         getPreviousButton.setDisable(batchNumber == 0);
+        startButton.setDisable(batchNumber == 0);
         executeSearch();
+    }
+
+
+
+    public void onEndPressed(ActionEvent actionEvent) {
+        batchNumber = totalWinesPages - 1;
+        isNewSearch = false;
+        getPreviousButton.setDisable(batchNumber == 0);
+        startButton.setDisable(batchNumber == 0);
+        executeSearch();
+    }
+
+    private void updateCurrentPageText() {
+        currentPageText.setText(String.valueOf(batchNumber + 1));
+        if (currentPageText.getText().equals("1")) {
+            currentPageText.setVisible(false);
+        } else {
+            currentPageText.setVisible(true);
+        }
+
+    }
+
+    private void updateFinalPageText(int pages) {
+        finalPageText.setText(String.valueOf(pages));
     }
 
     /**
@@ -449,15 +496,20 @@ public class TableViewController implements Initializable, Originator {
      */
     public void executeSearch() {
         try {
+            List<String> parameters = collateParameters();
             if (isNewSearch) {
                 batchNumber = 0;
+                parameters = collateParameters();
                 isNewSearch = false;
                 getPreviousButton.setDisable(true);
+                startButton.setDisable(true);
+                totalWinesPages = wineService.getTotalPages(parameters);
+                updateFinalPageText(totalWinesPages);
             }
-            List<String> parameters = collateParameters();
             wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
             mainPageController.setWines(wines);
             setupRows();
+            updateCurrentPageText();
             checkLastBatch();
         } catch (InvalidParameterException e) {
             log.error("Error occurred when searching", e);
@@ -473,10 +525,12 @@ public class TableViewController implements Initializable, Originator {
         List<String> parameters = collateParameters();
         if (!wineService.getBatch(parameters).isEmpty()) {
             getNextButton.setDisable(false);
+            endButton.setDisable(false);
             batchNumber -= 1;
             return;  // Another page is available to view
         } else {
             getNextButton.setDisable(true);
+            endButton.setDisable(true);
         }
         batchNumber -= 1;
     }
