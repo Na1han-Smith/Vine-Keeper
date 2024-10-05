@@ -23,8 +23,12 @@
 <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
 <script>
     let map;
+    let markersLayer;
+    let markers = [];
     let jsConnector = {
-        initMap: initMap
+        initMap: initMap,
+        addMarker: addMarker,
+        removeAllMarkers: removeAllMarkers
     };
     function initMap() {
         var mapOptions = {
@@ -32,9 +36,22 @@
             zoom: 6
         }
         map = new L.map('map', mapOptions);
+        markersLayer = L.layerGroup().addTo(map);
         new L.TileLayer('https://tile.csse.canterbury.ac.nz/hot/{z}/{x}/{y}.png', { // UCs tilemap server
             attribution: '© OpenStreetMap contributors<br>Served by University of Canterbury'
         }).addTo(map)
+    }
+
+    function addMarker(title, lat, lng) {
+        var m = new L.Marker([lat, lng])
+        m.bindPopup(title).openPopup()
+        m.addTo(markersLayer)
+        markers.push(m)
+    }
+
+    function removeAllMarkers() {
+        markersLayer.clearLayers();
+        markers = [];
     }
 
 </script>

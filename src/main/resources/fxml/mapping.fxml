@@ -6,17 +6,14 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.web.WebView?>
 
-
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="510.0"
-            prefWidth="1200.0" xmlns="http://javafx.com/javafx/21.0.1" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="seng202.team4.gui.MappingController">
-   <WebView fx:id="mapWebView" layoutX="423.0" layoutY="25.0" prefHeight="460.0" prefWidth="750.0"/>
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="510.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/21.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.MappingController">
+   <WebView fx:id="mapWebView" layoutX="423.0" layoutY="25.0" prefHeight="460.0" prefWidth="750.0" />
    <Label layoutX="32.0" layoutY="22.0" prefHeight="16.0" prefWidth="214.0" text="Map View">
       <font>
-         <Font size="24.0"/>
+         <Font size="24.0" />
       </font>
    </Label>
-   <RadioButton layoutX="14.0" layoutY="64.0" mnemonicParsing="false" text="Wine Heatmap"/>
-   <RadioButton layoutX="150.0" layoutY="64.0" mnemonicParsing="false" text="Winery Locations"/>
-   <RadioButton layoutX="14.0" layoutY="103.0" mnemonicParsing="false" text="Wines by Region"/>
+   <RadioButton fx:id="heatmapRadioButton" layoutX="14.0" layoutY="64.0" mnemonicParsing="false" text="Wine Heatmap" />
+   <RadioButton fx:id="wineryRadioButton" layoutX="150.0" layoutY="64.0" mnemonicParsing="false" text="Winery Locations" />
+   <RadioButton layoutX="14.0" layoutY="103.0" mnemonicParsing="false" text="Wines by Region" />
 </AnchorPane>

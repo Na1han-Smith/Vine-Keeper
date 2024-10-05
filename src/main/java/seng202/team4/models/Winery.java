@@ -3,10 +3,10 @@ package seng202.team4.models;
 public class Winery {
     private String name;
     private String country;
-    private float latitude;
-    private float longitude;
+    private double latitude;
+    private double longitude;
 
-    public Winery(String name, String country, float latitude, float longitude) {
+    public Winery(String name, String country, double latitude, double longitude) {
         this.name = name;
         this.country = country;
         this.latitude = latitude;
@@ -21,11 +21,11 @@ public class Winery {
         return country;
     }
 
-    public float getLatitude() {
+    public double getLatitude() {
         return latitude;
     }
 
-    public float getLongitude() {
+    public double getLongitude() {
         return longitude;
     }
 }
