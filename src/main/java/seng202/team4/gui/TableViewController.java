@@ -93,8 +93,9 @@ public class TableViewController implements Initializable, Originator {
     private final ObservableList<String> sortByOptions = FXCollections.observableArrayList("None", "Vintage", "Price", "Score");
     private  ObservableList<Wine> wines;
     private int totalWinesPages;
-    private int startIndex = 0;
-    private int endIndex = 14;
+    private int currentPage;
+    private int startIndex;
+    private int endIndex;
 
     /**
      * Initializes the controller class. This method is called automatically after the FXML file has been loaded.
@@ -118,7 +119,17 @@ public class TableViewController implements Initializable, Originator {
         addPriceFormatters();
         setFilteredLists();
         wines = FXCollections.observableArrayList(wineService.getBatch(collateParameters()));
-        totalWinesPages =  wineService.getTotalPages(collateParameters());
+        totalWinesPages = (int) Math.ceil(wines.size()/14.0);
+        currentPage = 1;
+        startIndex = 0;
+        endIndex = Math.min(startIndex + 14, wines.size()-1);
+        if (endIndex >= wines.size() - 1) {
+            getNextButton.setDisable(true);
+            endButton.setDisable(true);
+        } else {
+            getNextButton.setDisable(false);
+            endButton.setDisable(false);
+        }
         searchButton.setDefaultButton(true);
         setupRows();
         setupColumns();
@@ -126,6 +137,7 @@ public class TableViewController implements Initializable, Originator {
         checkFilters();
         currentPageText.setVisible(false);
         updateFinalPageText(totalWinesPages);
+        System.out.println(endIndex);
     }
 
     /**
@@ -449,11 +461,20 @@ public class TableViewController implements Initializable, Originator {
     }
 
     public void onStartPressed(ActionEvent actionEvent) {
-        batchNumber = 0;
+        /*batchNumber = 0;
         isNewSearch = false;
         getPreviousButton.setDisable(true);
         startButton.setDisable(true);
-        executeSearch();
+        executeSearch();*/
+        currentPage = 1;
+        updateCurrentPageText();
+        startIndex = 0;
+        endIndex = Math.min(startIndex + 14, wines.size()-1);
+        getPreviousButton.setDisable(true);
+        startButton.setDisable(true);
+        getNextButton.setDisable(false);
+        endButton.setDisable(false);
+        setupRows();
     }
 
     /**
@@ -463,11 +484,25 @@ public class TableViewController implements Initializable, Originator {
      * @param actionEvent The action event triggered by the user pressing the "Get Previous" button.
      */
     public void onGetPreviousPressed(ActionEvent actionEvent) {
-        batchNumber -= 1;
+        /*batchNumber -= 1;
         isNewSearch = false;
         getPreviousButton.setDisable(batchNumber == 0);
         startButton.setDisable(batchNumber == 0);
-        executeSearch();
+        executeSearch();*/
+        currentPage -= 1;
+        updateCurrentPageText();
+        startIndex -= 14;
+        endIndex = startIndex + 14;
+        getNextButton.setDisable(false);
+        endButton.setDisable(false);
+        if (startIndex != 0) {
+            getPreviousButton.setDisable(false);
+            startButton.setDisable(false);
+        } else {
+            getPreviousButton.setDisable(true);
+            startButton.setDisable(true);
+        }
+        setupRows();
     }
 
     /**
@@ -477,14 +512,25 @@ public class TableViewController implements Initializable, Originator {
      * @param actionEvent The action event triggered by the user pressing the "Get Next" button.
      */
     public void onGetNextPressed(ActionEvent actionEvent) {
+        currentPage += 1;
+        updateCurrentPageText();
         startIndex += 14;
-        endIndex += 14;
+        endIndex = Math.min(startIndex + 14, wines.size()-1);
+        getPreviousButton.setDisable(false);
+        startButton.setDisable(false);
+        if (endIndex >= wines.size()-1) {
+            getNextButton.setDisable(true);
+            endButton.setDisable(true);
+        }
         setupRows();
+        System.out.println(endIndex);
     }
 
 
 
     public void onEndPressed(ActionEvent actionEvent) {
+        currentPage = totalWinesPages;
+        updateCurrentPageText();
         startIndex = wines.size() -15;
         endIndex = wines.size()-1;
         getPreviousButton.setDisable(false);
@@ -495,13 +541,12 @@ public class TableViewController implements Initializable, Originator {
     }
 
     private void updateCurrentPageText() {
-        currentPageText.setText(String.valueOf(batchNumber + 1));
+        currentPageText.setText(String.valueOf(currentPage));
         if (currentPageText.getText().equals("1")) {
             currentPageText.setVisible(false);
         } else {
             currentPageText.setVisible(true);
         }
-
     }
 
     private void updateFinalPageText(int pages) {
@@ -515,7 +560,7 @@ public class TableViewController implements Initializable, Originator {
     public void executeSearch() {
         try {
             List<String> parameters = collateParameters();
-            if (isNewSearch) {
+/*            if (isNewSearch) {
                 batchNumber = 0;
                 parameters = collateParameters();
                 isNewSearch = false;
@@ -523,13 +568,28 @@ public class TableViewController implements Initializable, Originator {
                 startButton.setDisable(true);
                 totalWinesPages = (int) Math.ceil(wines.size()/14);
                 updateFinalPageText(totalWinesPages);
-            }
+            }*/
             wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
 
             mainPageController.setWines(wines);
+            startIndex = 0;
+            endIndex = Math.min(startIndex + 14, wines.size()-1);
             setupRows();
+            currentPage = 1;
             updateCurrentPageText();
-            checkLastBatch();
+            totalWinesPages = (int) Math.ceil(wines.size()/14.0);
+            updateFinalPageText(totalWinesPages);
+            startButton.setDisable(true);
+            getPreviousButton.setDisable(true);
+            if (endIndex >= wines.size() - 1) {
+                getNextButton.setDisable(true);
+                endButton.setDisable(true);
+            } else {
+                getNextButton.setDisable(false);
+                endButton.setDisable(false);
+            }
+            System.out.println(endIndex);
+            /*checkLastBatch();*/
         } catch (InvalidParameterException e) {
             log.error("Error occurred when searching", e);
         }
