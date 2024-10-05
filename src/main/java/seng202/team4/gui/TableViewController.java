@@ -369,6 +369,15 @@ public class TableViewController implements Initializable, Originator, Filters {
 
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/csv_column_select.fxml"));
             AnchorPane root = loader.load();
+            String line1 = reader.readLine();
+            // Get first line
+            if (line1 != null) {
+                line1Data = line1.split(",");
+            }
+
+            CSVColumnMatchController columnMatchController = new CSVColumnMatchController();
+            columnMatchController.setHeaderFields(headerFields);
+            columnMatchController.start(new Stage(), headerFields);
 
             Stage popupStage = new Stage();
 
