@@ -372,15 +372,21 @@ public class TableViewController implements Initializable {
             if (line1 != null) {
                 line1Data = line1.split(",");
             }
-            
-            confirmFieldOrder(headerFields, line1Data);
+
+            CSVColumnMatchController columnMatchController = new CSVColumnMatchController();
+            columnMatchController.setHeaderFields(headerFields);
+            columnMatchController.start(new Stage(), headerFields);
 
         } catch (IOException ex) {
             Logger.getLogger(TableViewController.class.getName()).log(Level.SEVERE, "Error processing CSV file", ex);
         }
     }
 
-    private void confirmFieldOrder(String[] headerFields, String[] line1Data) {
+    /**
+     * Opens a pop-up window to confirm which fields to import from the CSV file.
+     * @param headerFields List of all header field names on the CSV
+     */
+    private void confirmFieldOrder(String[] headerFields) {
         // To be implemented
     }
 
