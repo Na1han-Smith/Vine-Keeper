@@ -6,6 +6,7 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
@@ -14,6 +15,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
@@ -99,6 +102,7 @@ public class TableViewController implements Initializable {
     private final ObservableList<String> sortByOptions = FXCollections.observableArrayList("None", "Vintage", "Price", "Score");
     private  ObservableList<Wine> wines;
     private Desktop desktop = Desktop.getDesktop();
+    private String[] headerFields = new String[0];;
 
     /**
      * Initializes the controller class. This method is called automatically after the FXML file has been loaded.
@@ -361,21 +365,29 @@ public class TableViewController implements Initializable {
         // TEST CODE
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             String headerLine = reader.readLine();
-            String[] headerFields = new String[0];
-            String[] line1Data = new String[0];
                     
             if (headerLine != null) {
-                headerFields = headerLine.split(",");
-            }
-            String line1 = reader.readLine();
-            // Get first line
-            if (line1 != null) {
-                line1Data = line1.split(",");
+                this.headerFields = headerLine.split(",");
             }
 
-            CSVColumnMatchController columnMatchController = new CSVColumnMatchController();
-            columnMatchController.setHeaderFields(headerFields);
-            columnMatchController.start(new Stage(), headerFields);
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/csv_column_select.fxml"));
+            AnchorPane root = loader.load();
+
+            Stage popupStage = new Stage();
+
+            CSVColumnMatchController columnMatchController = loader.getController();
+            columnMatchController.init(headerFields);
+
+            Scene scene = new Scene(root);
+            popupStage.setScene(scene);
+            popupStage.setResizable(false);
+            popupStage.setTitle("Vinekeeper - Import CSV");
+            javafx.scene.image.Image icon = new Image(getClass().getResourceAsStream("/images/vk-icon.png"));
+            popupStage.getIcons().add(icon);
+            popupStage.show();
+
+//            columnMatchController.start(new Stage(), headerFields);
+//            columnMatchController.setHeaderFields(headerFields);
 
         } catch (IOException ex) {
             Logger.getLogger(TableViewController.class.getName()).log(Level.SEVERE, "Error processing CSV file", ex);

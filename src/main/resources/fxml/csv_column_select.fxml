@@ -142,6 +142,6 @@
          </Text>
       </children>
    </GridPane>
-   <Button layoutX="896.0" layoutY="404.0" mnemonicParsing="false" prefHeight="28.0" prefWidth="90.0" text="Confirm" />
-   <Button layoutX="754.0" layoutY="406.0" mnemonicParsing="false" prefHeight="28.0" prefWidth="90.0" text="Cancel" />
+   <Button fx:id="confirmButton" layoutX="896.0" layoutY="404.0" mnemonicParsing="false" onAction="#onConfirmPressed" prefHeight="28.0" prefWidth="90.0" text="Confirm" />
+   <Button fx:id="cancelButton" layoutX="754.0" layoutY="406.0" mnemonicParsing="false" onAction="#onCancelPressed" prefHeight="28.0" prefWidth="90.0" text="Cancel" />
 </AnchorPane>
