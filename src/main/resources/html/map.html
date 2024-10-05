@@ -21,6 +21,7 @@
 <div id="map"></div>
 <script src="https://unpkg.com/leaflet@1.2.0/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+<script src="./leaflet-heat.js"></script>
 <script>
     let map;
     let markersLayer;
@@ -40,6 +41,19 @@
         new L.TileLayer('https://tile.csse.canterbury.ac.nz/hot/{z}/{x}/{y}.png', { // UCs tilemap server
             attribution: '© OpenStreetMap contributors<br>Served by University of Canterbury'
         }).addTo(map)
+
+        loadHeatMap()
+    }
+
+    function loadHeatMap(data){
+        var heat = L.heatLayer([
+            [-44, 171, 0.6], // lat, lng, intensity
+            [-34, 171, 1000],
+                [-44, 171, 0.7],
+                [-44, 171, 0.7],
+                [-44, 171, 0.7],
+                [-44, 171, 0.7]]
+            , {radius: 25}).addTo(map);
     }
 
     function addMarker(title, lat, lng) {
