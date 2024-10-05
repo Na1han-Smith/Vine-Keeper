@@ -93,6 +93,8 @@ public class TableViewController implements Initializable, Originator {
     private final ObservableList<String> sortByOptions = FXCollections.observableArrayList("None", "Vintage", "Price", "Score");
     private  ObservableList<Wine> wines;
     private int totalWinesPages;
+    private int startIndex = 0;
+    private int endIndex = 14;
 
     /**
      * Initializes the controller class. This method is called automatically after the FXML file has been loaded.
@@ -269,7 +271,10 @@ public class TableViewController implements Initializable, Originator {
             });
             return row;
         });
-        mainTableView.setItems(wines);
+
+        List<Wine> sublist = wines.subList(startIndex, endIndex);
+        ObservableList<Wine> observableSublist = FXCollections.observableArrayList(sublist);
+        mainTableView.setItems(observableSublist);
     }
 
     /**
@@ -425,8 +430,21 @@ public class TableViewController implements Initializable, Originator {
      */
     public void onSortBySelected(ActionEvent actionEvent) {
         String sortByValue = (String) sortByDropdown.getValue();
-        wines = FXCollections.observableArrayList(wineService.sortBy(sortByValue));
-        mainPageController.setWines(wines);
+        //wines = FXCollections.observableArrayList(wineService.sortBy(sortByValue));
+
+        switch(sortByValue) {
+            case "Vintage":
+                Collections.sort(wines, Comparator.comparing(Wine::getVintage));
+                break;
+
+            case "Price":
+                Collections.sort(wines, Comparator.comparing(Wine::getPrice));
+                break;
+
+            case "Score":
+                Collections.sort(wines, Comparator.comparing(Wine::getAverageScores));
+                break;
+        }
         setupRows();
     }
 
@@ -459,21 +477,21 @@ public class TableViewController implements Initializable, Originator {
      * @param actionEvent The action event triggered by the user pressing the "Get Next" button.
      */
     public void onGetNextPressed(ActionEvent actionEvent) {
-        batchNumber += 1;
-        isNewSearch = false;
-        getPreviousButton.setDisable(batchNumber == 0);
-        startButton.setDisable(batchNumber == 0);
-        executeSearch();
+        startIndex += 14;
+        endIndex += 14;
+        setupRows();
     }
 
 
 
     public void onEndPressed(ActionEvent actionEvent) {
-        batchNumber = totalWinesPages - 1;
-        isNewSearch = false;
-        getPreviousButton.setDisable(batchNumber == 0);
-        startButton.setDisable(batchNumber == 0);
-        executeSearch();
+        startIndex = wines.size() -15;
+        endIndex = wines.size()-1;
+        getPreviousButton.setDisable(false);
+        startButton.setDisable(false);
+        getNextButton.setDisable(true);
+        endButton.setDisable(true);
+        setupRows();
     }
 
     private void updateCurrentPageText() {
@@ -503,10 +521,11 @@ public class TableViewController implements Initializable, Originator {
                 isNewSearch = false;
                 getPreviousButton.setDisable(true);
                 startButton.setDisable(true);
-                totalWinesPages = wineService.getTotalPages(parameters);
+                totalWinesPages = (int) Math.ceil(wines.size()/14);
                 updateFinalPageText(totalWinesPages);
             }
             wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
+
             mainPageController.setWines(wines);
             setupRows();
             updateCurrentPageText();
