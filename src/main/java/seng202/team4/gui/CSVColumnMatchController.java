@@ -3,11 +3,20 @@ package seng202.team4.gui;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import seng202.team4.models.Wine;
 import seng202.team4.repository.DatabaseManager;
+import javafx.scene.image.Image;
+import javafx.scene.layout.AnchorPane;
+import javafx.stage.Stage;
+import seng202.team4.exceptions.InvalidParameterException;
+import seng202.team4.services.LocationService;
+import seng202.team4.services.TableViewService;
 import seng202.team4.services.WineService;
 
 import java.io.BufferedReader;
@@ -54,6 +63,7 @@ public class CSVColumnMatchController {
     private List<String> headerFields;
     private List<ComboBox<String>> dropdowns = new ArrayList<>();
     private static final Logger logger = Logger.getLogger(CSVColumnMatchController.class.getName());
+
     private int nameCol = -1;
     private int wineryCol = -1;
     private int varietyCol = -1;
