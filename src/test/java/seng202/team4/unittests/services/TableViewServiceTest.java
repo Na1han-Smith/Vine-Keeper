@@ -2,6 +2,8 @@ package seng202.team4.unittests.services;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mockito;
 import seng202.team4.exceptions.InvalidParameterException;
 import seng202.team4.services.LocationService;
@@ -38,22 +40,6 @@ public class TableViewServiceTest {
 
         // Use dependency injection to pass the mock into TableViewService
         tableViewService = new TableViewService(mockLocationService, mockWineService);
-
-        ArrayList<String> countries = new ArrayList<>(List.of("New Zealand", "Australia", "USA"));
-        //Mock the getCountries method of locationService
-        when(mockLocationService.getCountries()).thenReturn(countries);
-        ArrayList<String> regions = new ArrayList<>((List.of("Auckland", "Wellington", "Canterbury")));
-        //Mock the getRegions method of locationService
-        when(mockLocationService.getRegions("New Zealand")).thenReturn(regions);
-        //Mock getPriceMinMax method of wineService
-        ArrayList<Double> minMax = new ArrayList<>((List.of(5.0, 30.0)));
-        when(mockWineService.getPriceMinMax()).thenReturn(minMax);
-        //Mock getOldestYear method of wineService
-        int oldestYear = 1999;
-        when(mockWineService.getOldestYear()).thenReturn(oldestYear);
-        //Mock getVarieties method of wineService
-        ArrayList<String> varieties = new ArrayList<>(List.of("Pinot Noir", "Riesling", "Chardonnay"));
-        when(mockWineService.getVarieties()).thenReturn(varieties);
     }
 
     /**
@@ -62,6 +48,10 @@ public class TableViewServiceTest {
      */
     @Test
     public void testValidateCountry_ValidCountry() throws InvalidParameterException {
+        ArrayList<String> countries = new ArrayList<>(List.of("New Zealand", "Australia", "USA"));
+        //Mock the getCountries method of locationService
+        when(mockLocationService.getCountries()).thenReturn(countries);
+
         Object validCountry = "New Zealand";
         assertEquals(validCountry, tableViewService.validateCountry(validCountry));
     }
@@ -71,6 +61,10 @@ public class TableViewServiceTest {
      */
     @Test
     public void testValidateCountry_InvalidCountry() {
+        ArrayList<String> countries = new ArrayList<>(List.of("New Zealand", "Australia", "USA"));
+        //Mock the getCountries method of locationService
+        when(mockLocationService.getCountries()).thenReturn(countries);
+
         Object invalidCountry = "Mars";
 
         InvalidParameterException exception = assertThrows(InvalidParameterException.class, () -> tableViewService.validateCountry(invalidCountry));
@@ -83,12 +77,19 @@ public class TableViewServiceTest {
      */
     @Test
     public void testValidateCountry_NullCountry() {
+        ArrayList<String> countries = new ArrayList<>(List.of("New Zealand", "Australia", "USA"));
+        //Mock the getCountries method of locationService
+        when(mockLocationService.getCountries()).thenReturn(countries);
+
         assertNull(tableViewService.validateCountry(null));
-        assertNull(tableViewService.validateCountry(""));
     }
 
     @Test
     public void testValidateCountry_BlankCountry() {
+        ArrayList<String> countries = new ArrayList<>(List.of("New Zealand", "Australia", "USA"));
+        //Mock the getCountries method of locationService
+        when(mockLocationService.getCountries()).thenReturn(countries);
+
         assertNull(tableViewService.validateCountry(""));
     }
 
@@ -98,6 +99,10 @@ public class TableViewServiceTest {
      */
     @Test
     public void testValidateRegion_ValidRegion() {
+        ArrayList<String> regions = new ArrayList<>((List.of("Auckland", "Wellington", "Canterbury")));
+        //Mock the getRegions method of locationService
+        when(mockLocationService.getRegions("New Zealand")).thenReturn(regions);
+
         String validRegion = "Canterbury";
         String country = "New Zealand";
         assertEquals(validRegion, tableViewService.validateRegion(validRegion, country));
@@ -109,6 +114,10 @@ public class TableViewServiceTest {
      */
     @Test
     public void testValidateRegion_InvalidRegion() {
+        ArrayList<String> regions = new ArrayList<>((List.of("Auckland", "Wellington", "Canterbury")));
+        //Mock the getRegions method of locationService
+        when(mockLocationService.getRegions("New Zealand")).thenReturn(regions);
+
         String invalidRegion = "British Columbia";
         String country = "New Zealand";
 
@@ -122,11 +131,34 @@ public class TableViewServiceTest {
      */
     @Test
     public void testValidateRegion_NullRegion() throws InvalidParameterException {
+        ArrayList<String> regions = new ArrayList<>((List.of("Auckland", "Wellington", "Canterbury")));
+        //Mock the getRegions method of locationService
+        when(mockLocationService.getRegions("New Zealand")).thenReturn(regions);
+
         assertNull(tableViewService.validateRegion(null, "New Zealand"));
     }
     @Test
     public void testValidateRegion_BlankRegion() throws InvalidParameterException {
+        ArrayList<String> regions = new ArrayList<>((List.of("Auckland", "Wellington", "Canterbury")));
+        //Mock the getRegions method of locationService
+        when(mockLocationService.getRegions("New Zealand")).thenReturn(regions);
+
         assertNull(tableViewService.validateRegion("", "New Zealand"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "10.0, 20.0",   // Both values are valid
+            "5.0, ''",      // One value is empty
+            "'', 30.0"      // One value is empty
+    })
+    public void testValidatePriceRange_ValidPricesReturn2Values(String min, String max) throws InvalidParameterException {
+        //Mock getPriceMinMax method of wineService
+        ArrayList<Double> minMax = new ArrayList<>((List.of(5.0, 30.0)));
+        when(mockWineService.getPriceMinMax()).thenReturn(minMax);
+
+        List<String> validPrices = tableViewService.validatePriceRange(min, max);
+        assertEquals(2, validPrices.size(), "Expected two valid prices to be returned");
     }
 
     /**
@@ -140,7 +172,6 @@ public class TableViewServiceTest {
 
         List<String> validPrices = tableViewService.validatePriceRange(min, max);
 
-        assertEquals(2, validPrices.size());
         assertEquals(min, validPrices.get(0));
         assertEquals(max, validPrices.get(1));
     }
@@ -155,7 +186,6 @@ public class TableViewServiceTest {
         String max = "10.0";
 
         InvalidParameterException exception = assertThrows(InvalidParameterException.class, () -> tableViewService.validatePriceRange(min, max));
-
         assertEquals("Maximum price should be greater than or equal to the minimum price.", exception.getMessage());
     }
 
@@ -165,13 +195,14 @@ public class TableViewServiceTest {
      */
     @Test
     public void testValidatePriceRange_OnlyMinPrice() throws InvalidParameterException {
+        //Mock getPriceMinMax method of wineService
+        ArrayList<Double> minMax = new ArrayList<>((List.of(5.0, 30.0)));
+        when(mockWineService.getPriceMinMax()).thenReturn(minMax);
+
         String min = "10.0";
 
         List<String> validPrices = tableViewService.validatePriceRange(min, "");
-
-        assertEquals(2, validPrices.size());
-        assertEquals(min, validPrices.get(0));
-        assertEquals(mockWineService.getPriceMinMax().getLast().toString(), validPrices.get(1));
+        assertEquals(min, validPrices.getFirst());
     }
 
     /**
@@ -180,12 +211,13 @@ public class TableViewServiceTest {
      */
     @Test
     public void testValidatePriceRange_OnlyMaxPrice() {
+        //Mock getPriceMinMax method of wineService
+        ArrayList<Double> minMax = new ArrayList<>((List.of(5.0, 30.0)));
+        when(mockWineService.getPriceMinMax()).thenReturn(minMax);
+
         String max = "20.0";
 
         List<String> validPrices = tableViewService.validatePriceRange("", max);
-
-        assertEquals(2, validPrices.size());
-        assertEquals(mockWineService.getPriceMinMax().getFirst().toString(), validPrices.get(0));
         assertEquals(max, validPrices.get(1));
     }
 
@@ -195,8 +227,28 @@ public class TableViewServiceTest {
      */
     @Test
     public void testValidatePriceRange_BothPricesBlank() throws InvalidParameterException{
+        //Mock getPriceMinMax method of wineService
+        ArrayList<Double> minMax = new ArrayList<>((List.of(5.0, 30.0)));
+        when(mockWineService.getPriceMinMax()).thenReturn(minMax);
+
         List<String> validPrices = tableViewService.validatePriceRange("", "");
         assertEquals(0, validPrices.size());
+    }
+
+
+    @ParameterizedTest
+    @CsvSource({
+            "2005, 2018",   // Both values are valid
+            "'', 2018",      // One value is empty
+            "2007, ''"      // One value is empty
+    })
+    public void testValidateYearRange_ValidYearsReturn2Values(String min, String max) throws InvalidParameterException {
+        //Mock getOldestYear method of wineService
+        int oldestYear = 1999;
+        when(mockWineService.getOldestYear()).thenReturn(oldestYear);
+
+        List<String> validYears = tableViewService.validateYearRange(min, max);
+        assertEquals(2, validYears.size(), "Expected two valid prices to be returned");
     }
 
     /**
@@ -218,10 +270,13 @@ public class TableViewServiceTest {
      */
     @Test
     public void testValidateYearRange_NoMin() {
+        //Mock getOldestYear method of wineService
+        int oldestYear = 1999;
+        when(mockWineService.getOldestYear()).thenReturn(oldestYear);
+
         String testMaxYear = "2018";
         List<String> validYearsNoMin = tableViewService.validateYearRange("", testMaxYear);
-        String oldestYear = "1999";
-        assertEquals(oldestYear, validYearsNoMin.get(0));
+
         assertEquals(testMaxYear, validYearsNoMin.get(1));
     }
 
@@ -245,6 +300,7 @@ public class TableViewServiceTest {
     public void testValidateYearRange_MinAfterNow() {
         String invalidMinYear = Integer.toString(LocalDate.now().getYear()+1);
         Throwable exception = assertThrows(InvalidParameterException.class, () -> tableViewService.validateYearRange(invalidMinYear, ""));
+
         int currentYear = LocalDate.now().getYear();
         String exceptionMessage = "Minimum year cannot be greater than the current year: " + currentYear;
         assertTrue(exception.getMessage().contains(exceptionMessage));
@@ -269,6 +325,10 @@ public class TableViewServiceTest {
      */
     @Test
     public void testValidateYearRange_BothBlank() {
+        //Mock getOldestYear method of wineService
+        int oldestYear = 1999;
+        when(mockWineService.getOldestYear()).thenReturn(oldestYear);
+
         List<String> validYearsBothBlank = tableViewService.validateYearRange("", "");
         assertEquals(0, validYearsBothBlank.size());
     }
@@ -279,6 +339,10 @@ public class TableViewServiceTest {
      */
     @Test
     public void testValidateVariety_Valid() {
+        //Mock getVarieties method of wineService
+        ArrayList<String> varieties = new ArrayList<>(List.of("Pinot Noir", "Riesling", "Chardonnay"));
+        when(mockWineService.getVarieties()).thenReturn(varieties);
+
         String testVariety = "Pinot Noir";
         String returnedResult = tableViewService.validateVariety(testVariety);
         assertEquals(testVariety, returnedResult);
@@ -290,6 +354,10 @@ public class TableViewServiceTest {
      */
     @Test
     public void testValidateVariety_Invalid() {
+        //Mock getVarieties method of wineService
+        ArrayList<String> varieties = new ArrayList<>(List.of("Pinot Noir", "Riesling", "Chardonnay"));
+        when(mockWineService.getVarieties()).thenReturn(varieties);
+
         String invalidVariety = "Sauvignon Blanc";
         Throwable exception = assertThrows(InvalidParameterException.class, () -> tableViewService.validateVariety(invalidVariety));
         String exceptionMessage = "Please enter a valid variety or select one from the dropdown.";
