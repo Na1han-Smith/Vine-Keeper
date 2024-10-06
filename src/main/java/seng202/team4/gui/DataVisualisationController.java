@@ -111,7 +111,12 @@ public class DataVisualisationController implements Initializable, Originator, F
         // Get appropriate data from wines
         lineChart.getData().clear();
         Map<String, XYChart.Series<String, Number>> regionSeriesMap = new HashMap<>();
+        int wineCount = 0;
+        int maxWinesToPlot = 10000; // Maximum number of wines to plot
         for (Wine wine : mainPageController.getWines()) {
+            if (wineCount >= maxWinesToPlot) {
+                break; // Stop processing if the limit is reached
+            }
             if (!wine.getScores().isEmpty()) {
                 String region = wine.getRegion();
 
@@ -135,6 +140,7 @@ public class DataVisualisationController implements Initializable, Originator, F
                     series.getData().add(data);
                 }
             }
+            wineCount++;
         }
         // Plot data
         for (XYChart.Series<String, Number> series : regionSeriesMap.values()) {
@@ -151,15 +157,20 @@ public class DataVisualisationController implements Initializable, Originator, F
         scatterChart.getData().clear();
         XYChart.Series<String, Number> series = new XYChart.Series<>();
         series.setName("Wine Scores and Prices");
+        int wineCount = 0;
+        int maxWinesToPlot = 10000; // Maximum number of wines to plot
 
         // Populate the ScatterChart
         for (Wine wine : mainPageController.getWines()) {
+            if (wineCount >= maxWinesToPlot) {
+                break; // Stop processing if the limit is reached
+            }
             if (!wine.getScores().isEmpty()) {
                 String scoreLabel = String.valueOf(wine.getScores().get(0)); // Convert first score to String
                 double price = wine.getPrice();
                 // Create data point for ScatterChart
                 XYChart.Data<String, Number> data = new XYChart.Data<>(scoreLabel, price);
-                data.setNode(new Circle(3));
+                data.setNode(new Circle(1));
 
                 // Add click event to view the corresponding wine details
                 data.getNode().setOnMouseClicked(event -> {
@@ -168,11 +179,47 @@ public class DataVisualisationController implements Initializable, Originator, F
                 });
                 series.getData().add(data);
             }
+            wineCount++;
         }
+
         // Plot data
         scatterChart.getData().add(series);
+
+        // Zooming functionality
+        scatterChart.setOnScroll(event -> {
+            double zoomFactor = 1.1; // Zoom factor
+            if (event.getDeltaY() < 0) {
+                // Zoom out
+                scatterChart.setScaleX(scatterChart.getScaleX() / zoomFactor);
+                scatterChart.setScaleY(scatterChart.getScaleY() / zoomFactor);
+            } else {
+                // Zoom in
+                scatterChart.setScaleX(scatterChart.getScaleX() * zoomFactor);
+                scatterChart.setScaleY(scatterChart.getScaleY() * zoomFactor);
+            }
+            event.consume(); // Consume the event to prevent further handling
+        });
+
+        // Dragging functionality
+        final Delta dragDelta = new Delta(); // Delta object to store drag distance
+        scatterChart.setOnMousePressed(mouseEvent -> {
+            dragDelta.x = mouseEvent.getX();
+            dragDelta.y = mouseEvent.getY();
+        });
+        scatterChart.setOnMouseDragged(mouseEvent -> {
+            double offsetX = mouseEvent.getX() - dragDelta.x;
+            double offsetY = mouseEvent.getY() - dragDelta.y;
+            scatterChart.setTranslateX(scatterChart.getTranslateX() + offsetX);
+            scatterChart.setTranslateY(scatterChart.getTranslateY() + offsetY);
+            dragDelta.x = mouseEvent.getX(); // Update delta for next drag
+            dragDelta.y = mouseEvent.getY();
+        });
     }
 
+    // Helper class to store the delta for dragging
+    private static class Delta {
+        double x, y;
+    }
 
     /**
      * Gets appropriate data from wines from mainPageController
