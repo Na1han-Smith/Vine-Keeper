@@ -25,6 +25,9 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 
 public class MappingController implements Originator, Initializable {
@@ -64,20 +67,35 @@ public class MappingController implements Originator, Initializable {
             }
         });
         initMap();
-        log.info("Beginning heatmap dataLoad");
         loadHeatMapData();
-        log.info("Finished heatmap dataLoad");
 
     }
 
-    private void loadHeatMapData(){
+    private void loadHeatMapData() {
         List<String> regions = locationService.getRegions("New Zealand");
-        for (int i = 0; i < regions.size(); i++){
-            Position position = mappingService.queryAddress(regions.get(i));
-            int winesInRegion = wineService.getNumWinesFromRegion(regions.get(i));
-            HeatMapMarker point = new HeatMapMarker(position.getLatitude() + 0.001*i, position.getLongitude() -0.001*i, winesInRegion * 7);
-            heatMapData.add(point);
+        int totalRegions = regions.size();
+        int numThreads = 10;
+        int regionsPerThread = (int) Math.ceil((double) totalRegions / numThreads);
+
+        ExecutorService executorService = Executors.newFixedThreadPool(numThreads);
+
+        // Assign each thread its own chunk of the region list
+        for (int i = 0; i < numThreads; i++) {
+            int start = i * regionsPerThread;
+            int end = Math.min(start + regionsPerThread, totalRegions);
+
+            // Submit a task for each thread
+            executorService.submit(() -> {
+                for (int j = start; j < end; j++) {
+                    Position position = mappingService.queryAddress(regions.get(j));
+                    int winesInRegion = wineService.getNumWinesFromRegion(regions.get(j));
+                    HeatMapMarker point = new HeatMapMarker(position.getLatitude(), position.getLongitude(), winesInRegion * 7);
+                    heatMapData.add(point);
+                }
+            });
         }
+
+        executorService.shutdown();
     }
 
     private void displayWineries(){
