@@ -95,7 +95,7 @@ public class TableViewController implements Initializable, Originator, Filters {
     private  ObservableList<Wine> wines;
     private int totalWinesPages;
     private int currentPage;
-    private double pageSize;
+    private double pageSize = 14.0;
     private int startIndex;
     private int endIndex;
 
@@ -119,14 +119,12 @@ public class TableViewController implements Initializable, Originator, Filters {
         sortByDropdown.setItems(sortByOptions);
         filterService.addPriceFormatters();
         filterService.setFilteredLists();
-        pageSize = 14.0;
 
         wines = FXCollections.observableArrayList();
 
         searchButton.setDefaultButton(true);
         setupColumns();
         filterService.checkFilters();
-        //currentPageText.setVisible(false);
     }
 
     /**
@@ -208,7 +206,7 @@ public class TableViewController implements Initializable, Originator, Filters {
 
     @Override
     public void saveState(){
-        History.addMemento(new HomePageMemento(filterService.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, List.of(startIndex, endIndex)));
+        History.addMemento(new HomePageMemento(filterService.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex));
     }
 
     @Override
@@ -216,9 +214,7 @@ public class TableViewController implements Initializable, Originator, Filters {
         HomePageMemento homePageMemento = (HomePageMemento) memento;
         List<String> parameters = homePageMemento.getSearchParameters();
         wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
-        //mainPageController.setWines(wines);
-        startIndex = homePageMemento.getPageBuffers().getFirst();
-        //endIndex = homePageMemento.getPageBuffers().getLast();
+        startIndex = homePageMemento.getStartIndex();
         totalWinesPages = (int) Math.ceil(wines.size()/pageSize);
         updateFinalPageText(totalWinesPages);
         setupRows();
@@ -234,71 +230,7 @@ public class TableViewController implements Initializable, Originator, Filters {
         searchField.positionCaret(searchField.getText().length());
     }
 
-    /**
-     * Adds the text formatters to the price fields to
-     * only allow no input or standard price format eg 1.12, 1 and 1.
-     */
-    private void addPriceFormatters() {
-        // Create a filter that only allows digits and a single decimal point
-        UnaryOperator<TextFormatter.Change> priceFilter = change -> {
-            String newText = change.getControlNewText();
-            // Regular expression allows digits, optional decimal point, and up to two decimal places
-            if (newText.matches("|\\d+(\\.\\d{0,2})?|\\.\\d{1,2}")) {
-                return change; // Accept input if it matches the pattern
-            }
-            return null; // Reject invalid input
-        };
-        // Create text formatters using the price filter
-        TextFormatter<String> priceMinTextFormatter = new TextFormatter<>(priceFilter);
-        TextFormatter<String> priceMaxTextFormatter = new TextFormatter<>(priceFilter);
-        // Set the text formatters to the respective text fields
-        priceMinField.setTextFormatter(priceMinTextFormatter);
-        priceMaxField.setTextFormatter(priceMaxTextFormatter);
-    }
 
-    /**
-     * Sets the filtered lists for the editable dropdowns
-     */
-    public void setFilteredLists() {
-        ArrayList<String> databseCountries = locationService.getCountries();
-        ArrayList<String> countries = new ArrayList<>();
-        countries.add("Any Country");
-        Collections.sort(databseCountries);
-        countries.addAll(databseCountries);
-        ObservableList<String> countriesList = FXCollections.observableArrayList(countries);
-        FilteredList<String> filteredCountries = new FilteredList<String>(countriesList);
-        countryDropdown.getEditor().textProperty().addListener(new InputFilterController(countryDropdown, filteredCountries));
-        countryDropdown.setItems(filteredCountries);
-        countryDropdown.setOnAction(event -> {
-            try {
-                tableViewService.validateCountry(countryDropdown.getValue());
-                regionDropdown.setDisable(false);
-            } catch (InvalidParameterException e) {
-                regionDropdown.setDisable(true);
-            }
-            ObservableList<String> regions = FXCollections.observableArrayList(locationService.getRegions(countryDropdown.getEditor().getText()));
-            Collections.sort(regions);
-            FilteredList<String> filteredRegions = new FilteredList<String>(regions);
-            regionDropdown.getEditor().textProperty().addListener(new InputFilterController(regionDropdown, filteredRegions));
-            regionDropdown.setItems(filteredRegions);
-        });
-        ObservableList<String> wineVarieties = FXCollections.observableArrayList(wineService.getVarieties());
-        Collections.sort(wineVarieties);
-        FilteredList<String> filteredVarieties = new FilteredList<String>(wineVarieties);
-        varietyDropdown.getEditor().textProperty().addListener(new InputFilterController(varietyDropdown, filteredVarieties));
-        varietyDropdown.setItems(filteredVarieties);
-
-        ObservableList<String> years = FXCollections.observableArrayList(wineService.getVintageRange());
-
-        FilteredList<String> filteredYearMax = new FilteredList<String>(years);
-        yearMaxDropdown.getEditor().textProperty().addListener(new InputFilterController(yearMaxDropdown, filteredYearMax));
-        yearMaxDropdown.setItems(filteredYearMax);
-
-        FilteredList<String> filteredYearMin = new FilteredList<String>(years);
-        yearMinDropdown.getEditor().textProperty().addListener(new InputFilterController(yearMinDropdown, filteredYearMin));
-        yearMinDropdown.setItems(filteredYearMin);
-
-    }
     /**
      * Configures filtered lists for editable dropdowns and sets up action events for updates.
      */
@@ -317,8 +249,6 @@ public class TableViewController implements Initializable, Originator, Filters {
             return row;
         });
         updateNavigationState();
-        System.out.println(endIndex);
-        System.out.println(wines.size() - 1);
         updateCurrentPageText();
         List<Wine> sublist = wines.subList(startIndex, endIndex);
         ObservableList<Wine> observableSublist = FXCollections.observableArrayList(sublist);
@@ -430,7 +360,6 @@ public class TableViewController implements Initializable, Originator, Filters {
     }
 
     public void onStartPressed(ActionEvent actionEvent) {
-        //currentPage = 1;
         startIndex = 0;
         setupRows();
     }
@@ -442,7 +371,6 @@ public class TableViewController implements Initializable, Originator, Filters {
      * @param actionEvent The action event triggered by the user pressing the "Get Previous" button.
      */
     public void onGetPreviousPressed(ActionEvent actionEvent) {
-        //currentPage -= 1;
         startIndex -= pageSize;
         setupRows();
     }
@@ -454,14 +382,12 @@ public class TableViewController implements Initializable, Originator, Filters {
      * @param actionEvent The action event triggered by the user pressing the "Get Next" button.
      */
     public void onGetNextPressed(ActionEvent actionEvent) {
-        //currentPage += 1;
         startIndex += pageSize;
         setupRows();
     }
 
     public void onEndPressed(ActionEvent actionEvent) {
-        //currentPage = totalWinesPages;
-        startIndex = (int) (wines.size() - (pageSize + 1));
+        startIndex = (int) (wines.size() - (wines.size() % (pageSize)));
         setupRows();
     }
 
@@ -494,38 +420,13 @@ public class TableViewController implements Initializable, Originator, Filters {
             wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
             mainPageController.setWines(wines);
             startIndex = 0;
-            //currentPage = 1;
-            //updateCurrentPageText();
-            setupRows();
-
 
             totalWinesPages = (int) Math.ceil(wines.size()/pageSize);
             updateFinalPageText(totalWinesPages);
-            startButton.setDisable(true);
-            getPreviousButton.setDisable(true);
-            /*checkLastBatch();*/
+            setupRows();
         } catch (InvalidParameterException e) {
             log.error("Error occurred when searching", e);
         }
-    }
-
-    /**
-     * If the table displays the last batch, method disables get next button,
-     * and enables it if there are more pages to view.
-     */
-    public void checkLastBatch() {
-        batchNumber += 1;
-        List<String> parameters = filterService.collateParameters();
-        if (!wineService.getBatch(parameters).isEmpty()) {
-            getNextButton.setDisable(false);
-            endButton.setDisable(false);
-            batchNumber -= 1;
-            return;  // Another page is available to view
-        } else {
-            getNextButton.setDisable(true);
-            endButton.setDisable(true);
-        }
-        batchNumber -= 1;
     }
 
     /**
