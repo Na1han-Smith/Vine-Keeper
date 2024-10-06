@@ -30,7 +30,7 @@ public class WineDAO implements DAOInterface<Wine>{
     @Override
     public List<Wine> getBatch(List<String> parameters) {
         List<String> searchWords = getSearchWords(parameters);
-        String query = getQuery(parameters, searchWords);
+        String query = getQuery(parameters, searchWords, false);
         List<Wine> wines;
         // Prepare and execute query statement for search bar parameters
         try (Connection conn = manager.connect();
@@ -38,6 +38,7 @@ public class WineDAO implements DAOInterface<Wine>{
             conn.setAutoCommit(false);
 
             ResultSet rs = stmt.executeQuery();
+
 
             wines = getWinesFromResultSet(rs);
             return wines;
@@ -147,14 +148,21 @@ public class WineDAO implements DAOInterface<Wine>{
      * @param parameters A list of String words entered by user in the search bar.
      * @return string of SQL query which will search each attribute of table for each word in search string.
      */
+
     @NotNull
-    private String getQuery(List<String> parameters, List<String> searchWords) {
+    private String getQuery(List<String> parameters, List<String> searchWords, boolean isCountQuery) {
         List<String> fields = new ArrayList<>(
                 Arrays.asList("name", "variety", "vintage", "price", "country", "region", "winery", "description", "award", "score", "tname"));
 
+        String query;
         // Adding WHERE condition allows us to add statements accordingly
-        String query = """
-                SELECT * FROM WineTable 
+        if (isCountQuery) {
+            query = "SELECT COUNT(*)";
+        } else {
+            query = "SELECT *";
+        }
+        query += """
+                 FROM WineTable 
                 INNER JOIN Location ON WineTable.LocID = Location.LocID 
                 LEFT JOIN WineAwards ON WineTable.id = WineAwards.Wine_ID 
                 LEFT JOIN JudgedBy ON WineTable.id = JudgedBy.WineID 
@@ -226,7 +234,6 @@ public class WineDAO implements DAOInterface<Wine>{
         } else {
             offset = 0;
         }
-        query += " LIMIT " + limitAmount + " OFFSET " + offset;
         return query;
     }
 

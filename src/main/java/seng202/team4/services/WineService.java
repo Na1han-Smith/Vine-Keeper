@@ -84,6 +84,7 @@ public class WineService {
 
     public int getLastID() { return wineDAO.getLastID(); }
 
+
     public boolean isDuplicate(Wine wine) {
         List<String> parameters = new ArrayList<String>();
         parameters.add("0");

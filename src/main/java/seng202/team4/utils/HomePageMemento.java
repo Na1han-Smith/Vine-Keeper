@@ -11,11 +11,13 @@ public class HomePageMemento implements Memento {
     private final List<String> searchParameters;
     private final String fxmlPath;
     private final Class<TableViewController> controller;
+    private final int startIndex;
 
-    public HomePageMemento(List<String> searchParameters, String fxmlPath, Class<TableViewController> controller) {
+    public HomePageMemento(List<String> searchParameters, String fxmlPath, Class<TableViewController> controller, int startIndex) {
         this.searchParameters = searchParameters;
         this.fxmlPath = fxmlPath;
         this.controller = controller;
+        this.startIndex = startIndex;
     }
 
     public List<String> getSearchParameters() {
@@ -28,5 +30,8 @@ public class HomePageMemento implements Memento {
     @Override
     public Class<TableViewController> getController() {
         return controller;
+    }
+    public int getStartIndex() {
+        return startIndex;
     }
 }
