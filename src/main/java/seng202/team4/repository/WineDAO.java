@@ -49,25 +49,6 @@ public class WineDAO implements DAOInterface<Wine>{
         return null;
     }
 
-    public int getTotalWines(List<String> parameters) {
-        List<String> searchWords = getSearchWords(parameters);
-        String query = getCountQuery(parameters, searchWords);
-        // Prepare and execute query statement for search bar parameters
-        try (Connection conn = manager.connect();
-             PreparedStatement stmt = conn.prepareStatement(query)) {
-            conn.setAutoCommit(false);
-
-            ResultSet rs = stmt.executeQuery();
-            if (rs.next()) {
-                return (int) Math.ceil((double)rs.getInt(1) / limitAmount);
-            }
-
-        } catch (SQLException e) {
-            log.error("Error occurred while counting wines", e);
-        }
-        return 0;
-    }
-
     /**
      *
      * @param rs ResultSet containing results of the query called from getBatch()
@@ -167,88 +148,6 @@ public class WineDAO implements DAOInterface<Wine>{
      * @param parameters A list of String words entered by user in the search bar.
      * @return string of SQL query which will search each attribute of table for each word in search string.
      */
-
-    @NotNull
-    private String getCountQuery(List<String> parameters, List<String> searchWords) {
-        List<String> fields = new ArrayList<>(
-                Arrays.asList("name", "variety", "vintage", "price", "country", "region", "winery", "description", "award", "score", "tname"));
-
-        // Adding WHERE condition allows us to add statements accordingly
-        String query = """
-                SELECT COUNT(*) FROM WineTable 
-                INNER JOIN Location ON WineTable.LocID = Location.LocID 
-                LEFT JOIN WineAwards ON WineTable.id = WineAwards.Wine_ID 
-                LEFT JOIN JudgedBy ON WineTable.id = JudgedBy.WineID 
-                LEFT JOIN Taster ON JudgedBy.Taster_ID = Taster.Taster_ID
-                LEFT JOIN TastingNote ON WineTable.id = TastingNote.Wine_ID 
-                WHERE 1+1
-                 """; // Left join allows us to include wines that may not have any awards
-
-        // Add filters (country, region, variety, yearMin, yearMax, priceMin, priceMax) to query
-        String filters = ""; // Always true condition to append an AND in front of
-
-        if (parameters.get(2) != null) {
-            filters += " AND (country LIKE '%" + parameters.get(2) + "%')";
-        }
-        if (parameters.get(3) != null) {
-            filters += " AND (region LIKE '%" + parameters.get(3) + "%')";
-        }
-        if (parameters.get(4) != null) {
-            filters += " AND (variety LIKE '%" + parameters.get(4) + "%')";
-        }
-        if (parameters.get(5) != null) {
-            filters += " AND (vintage >= " + parameters.get(5) + ")";
-        }
-        if (parameters.get(6) != null) {
-            filters += " AND (vintage <= " + parameters.get(6) + ")";
-        }
-        if (parameters.get(7) != null) {
-            filters += " AND (price >= " + parameters.get(7) + ")";
-        }
-        if (parameters.get(8) != null) {
-            filters += " AND (price <= " + parameters.get(8) + ")";
-        }
-
-        // If filters have been added, add them to the query string
-        if (!Objects.equals(filters, "")) {
-            query += filters;
-        }
-        if (parameters.get(1) != null) {
-            query += " AND "; // Prepare to add search bar input to query string
-        }
-
-        // Add words entered in search bar to the query string
-        boolean firstField = true;
-        boolean newCategory = false;
-        for (String searchWord : searchWords) {
-            // Search each field for the search criteria
-            if (firstField) {
-                query += "(";
-            }
-            for (String field : fields) {
-                if (!firstField && !newCategory) {
-                    query += " OR ";
-                } else if (newCategory) {
-                    query += " AND (";
-                }
-                firstField = false;
-                newCategory = false;
-                query += field + " LIKE ";
-                query += "'%";
-                query += searchWord;
-                query += "%'";
-            }
-            query += ")";
-            newCategory = true;
-        }
-        int offset;
-        if (parameters.get(0) != null) {
-            offset = limitAmount * Integer.parseInt(parameters.get(0));
-        } else {
-            offset = 0;
-        }
-        return query;
-    }
 
     @NotNull
     private String getQuery(List<String> parameters, List<String> searchWords, boolean isCountQuery) {
