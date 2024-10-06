@@ -104,7 +104,11 @@ public class IndividualWineController implements Originator {
             descriptionText.setText("No description");
             descriptionText.setAlignment(Pos.TOP_LEFT);
         }
-        priceLabel.setText("$" + String.format("%.2f", wine.getPrice()));
+        if (wine.getPrice() == 0) {
+            priceLabel.setText("");
+        } else {
+            priceLabel.setText("$" + String.format("%.2f", wine.getPrice()));
+        }
 
         List<String> awards = wine.getAwards();
         StringJoiner awardsText = new StringJoiner(", ");

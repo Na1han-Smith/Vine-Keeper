@@ -23,11 +23,11 @@ import java.util.*;
 
 public class AddEntryController {
     @FXML
+    private Label headerLabel;
+    @FXML
     private TextField wineryTextField;
     @FXML
     private TextField wineNameTextField;
-    @FXML
-    private Label headerLabel;
     @FXML
     private ComboBox countryMenuButton;
     @FXML
@@ -72,6 +72,8 @@ public class AddEntryController {
     private TextField taster5TextField;
     @FXML
     private Label submitResultLabel;
+    @FXML
+    private Button vinekeeperButton;
     private List<TextField> scores;
     private List<TextField> tasters;
     private List<TextField> awards;
@@ -317,7 +319,7 @@ public class AddEntryController {
                         mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
                     }
                 } else {
-                    submitResultLabel.setText("Wine entry already exists. Please enter a unique wine.");
+                    submitResultLabel.setText("A wine entry with the same name, variety, vintage, winery and country exists. Please enter a unique wine.");
                 }
             }
         }
@@ -456,4 +458,5 @@ public class AddEntryController {
     private void regionClicked() {
         regionMenuButton.setStyle("");
     }
+
 }
