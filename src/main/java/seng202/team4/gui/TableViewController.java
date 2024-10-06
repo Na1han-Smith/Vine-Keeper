@@ -146,49 +146,62 @@ public class TableViewController implements Initializable, Originator, Filters {
         mainPageController.setWines(wines);
     }
 
+    @Override
     public ComboBox<String> getCountryDropdown() {
         return countryDropdown;
     }
 
+    @Override
     public ComboBox<String> getRegionDropdown() {
         return regionDropdown;
     }
 
+    @Override
     public void setRegionDisabled(boolean state) {
         regionDropdown.setDisable(state);
     }
 
+    @Override
     public ComboBox<String> getVarietyDropdown() {
         return varietyDropdown;
     }
 
+    @Override
     public ComboBox<String> getYearMinDropdown() {
         return yearMinDropdown;
     }
 
+    @Override
     public ComboBox<String> getYearMaxDropdown() {
         return yearMaxDropdown;
     }
 
+    @Override
     public TextField getPriceMinField() {
         return priceMinField;
     }
 
+    @Override
     public TextField getPriceMaxField() {
         return priceMaxField;
     }
 
+    @Override
     public void setIsNewSearch(boolean state) {
         this.isNewSearch = state;
     }
+
+    @Override
     public Label getErrorLabel() {
         return errorLabel;
     }
 
+    @Override
     public void setErrorLabelVisibility(boolean state) {
         errorLabel.setVisible(state);
     }
 
+    @Override
     public int getBatchNumber() {
         return batchNumber;
     }
@@ -220,40 +233,13 @@ public class TableViewController implements Initializable, Originator, Filters {
         if (!Objects.equals(parameters.get(1), null)) {
             searchField.setText(parameters.get(1));
         }
-        if (!Objects.equals(parameters.get(2), "null")){
-            countryDropdown.setValue(parameters.get(2));
-        }
-        if (!Objects.equals(parameters.get(3), "null")){
-            regionDropdown.setValue(parameters.get(3));
-        }
-        if (!Objects.equals(parameters.get(4), "null")){
-            varietyDropdown.setValue(parameters.get(4));
-        }
-        if (!Objects.equals(parameters.get(5), "null")){
-            yearMinDropdown.setValue(parameters.get(5));
-        }
-        if (!Objects.equals(parameters.get(6), "null")){
-            yearMaxDropdown.setValue(parameters.get(6));
-        }
-        if (!Objects.equals(parameters.get(7), "null")) {
-            priceMinField.setText(parameters.get(7));
-        }
-        if (!Objects.equals(parameters.get(8), "null")) {
-            priceMaxField.setText(parameters.get(8));
-        }
+        filterService.restoreFilters(parameters);
         if (!Objects.equals(parameters.get(9), "null")) {
             sortByDropdown.setValue(parameters.get(9));
-        }
-        try {
-            tableViewService.validateCountry(countryDropdown.getValue());
-            regionDropdown.setDisable(countryDropdown.getValue() == null);
-        } catch (InvalidParameterException e) {
-            regionDropdown.setDisable(true);
         }
         searchField.requestFocus();
         searchField.positionCaret(searchField.getText().length());
     }
-
 
     /**
      * Configures filtered lists for editable dropdowns and sets up action events for updates.
@@ -336,16 +322,19 @@ public class TableViewController implements Initializable, Originator, Filters {
         saveState();
         mainPageController.launchAddEntryPage(-1);
     }
+
     @FXML
     public void onUploadSourcePressed() {
         // Not implemented for deliverable 2.
     }
+
     @FXML
     public void onResetFilters(ActionEvent actionEvent) {
         filterService.resetFilters();
         countryDropdown.setValue(null);
         regionDropdown.setDisable(true);
     }
+
     /**
      * Handles the action event when the "Search" button is pressed.
      * calls the execute search button.
@@ -476,6 +465,7 @@ public class TableViewController implements Initializable, Originator, Filters {
      * Gets the filter/search parameters and then calls getBatch
      * Call this method after a filter has been applied to update the table view
      */
+    @Override
     public void executeSearch() {
         try {
             List<String> parameters = filterService.collateParameters();
@@ -532,7 +522,6 @@ public class TableViewController implements Initializable, Originator, Filters {
         }
         batchNumber -= 1;
     }
-
 
     /**
      * method called by button 'Visualise', and launches the graph tab

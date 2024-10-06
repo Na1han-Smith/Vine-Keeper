@@ -16,15 +16,15 @@ import java.util.function.UnaryOperator;
 
 public class FilterService {
 
-    private Filters filters;  // set to either TableViewController or DataVisualisationController instance
-    private TableViewService tableViewService;
-    private LocationService locationService;
-    private WineService wineService;
+    private final Filters filters;  // set to either TableViewController or DataVisualisationController instance
+    private final TableViewService tableViewService;
+    private final LocationService locationService;
+    private final WineService wineService;
 
 
     /**
      * Constructor for FilterService for setting up service instances
-     * @param controller The controller that uses FilterService, which must implement the Filters interface
+     * @param controller The controller that uses FilterService, which must implement the Filters
      */
     public FilterService(Filters controller) {
         this.filters = controller;
@@ -40,9 +40,10 @@ public class FilterService {
      * In the form [batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
      * @throws InvalidParameterException If validation fails.
      */
-    public List<String> collateParameters() throws InvalidParameterException{
+    public List<String> collateParameters() throws InvalidParameterException {
         filters.setErrorLabelVisibility(false);
-        List<String> parameters = new ArrayList<String>();
+        int expectedLength = 10;
+        List<String> parameters = new ArrayList<>(Collections.nCopies(expectedLength, null));
         Object country = filters.getCountryDropdown().getValue();
         Object region = filters.getRegionDropdown().getValue();
         Object variety = filters.getVarietyDropdown().getValue();
@@ -55,17 +56,17 @@ public class FilterService {
         String validVariety;
         List<String> yearRange;
         List<String> priceRange;
+
         try {
-            parameters.add(String.valueOf(filters.getBatchNumber()));
+            // Index 0: batch number
+            parameters.set(0, String.valueOf(filters.getBatchNumber()));
             if (filters instanceof TableViewController) {
                 Object sortOption = ((TableViewController) filters).getSortByDropdown().getValue();
                 if (sortOption != null && !Objects.equals(sortOption.toString(), "None")) {
-                    parameters.add(sortOption.toString());
+                    parameters.set(9, sortOption.toString());  // Index 9: sorting
                 }
                 if (!((TableViewController) filters).getSearchField().getText().isBlank()) {
-                    parameters.add(((TableViewController) filters).getSearchField().getText());
-                } else {
-                    parameters.add(null);
+                    parameters.set(1, ((TableViewController) filters).getSearchField().getText());  // Index 1: search field
                 }
             }
             if (country == "Any Country") {
@@ -83,23 +84,53 @@ public class FilterService {
             filters.getErrorLabel().setText(e.getMessage());
             throw new InvalidParameterException(e.getMessage());
         }
-        parameters.add(validCountry);
-        parameters.add(validRegion);
-        parameters.add(validVariety);
+        parameters.set(2, validCountry);  // Index 2: Country
+        parameters.set(3, validRegion);   // Index 3: Region
+        parameters.add(4, validVariety);  // Index 4: Variety
         if (!yearRange.isEmpty()) {
-            parameters.addAll(yearRange);
-        } else {
-            parameters.add(null);
-            parameters.add(null);
+            parameters.set(5, yearRange.get(0));  // Index 5: Min Vintage
+            if (yearRange.size() > 1) {
+                parameters.set(6, yearRange.get(1));  // Index 6: Max Vintage
+            }
         }
         if (!priceRange.isEmpty()) {
-            parameters.addAll(priceRange);
-        } else {
-            parameters.add(null);
-            parameters.add(null);
+            parameters.set(7, priceRange.get(0));  // Index 7: Min Price
+            if (priceRange.size() > 1) {
+                parameters.set(8, priceRange.get(1));  // Index 8: Max Price
+            }
         }
         return parameters;
     }
+
+    public void restoreFilters(List<String> parameters) {
+    if (!Objects.equals(parameters.get(2), "null")){
+        filters.getCountryDropdown().setValue(parameters.get(2));
+    }
+    if (!Objects.equals(parameters.get(3), "null")){
+        filters.getRegionDropdown().setValue(parameters.get(3));
+    }
+    if (!Objects.equals(parameters.get(4), "null")){
+        filters.getVarietyDropdown().setValue(parameters.get(4));
+    }
+    if (!Objects.equals(parameters.get(5), "null")){
+        filters.getYearMinDropdown().setValue(parameters.get(5));
+    }
+    if (!Objects.equals(parameters.get(6), "null")){
+        filters.getYearMaxDropdown().setValue(parameters.get(6));
+    }
+    if (!Objects.equals(parameters.get(7), "null")) {
+        filters.getPriceMinField().setText(parameters.get(7));
+    }
+    if (!Objects.equals(parameters.get(8), "null")) {
+        filters.getPriceMaxField().setText(parameters.get(8));
+    }
+    try {
+        tableViewService.validateCountry(filters.getCountryDropdown().getValue());
+        filters.getRegionDropdown().setDisable(filters.getCountryDropdown().getValue() == null);
+    } catch (InvalidParameterException e) {
+        filters.setRegionDisabled(true);
+    }
+}
 
     /**
      * Adds the text formatters to the price fields to
