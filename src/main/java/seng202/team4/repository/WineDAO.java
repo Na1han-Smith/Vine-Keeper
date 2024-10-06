@@ -706,6 +706,26 @@ public class WineDAO implements DAOInterface<Wine>{
             return 1; // Return 1 for error
         }
     }
+    public int getNumWinesFromRegion(String region){
+        int numWines = 0;
+        String selectStatement = "SELECT COUNT(*) AS num_wines " +
+                "FROM WineTable " +
+                "WHERE WineTable.LocID in (SELECT LocID FROM Location WHERE Region=?)";
+        PreparedStatement pstmt;
+
+        try (Connection conn = manager.connect()) {
+            pstmt = conn.prepareStatement(selectStatement);
+            pstmt.setString(1, region);
+            ResultSet rs = pstmt.executeQuery();
+            while (rs.next()) {
+                numWines = rs.getInt("num_wines");
+            }
+        } catch (SQLException e) {
+            log.error("Error occurred while retrieving regions " + e);
+        }
+        return numWines;
+    }
+
 
     /**
      * Retrieves a list of unique attributes from the `WineTable` based on the specified parameter.

@@ -1,8 +1,8 @@
 package seng202.team4.models;
 
 public class Position {
-    private double latitude;
-    private double longitude;
+    protected double latitude;
+    protected double longitude;
 
     public Position(double latitude, double longitude) {
         this.latitude = latitude;
@@ -15,5 +15,13 @@ public class Position {
 
     public double getLongitude() {
         return longitude;
+    }
+
+    @Override
+    public String toString() {
+        return "Position{" +
+                "latitude=" + latitude +
+                ", longitude=" + longitude +
+                '}';
     }
 }

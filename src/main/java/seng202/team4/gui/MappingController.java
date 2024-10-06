@@ -11,12 +11,18 @@ import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import seng202.team4.models.HeatMapMarker;
+import seng202.team4.models.Position;
 import seng202.team4.models.Winery;
+import seng202.team4.services.LocationService;
+import seng202.team4.services.MappingService;
+import seng202.team4.services.WineService;
 import seng202.team4.services.WineryService;
 import seng202.team4.utils.Memento;
 import seng202.team4.utils.Originator;
 
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -33,25 +39,59 @@ public class MappingController implements Originator, Initializable {
     private JSObject javaScriptConnector;
     private static final Logger log = LogManager.getLogger(MappingController.class);
     private WineryService wineryService;
+    private WineService wineService;
+    private LocationService locationService;
+    private MappingService mappingService;
     private List<Winery> wineries;
+    List<HeatMapMarker> heatMapData = new ArrayList<>();
 
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         wineryService = new WineryService();
+        wineService = new WineService();
+        mappingService = new MappingService();
+        locationService = new LocationService();
         wineries = wineryService.getWineries(List.of("New Zealand"));
         wineryRadioButton.setToggleGroup(mapOptions);
         heatmapRadioButton.setToggleGroup(mapOptions);
         mapOptions.selectedToggleProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == wineryRadioButton){
-                for (Winery winery : wineries){
-                    javaScriptConnector.call("addMarker", winery.getName(), winery.getLatitude(), winery.getLongitude());
-                }
+                displayWineries();
             } else {
-                javaScriptConnector.call("removeAllMarkers");
+                javaScriptConnector.call("addHeatMapLayer");
+                displayHeatMap();
             }
         });
         initMap();
+        log.info("Beginning heatmap dataLoad");
+        loadHeatMapData();
+        log.info("Finished heatmap dataLoad");
+
+    }
+
+    private void loadHeatMapData(){
+        List<String> regions = locationService.getRegions("New Zealand");
+        for (int i = 0; i < regions.size(); i++){
+            Position position = mappingService.queryAddress(regions.get(i));
+            int winesInRegion = wineService.getNumWinesFromRegion(regions.get(i));
+            HeatMapMarker point = new HeatMapMarker(position.getLatitude() + 0.001*i, position.getLongitude() -0.001*i, winesInRegion * 7);
+            heatMapData.add(point);
+        }
+    }
+
+    private void displayWineries(){
+        for (Winery winery : wineries){
+            javaScriptConnector.call("addWineryMarker", winery.getName(), winery.getLatitude(), winery.getLongitude());
+        }
+    }
+
+    private void displayHeatMap(){
+        javaScriptConnector.call("removeAllMarkers");
+        for (int i = 0; i < heatMapData.size(); i++) {
+            HeatMapMarker currentMarker = heatMapData.get(i);
+            javaScriptConnector.call("addHeatMapMarker",currentMarker.getLatitude(), currentMarker.getLongitude(), currentMarker.getIntensity());
+        }
     }
 
     private void initMap() {
@@ -68,7 +108,6 @@ public class MappingController implements Originator, Initializable {
                     if (newState == Worker.State.SUCCEEDED) {
                         // get a reference to the js object that has a reference to the js methods we need to use in java
                         javaScriptConnector = (JSObject) webEngine.executeScript("jsConnector");
-                        // call the javascript function to initialise the map
                         javaScriptConnector.call("initMap");
                     } else {
                         log.warn("error loading javascript");

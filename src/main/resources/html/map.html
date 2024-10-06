@@ -25,11 +25,13 @@
 <script>
     let map;
     let markersLayer;
-    let markers = [];
+    let heat;
     let jsConnector = {
         initMap: initMap,
-        addMarker: addMarker,
-        removeAllMarkers: removeAllMarkers
+        addWineryMarker: addWineryMarker,
+        removeAllMarkers: removeAllMarkers,
+        addHeatMapMarker: addHeatMapMarker,
+        addHeatMapLayer: addHeatMapLayer
     };
     function initMap() {
         var mapOptions = {
@@ -41,31 +43,26 @@
         new L.TileLayer('https://tile.csse.canterbury.ac.nz/hot/{z}/{x}/{y}.png', { // UCs tilemap server
             attribution: '© OpenStreetMap contributors<br>Served by University of Canterbury'
         }).addTo(map)
-
-        loadHeatMap()
     }
 
-    function loadHeatMap(data){
-        var heat = L.heatLayer([
-            [-44, 171, 0.6], // lat, lng, intensity
-            [-34, 171, 1000],
-                [-44, 171, 0.7],
-                [-44, 171, 0.7],
-                [-44, 171, 0.7],
-                [-44, 171, 0.7]]
-            , {radius: 25}).addTo(map);
+    function addHeatMapLayer(){
+        heat = L.heatLayer([]
+            , {radius: 50}).addTo(map);
     }
 
-    function addMarker(title, lat, lng) {
-        var m = new L.Marker([lat, lng])
+    function addHeatMapMarker(lat, lng, intensity){
+        const hm = new L.LatLng(lat, lng, intensity);
+        heat.addLatLng(hm)
+    }
+
+    function addWineryMarker(title, lat, lng) {
+        const m = new L.Marker([lat, lng]);
         m.bindPopup(title).openPopup()
         m.addTo(markersLayer)
-        markers.push(m)
     }
 
     function removeAllMarkers() {
         markersLayer.clearLayers();
-        markers = [];
     }
 
 </script>

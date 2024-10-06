@@ -83,6 +83,9 @@ public class WineService {
     public List<Wine> getNotedWines() { return wineDAO.getNotedWines(); }
 
     public int getLastID() { return wineDAO.getLastID(); }
+    public int getNumWinesFromRegion(String region){
+        return wineDAO.getNumWinesFromRegion(region);
+    }
 
     public boolean isDuplicate(Wine wine) {
         List<String> parameters = new ArrayList<String>();
