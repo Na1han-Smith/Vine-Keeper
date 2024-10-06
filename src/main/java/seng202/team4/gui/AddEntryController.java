@@ -303,17 +303,25 @@ public class AddEntryController {
         if (!error) {
             if (this.wine != null) {
                 Wine updatedEntry = updateWine();
-                if (wineService.update(this.wineID, updatedEntry) == 0) {
-                    log.info("entry successfully updated");
-                    History.getLastMemento();
-                    mainPageController.setWine(updatedEntry);
-                    mainPageController.resetMainPage();
-                    mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
+                System.out.println(updatedEntry);
+                System.out.println(this.wine);
+                if (!wineService.isDuplicate(updatedEntry) || updatedEntry.equals(this.wine)) {
+                    if (wineService.update(this.wineID, updatedEntry) == 0) {
+                        log.info("entry successfully updated");
+                        History.getLastMemento();
+                        mainPageController.setWine(updatedEntry);
+                        mainPageController.resetMainPage();
+                        mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
+                    }
+                } else {
+                    submitResultLabel.setText("A wine entry with the same name, variety, vintage, winery and country exists. Please enter a unique wine.");
                 }
             } else {
                 Wine newEntry = createWine();
                 if (!wineService.isDuplicate(newEntry)) {
                     if (wineService.add(newEntry)) {
+                        log.info("entry successfully created");
+                        History.getLastMemento();
                         mainPageController.setWine(newEntry);
                         mainPageController.resetMainPage();
                         mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
