@@ -138,7 +138,7 @@ public class TableViewController implements Initializable, Originator {
     }
     @Override
     public void saveState(){
-        History.addMemento(new HomePageMemento(collateParameters(),"/fxml/table_view.fxml", TableViewController.class, List.of(startIndex, endIndex)));
+        History.addMemento(new HomePageMemento(collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex));
     }
 
     @Override
@@ -147,7 +147,7 @@ public class TableViewController implements Initializable, Originator {
         List<String> parameters = homePageMemento.getSearchParameters();
         wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
         //mainPageController.setWines(wines);
-        startIndex = homePageMemento.getPageBuffers().getFirst();
+        startIndex = homePageMemento.getStartIndex();
         //endIndex = homePageMemento.getPageBuffers().getLast();
         totalWinesPages = (int) Math.ceil(wines.size()/pageSize);
         updateFinalPageText(totalWinesPages);
