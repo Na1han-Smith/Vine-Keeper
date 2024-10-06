@@ -6,9 +6,6 @@
 <?import javafx.scene.chart.LineChart?>
 <?import javafx.scene.chart.NumberAxis?>
 <?import javafx.scene.chart.ScatterChart?>
-<?import javafx.scene.control.CheckBox?>
-<?import javafx.scene.control.MenuButton?>
-<?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.layout.AnchorPane?>
@@ -30,30 +27,6 @@
                <RowConstraints maxHeight="326.0" minHeight="10.0" prefHeight="326.0" vgrow="SOMETIMES" />
                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
             </rowConstraints>
-            <MenuButton mnemonicParsing="false" text="Graph Settings" GridPane.rowIndex="1" GridPane.valignment="TOP">
-               <items>
-                  <MenuItem mnemonicParsing="false" text="Action 1" />
-                  <MenuItem mnemonicParsing="false" text="Action 2" />
-               </items>
-               <GridPane.margin>
-                  <Insets left="30.0" top="25.0" />
-               </GridPane.margin>
-            </MenuButton>
-            <CheckBox mnemonicParsing="false" text="Legend" GridPane.rowIndex="1" GridPane.valignment="TOP">
-               <GridPane.margin>
-                  <Insets left="40.0" top="140.0" />
-               </GridPane.margin>
-            </CheckBox>
-            <CheckBox mnemonicParsing="false" text="Gridlines" GridPane.rowIndex="1" GridPane.valignment="TOP">
-               <GridPane.margin>
-                  <Insets left="40.0" top="105.0" />
-               </GridPane.margin>
-            </CheckBox>
-            <CheckBox mnemonicParsing="false" text="Show labels" GridPane.rowIndex="1" GridPane.valignment="TOP">
-               <GridPane.margin>
-                  <Insets left="40.0" top="70.0" />
-               </GridPane.margin>
-            </CheckBox>
          </GridPane>
       </left>
       <center>

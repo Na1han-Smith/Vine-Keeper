@@ -2,6 +2,7 @@ package seng202.team4.gui;
 
 import javafx.fxml.FXML;
 import javafx.scene.chart.*;
+import javafx.scene.control.ComboBox;
 import javafx.scene.shape.Circle;
 import seng202.team4.models.Wine;
 import seng202.team4.utils.History;
@@ -30,7 +31,7 @@ public class DataVisualisationController implements Originator {
      */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
-        initializeLineChart();
+        //initializeLineChart();
         initializeScatterChart();
         //initializeBarChart();
     }
