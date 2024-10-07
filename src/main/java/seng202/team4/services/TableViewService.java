@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Service class for handling validation related to country, region, variety, year and price range.
@@ -36,10 +37,10 @@ public class TableViewService {
      * @throws InvalidParameterException if the country is invalid
      */
     public String validateCountry(Object country) throws InvalidParameterException {
-        if (country == "Any Country") {
-            return null;
-        }
         if (country != null && !country.toString().isBlank()) {
+            if (Objects.equals(country.toString(), "Any Country")) {
+                return null;
+            }
             if (locationService.getCountries().contains(country.toString())) {
                 return country.toString();
             } else {
@@ -60,10 +61,10 @@ public class TableViewService {
      * @throws InvalidParameterException if the region is invalid
      */
     public String validateRegion(Object region, String country) throws InvalidParameterException {
-        if (region == "Any Region") {
-            return null;
-        }
         if (region != null && !region.toString().isBlank()) {
+            if (Objects.equals(region.toString(), "Any Region")) {
+                return null;
+            }
             if (locationService.getRegions(country).contains(region.toString())) {
                 return region.toString();
             } else {

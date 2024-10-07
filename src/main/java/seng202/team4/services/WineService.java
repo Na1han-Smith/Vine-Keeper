@@ -87,6 +87,7 @@ public class WineService {
         return wineDAO.getNumWinesFromRegion(region);
     }
 
+
     public boolean isDuplicate(Wine wine) {
         List<String> parameters = new ArrayList<String>();
         parameters.add("0");

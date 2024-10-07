@@ -23,19 +23,19 @@ import java.util.*;
 
 public class AddEntryController {
     @FXML
+    private Label headerLabel;
+    @FXML
     private TextField wineryTextField;
     @FXML
     private TextField wineNameTextField;
     @FXML
-    private Label headerLabel;
+    private ComboBox<String> countryMenuButton;
     @FXML
-    private ComboBox countryMenuButton;
+    private ComboBox<String> regionMenuButton;
     @FXML
-    private ComboBox regionMenuButton;
+    private ComboBox<String> vintageComboBox;
     @FXML
-    private ComboBox vintageComboBox;
-    @FXML
-    private ComboBox varietyComboBox;
+    private ComboBox<String> varietyComboBox;
     @FXML
     private TextField priceTextField;
     @FXML
@@ -72,6 +72,10 @@ public class AddEntryController {
     private TextField taster5TextField;
     @FXML
     private Label submitResultLabel;
+    @FXML
+    private Button vinekeeperButton;
+    @FXML
+    private Button backButton;
     private List<TextField> scores;
     private List<TextField> tasters;
     private List<TextField> awards;
@@ -180,7 +184,7 @@ public class AddEntryController {
         regionMenuButton.setItems(filteredRegions);
         regionMenuButton.setValue(wine.getRegion());
         regionMenuButton.setDisable(false);
-        vintageComboBox.setValue(wine.getVintage());
+        vintageComboBox.setValue(Integer.toString(wine.getVintage()));
         varietyComboBox.setValue(wine.getVariety());
         double price = wine.getPrice();
         if (price > 0) {
@@ -231,7 +235,21 @@ public class AddEntryController {
             mainPageController.resetMainPage();
             mainPageController.restorePage();
         }
+    }
 
+    /**
+     * Handles the action event to stop the Add Entry process and return to the main table view.
+     * This method resets the main page and then displays the table view.*
+     */
+    @FXML
+    private void onBackClicked() {
+        Alert backAlert = new Alert(Alert.AlertType.CONFIRMATION);
+        backAlert.setContentText("Are you sure you want to go back? Your current progress will be lost.");
+        Optional<ButtonType> result = backAlert.showAndWait();
+        if (result.get() == ButtonType.OK) {
+            mainPageController.resetMainPage();
+            mainPageController.restorePage();
+        }
     }
 
     /**
@@ -301,23 +319,31 @@ public class AddEntryController {
         if (!error) {
             if (this.wine != null) {
                 Wine updatedEntry = updateWine();
-                if (wineService.update(this.wineID, updatedEntry) == 0) {
-                    log.info("entry successfully updated");
-                    History.getLastMemento();
-                    mainPageController.setWine(updatedEntry);
-                    mainPageController.resetMainPage();
-                    mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
+                System.out.println(updatedEntry);
+                System.out.println(this.wine);
+                if (!wineService.isDuplicate(updatedEntry) || updatedEntry.equals(this.wine)) {
+                    if (wineService.update(this.wineID, updatedEntry) == 0) {
+                        log.info("entry successfully updated");
+                        History.getLastMemento();
+                        mainPageController.setWine(updatedEntry);
+                        mainPageController.resetMainPage();
+                        mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
+                    }
+                } else {
+                    submitResultLabel.setText("A wine entry with the same name, variety, vintage, winery and country exists. Please enter a unique wine.");
                 }
             } else {
                 Wine newEntry = createWine();
                 if (!wineService.isDuplicate(newEntry)) {
                     if (wineService.add(newEntry)) {
+                        log.info("entry successfully created");
+                        History.getLastMemento();
                         mainPageController.setWine(newEntry);
                         mainPageController.resetMainPage();
                         mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
                     }
                 } else {
-                    submitResultLabel.setText("Wine entry already exists. Please enter a unique wine.");
+                    submitResultLabel.setText("A wine entry with the same name, variety, vintage, winery and country exists. Please enter a unique wine.");
                 }
             }
         }
@@ -456,4 +482,5 @@ public class AddEntryController {
     private void regionClicked() {
         regionMenuButton.setStyle("");
     }
+
 }

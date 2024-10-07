@@ -138,6 +138,19 @@ public class Wine {
         return scores;
     }
 
+    public Integer getAverageScores() {
+        if (scores.size() != 0) {
+            int sum = 0;
+            for (int score : scores) {
+                sum += score;
+            }
+            return sum = sum / scores.size();
+
+        } else {
+            return 0;
+        }
+    }
+
     public void setScores(List<Integer> score) {
         this.scores = score;
     }
