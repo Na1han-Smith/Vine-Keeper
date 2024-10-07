@@ -251,11 +251,18 @@ public class TableViewController implements Initializable, Originator, Filters {
             });
             return row;
         });
+
         updateNavigationState();
         updateCurrentPageText();
+
         if (sorted) {
             sortBy(sortByDropdown.getValue());
         }
+        if (wines.isEmpty()) {
+            mainTableView.setItems(FXCollections.observableArrayList());
+            return;
+        }
+
         List<Wine> sublist = wines.subList(startIndex, endIndex);
         ObservableList<Wine> observableSublist = FXCollections.observableArrayList(sublist);
         mainTableView.setItems(observableSublist);

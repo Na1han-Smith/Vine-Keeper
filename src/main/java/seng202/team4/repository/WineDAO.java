@@ -32,13 +32,15 @@ public class WineDAO implements DAOInterface<Wine>{
         List<String> searchWords = getSearchWords(parameters);
         String query = getQuery(parameters, searchWords, false);
         List<Wine> wines;
+
         // Prepare and execute query statement for search bar parameters
         try (Connection conn = manager.connect();
             PreparedStatement stmt = conn.prepareStatement(query)) {
             conn.setAutoCommit(false);
 
-            ResultSet rs = stmt.executeQuery();
+            setPreparedStatementParameters(stmt, parameters, searchWords);
 
+            ResultSet rs = stmt.executeQuery();
 
             wines = getWinesFromResultSet(rs);
             return wines;
@@ -47,6 +49,41 @@ public class WineDAO implements DAOInterface<Wine>{
             log.error("Error occurred while searching", e);
         }
         return null;
+    }
+
+
+    private void setPreparedStatementParameters(PreparedStatement stmt, List<String> parameters, List<String> searchWords) throws SQLException {
+        int paramIndex = 1;
+
+        // Set country, region, variety, etc. parameters
+        if (parameters.get(1) != null) {
+            stmt.setString(paramIndex++, "%" + parameters.get(1) + "%");
+        }
+        if (parameters.get(2) != null) {
+            stmt.setString(paramIndex++, "%" + parameters.get(2) + "%");
+        }
+        if (parameters.get(3) != null) {
+            stmt.setString(paramIndex++, "%" + parameters.get(3) + "%");
+        }
+        if (parameters.get(4) != null) {
+            stmt.setInt(paramIndex++, Integer.parseInt(parameters.get(4)));
+        }
+        if (parameters.get(5) != null) {
+            stmt.setInt(paramIndex++, Integer.parseInt(parameters.get(5)));
+        }
+        if (parameters.get(6) != null) {
+            stmt.setDouble(paramIndex++, Double.parseDouble(parameters.get(6)));
+        }
+        if (parameters.get(7) != null) {
+            stmt.setDouble(paramIndex++, Double.parseDouble(parameters.get(7)));
+        }
+
+        // Set search words for each field in the search bar input
+        if (parameters.get(0) != null) {
+            for (String searchWord : searchWords) {
+                stmt.setString(paramIndex++, "%" + searchWord + "%");
+            }
+        }
     }
 
     /**
@@ -135,7 +172,7 @@ public class WineDAO implements DAOInterface<Wine>{
      * @return List of space-separated words from the search bar, to be used by getBatch() to search database.
      */
     private List<String> getSearchWords(List<String> parameters) {
-        String searchText = parameters.get(1);
+        String searchText = parameters.get(0);
         List<String> searchWords = List.of();
         if (searchText != null) {
             searchWords = List.of(searchText.split("\\s+")); // Regex splits by whitespace
@@ -172,67 +209,39 @@ public class WineDAO implements DAOInterface<Wine>{
                  """; // Left join allows us to include wines that may not have any awards
 
         // Add filters (country, region, variety, yearMin, yearMax, priceMin, priceMax) to query
-        String filters = ""; // Always true condition to append an AND in front of
-
+        if (parameters.get(1) != null) {
+            query += " AND country LIKE ?";
+        }
         if (parameters.get(2) != null) {
-            filters += " AND (country LIKE '%" + parameters.get(2) + "%')";
+            query += " AND region LIKE ?";
         }
         if (parameters.get(3) != null) {
-            filters += " AND (region LIKE '%" + parameters.get(3) + "%')";
+            query += " AND variety LIKE ?";
         }
         if (parameters.get(4) != null) {
-            filters += " AND (variety LIKE '%" + parameters.get(4) + "%')";
+            query += " AND vintage >= ?";
         }
         if (parameters.get(5) != null) {
-            filters += " AND (vintage >= " + parameters.get(5) + ")";
+            query += " AND vintage <= ?";
         }
         if (parameters.get(6) != null) {
-            filters += " AND (vintage <= " + parameters.get(6) + ")";
+            query += " AND price >= ?";
         }
         if (parameters.get(7) != null) {
-            filters += " AND (price >= " + parameters.get(7) + ")";
+            query += " AND price <= ?";
         }
-        if (parameters.get(8) != null) {
-            filters += " AND (price <= " + parameters.get(8) + ")";
-        }
+        if (parameters.get(0) != null) {
+            query += " AND ("; // Prepare to add search bar input to query string
+            boolean firstField = true;
 
-        // If filters have been added, add them to the query string
-        if (!Objects.equals(filters, "")) {
-            query += filters;
-        }
-        if (parameters.get(1) != null) {
-            query += " AND "; // Prepare to add search bar input to query string
-        }
-
-        // Add words entered in search bar to the query string
-        boolean firstField = true;
-        boolean newCategory = false;
-        for (String searchWord : searchWords) {
-            // Search each field for the search criteria
-            if (firstField) {
-                query += "(";
-            }
             for (String field : fields) {
-                if (!firstField && !newCategory) {
+                if (!firstField) {
                     query += " OR ";
-                } else if (newCategory) {
-                    query += " AND (";
                 }
+                query += field + " LIKE ?";
                 firstField = false;
-                newCategory = false;
-                query += field + " LIKE ";
-                query += "'%";
-                query += searchWord;
-                query += "%'";
             }
             query += ")";
-            newCategory = true;
-        }
-        int offset;
-        if (parameters.get(0) != null) {
-            offset = limitAmount * Integer.parseInt(parameters.get(0));
-        } else {
-            offset = 0;
         }
         return query;
     }
