@@ -184,7 +184,7 @@ public class AddEntryController {
         regionMenuButton.setItems(filteredRegions);
         regionMenuButton.setValue(wine.getRegion());
         regionMenuButton.setDisable(false);
-        vintageComboBox.setValue(wine.getVintage());
+        vintageComboBox.setValue(Integer.toString(wine.getVintage()));
         varietyComboBox.setValue(wine.getVariety());
         double price = wine.getPrice();
         if (price > 0) {
