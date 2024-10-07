@@ -29,13 +29,13 @@ public class AddEntryController {
     @FXML
     private TextField wineNameTextField;
     @FXML
-    private ComboBox countryMenuButton;
+    private ComboBox<String> countryMenuButton;
     @FXML
-    private ComboBox regionMenuButton;
+    private ComboBox<String> regionMenuButton;
     @FXML
-    private ComboBox vintageComboBox;
+    private ComboBox<String> vintageComboBox;
     @FXML
-    private ComboBox varietyComboBox;
+    private ComboBox<String> varietyComboBox;
     @FXML
     private TextField priceTextField;
     @FXML
