@@ -4,10 +4,7 @@ import com.sun.javafx.webkit.WebConsoleListener;
 import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.Button;
-import javafx.scene.control.RadioButton;
-import javafx.scene.control.TextField;
-import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.*;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
@@ -20,13 +17,13 @@ import seng202.team4.services.LocationService;
 import seng202.team4.services.MappingService;
 import seng202.team4.services.WineService;
 import seng202.team4.services.WineryService;
+import seng202.team4.utils.JavaScriptBridge;
 import seng202.team4.utils.Memento;
 import seng202.team4.utils.Originator;
 
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 import java.util.ResourceBundle;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -35,6 +32,8 @@ import java.util.concurrent.Executors;
 public class MappingController implements Originator, Initializable {
     public TextField wineryNameTextField;
     public Button addWineryButton;
+    public Label latitudeLabel;
+    public Label longitudeLabel;
     @FXML
     private RadioButton heatmapRadioButton;
     @FXML
@@ -49,6 +48,7 @@ public class MappingController implements Originator, Initializable {
     private WineService wineService;
     private LocationService locationService;
     private MappingService mappingService;
+    private JavaScriptBridge javaScriptBridge;
     private List<Winery> wineries;
     private double selectedLat;
     private double selectedLong;
@@ -61,6 +61,7 @@ public class MappingController implements Originator, Initializable {
         wineService = new WineService();
         mappingService = new MappingService();
         locationService = new LocationService();
+        javaScriptBridge = new JavaScriptBridge(this);
         wineries = wineryService.getWineries(List.of("New Zealand"));
         wineryRadioButton.setToggleGroup(mapOptions);
         heatmapRadioButton.setToggleGroup(mapOptions);
@@ -75,10 +76,35 @@ public class MappingController implements Originator, Initializable {
         loadHeatMapData();
     }
 
+    private void initMap() {
+        webEngine = mapWebView.getEngine();
+        webEngine.setJavaScriptEnabled(true);
+        webEngine.load(getClass().getResource("/html/map.html").toExternalForm());
+        // Forwards console.log() output from any javascript to info log
+        WebConsoleListener.setDefaultListener((view, message, lineNumber, sourceId) ->
+                System.out.printf("Map WebView console log line: %d, message : %s%n", lineNumber, message));
+
+        webEngine.getLoadWorker().stateProperty().addListener(
+                (ov, oldState, newState) -> {
+                    // if javascript loads successfully
+                    if (newState == Worker.State.SUCCEEDED) {
+                        JSObject window = (JSObject) webEngine.executeScript("window");
+                        window.setMember("javaScriptBridge", javaScriptBridge);
+                        // get a reference to the js object that has a reference to the js methods we need to use in java
+                        javaScriptConnector = (JSObject) webEngine.executeScript("jsConnector");
+                        javaScriptConnector.call("initMap");
+                        javaScriptConnector.call("addHeatMapLayer");
+                        wineryRadioButton.setSelected(true);
+                    } else {
+                        log.warn("error loading javascript");
+                    }
+                });
+    }
+
     private void loadHeatMapData() {
         List<String> regions = locationService.getRegions("New Zealand");
         int totalRegions = regions.size();
-        int numThreads = 17;
+        int numThreads = 10;
         int regionsPerThread = (int) Math.ceil((double) totalRegions / numThreads);
 
         ExecutorService executorService = Executors.newFixedThreadPool(numThreads);
@@ -88,9 +114,7 @@ public class MappingController implements Originator, Initializable {
             int start = i * regionsPerThread;
             int end = Math.min(start + regionsPerThread, totalRegions);
 
-            // Submit a task for each thread
             executorService.submit(() -> {
-                Random rand = new Random();
                 for (int j = start; j < end; j++) {
                     Position position = mappingService.queryAddress(regions.get(j));
                     int winesInRegion = wineService.getNumWinesFromRegion(regions.get(j));
@@ -121,37 +145,28 @@ public class MappingController implements Originator, Initializable {
         }
     }
 
-    private void initMap() {
-        webEngine = mapWebView.getEngine();
-        webEngine.setJavaScriptEnabled(true);
-        webEngine.load(getClass().getResource("/html/map.html").toExternalForm());
-        // Forwards console.log() output from any javascript to info log
-        WebConsoleListener.setDefaultListener((view, message, lineNumber, sourceId) ->
-                System.out.printf("Map WebView console log line: %d, message : %s%n", lineNumber, message));
-
-        webEngine.getLoadWorker().stateProperty().addListener(
-                (ov, oldState, newState) -> {
-                    // if javascript loads successfully
-                    if (newState == Worker.State.SUCCEEDED) {
-                        // get a reference to the js object that has a reference to the js methods we need to use in java
-                        javaScriptConnector = (JSObject) webEngine.executeScript("jsConnector");
-                        javaScriptConnector.call("initMap");
-                        javaScriptConnector.call("addHeatMapLayer");
-                        wineryRadioButton.setSelected(true);
-                    } else {
-                        log.warn("error loading javascript");
-                    }
-                });
-    }
 
     @FXML
     public void onAddWineryPressed() {
         String wineryName  = wineryNameTextField.getText();
         javaScriptConnector.call("addWineryMarker", wineryName, selectedLat, selectedLong);
 
+        wineryService.add(new Winery(wineryName, "New Zealand", selectedLat, selectedLong));
+        wineries = wineryService.getWineries(List.of("New Zealand"));
+
 
     }
 
+    public void setSelectedLat(double selectedLat) {
+        this.selectedLat = selectedLat;
+        latitudeLabel.setText(String.valueOf(selectedLat));
+
+    }
+
+    public void setSelectedLong(double selectedLong) {
+        this.selectedLong = selectedLong;
+        longitudeLabel.setText(String.valueOf(selectedLong));
+    }
 
     @Override
     public void saveState() {

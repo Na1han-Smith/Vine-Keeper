@@ -25,4 +25,7 @@ public class WineryService {
     public List<Winery> getWineries(List<String> parameters){
         return wineryDAO.getBatch(parameters);
     }
+    public boolean add(Winery entry){
+        return wineryDAO.add(entry);
+    }
 }

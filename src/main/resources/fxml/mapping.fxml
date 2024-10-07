@@ -49,9 +49,9 @@
                <Font size="15.0" />
             </font>
          </Text>
-         <Label layoutX="126.0" layoutY="106.0" prefHeight="17.0" prefWidth="241.0" text="click on map to get a latitude" />
+         <Label fx:id="latitudeLabel" layoutX="126.0" layoutY="106.0" prefHeight="17.0" prefWidth="241.0" text="click on map to get a latitude" />
          <TextField fx:id="wineryNameTextField" layoutX="123.0" layoutY="21.0" prefHeight="26.0" prefWidth="233.0" />
-         <Label layoutX="127.0" layoutY="126.0" prefHeight="17.0" prefWidth="241.0" text="click on map to get a longitude" />
+         <Label fx:id="longitudeLabel" layoutX="127.0" layoutY="126.0" prefHeight="17.0" prefWidth="241.0" text="click on map to get a longitude" />
          <Button fx:id="addWineryButton" layoutX="12.0" layoutY="160.0" mnemonicParsing="false" onAction="#onAddWineryPressed" prefHeight="35.0" prefWidth="142.0" text="Submit Winery">
             <font>
                <Font size="17.0" />
