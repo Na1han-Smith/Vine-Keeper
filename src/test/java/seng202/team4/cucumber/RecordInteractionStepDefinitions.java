@@ -11,18 +11,16 @@ import seng202.team4.services.WineService;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.Assert.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class RecordInteractionStepDefinitions {
+    static DatabaseManager databaseManager = DatabaseManager.getInstance(true);
     static WineDAO wineDAO = new WineDAO();
     static WineService wineService = new WineService();
-    static DatabaseManager databaseManager = DatabaseManager.getInstance(true);
+
     Wine entry;
-    List<Wine> entries;
     int updated;
-    boolean deleted;
 
     @Given("The user is interacting with a record")
     public void userIsOnMainPage() {
@@ -43,7 +41,7 @@ public class RecordInteractionStepDefinitions {
 
     @Then("The new wine is added to the database") // AT_9
     public void newWineIsAdded() {
-        boolean match = false;
+        boolean match;
         match = entry.equals(wineService.getOne(50));
         assertTrue(match);
     }
