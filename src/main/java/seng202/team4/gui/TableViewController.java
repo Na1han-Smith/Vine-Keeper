@@ -101,6 +101,7 @@ public class TableViewController implements Initializable, Originator, Filters {
     private double pageSize = 14.0;
     private int startIndex;
     private int endIndex;
+    private boolean sorted = false;
 
     /**
      * Initializes the controller class. This method is called automatically after the FXML file has been loaded.
@@ -253,6 +254,9 @@ public class TableViewController implements Initializable, Originator, Filters {
         });
         updateNavigationState();
         updateCurrentPageText();
+        if (sorted) {
+            sortBy(sortByDropdown.getValue());
+        }
         List<Wine> sublist = wines.subList(startIndex, endIndex);
         ObservableList<Wine> observableSublist = FXCollections.observableArrayList(sublist);
         mainTableView.setItems(observableSublist);
@@ -324,6 +328,8 @@ public class TableViewController implements Initializable, Originator, Filters {
 
     @FXML
     public void onResetFilters(ActionEvent actionEvent) {
+        sorted = false;
+        sortByDropdown.setValue("None");
         filterService.resetFilters();
         countryDropdown.setValue(null);
         regionDropdown.setDisable(true);
@@ -344,11 +350,47 @@ public class TableViewController implements Initializable, Originator, Filters {
      * @param actionEvent Event when user changes value of sortByDropdown
      */
     public void onSortBySelected(ActionEvent actionEvent) {
-        String sortByValue = (String) sortByDropdown.getValue();
+        sorted = true;
+        setupRows();
+    }
 
+    public void onStartPressed(ActionEvent actionEvent) {
+        startIndex = 0;
+        setupRows();
+    }
+
+    /**
+     * Handles the action event when the "Get Previous" button is pressed.
+     * This method increments the batch number and updates the state of the "Get Previous" button based on the new
+     * batch number. Then calls the execute search method.
+     * @param actionEvent The action event triggered by the user pressing the "Get Previous" button.
+     */
+    public void onGetPreviousPressed(ActionEvent actionEvent) {
+        startIndex -= pageSize;
+        setupRows();
+    }
+
+    /**
+     * Handles the action event when the "Get Next" button is pressed.
+     * This method increments the batch number and updates the state of the "Get Previous" button based on the new
+     * batch number. Then calls the execute search method.
+     * @param actionEvent The action event triggered by the user pressing the "Get Next" button.
+     */
+    public void onGetNextPressed(ActionEvent actionEvent) {
+        startIndex += pageSize;
+        setupRows();
+    }
+
+    public void onEndPressed(ActionEvent actionEvent) {
+        startIndex = (int) (wines.size() - (wines.size() % (pageSize)));
+        setupRows();
+    }
+
+    private void sortBy(String sortByValue) {
         switch(sortByValue) {
             case "None":
                 wines.sort(Comparator.comparing(Wine::getId));
+                sorted = false;
                 break;
 
             case "Vintage (Low to High)":
@@ -416,41 +458,7 @@ public class TableViewController implements Initializable, Originator, Filters {
                 wines.sort(Comparator.comparing(wine -> wine.getScores().stream().max(Integer::compare).orElse(0), Comparator.reverseOrder()));
                 break;
         }
-        setupRows();
     }
-
-    public void onStartPressed(ActionEvent actionEvent) {
-        startIndex = 0;
-        setupRows();
-    }
-
-    /**
-     * Handles the action event when the "Get Previous" button is pressed.
-     * This method increments the batch number and updates the state of the "Get Previous" button based on the new
-     * batch number. Then calls the execute search method.
-     * @param actionEvent The action event triggered by the user pressing the "Get Previous" button.
-     */
-    public void onGetPreviousPressed(ActionEvent actionEvent) {
-        startIndex -= pageSize;
-        setupRows();
-    }
-
-    /**
-     * Handles the action event when the "Get Next" button is pressed.
-     * This method increments the batch number and updates the state of the "Get Previous" button based on the new
-     * batch number. Then calls the execute search method.
-     * @param actionEvent The action event triggered by the user pressing the "Get Next" button.
-     */
-    public void onGetNextPressed(ActionEvent actionEvent) {
-        startIndex += pageSize;
-        setupRows();
-    }
-
-    public void onEndPressed(ActionEvent actionEvent) {
-        startIndex = (int) (wines.size() - (wines.size() % (pageSize)));
-        setupRows();
-    }
-
     private void updateNavigationState() {
         endIndex = (int) Math.min(startIndex + pageSize, wines.size()-1);
 
