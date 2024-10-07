@@ -155,7 +155,7 @@
          <AnchorPane layoutX="10.0" layoutY="10.0" prefHeight="200.0" prefWidth="200.0" GridPane.columnIndex="2" GridPane.rowIndex="6">
             <children>
                <Arc fx:id="pieBack5" fill="WHITE" length="360.0" radiusX="11.0" radiusY="11.0" startAngle="90.0" stroke="BLACK" strokeType="INSIDE" type="ROUND" visible="false" />
-               <Arc fx:id="scorePie5" fill="#e6cdc4" length="270.0" radiusX="11.0" radiusY="11.0" stroke="BLACK" strokeType="INSIDE" type="ROUND" visible="false" />
+               <Arc fx:id="scorePie5" fill="#e6cdc4" length="270.0" radiusX="11.0" radiusY="11.0" startAngle="90.0" stroke="BLACK" strokeType="INSIDE" type="ROUND" visible="false" />
             </children>
             <GridPane.margin>
                <Insets top="15.0" />

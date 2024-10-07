@@ -68,7 +68,7 @@
                 <ComboBox fx:id="vintageComboBox" editable="true" onAction="#vintageClicked" prefHeight="25.0" prefWidth="262.0" promptText="Year Wine was Produced (YYYY)" GridPane.columnIndex="2" GridPane.rowIndex="6" />
                 <ComboBox fx:id="varietyComboBox" editable="true" onAction="#varietyClicked" prefHeight="25.0" prefWidth="253.0" promptText="Variety of Wine" GridPane.columnIndex="2" GridPane.rowIndex="7" />
                 <TextField fx:id="priceTextField" onAction="#priceClicked" promptText="0.00" GridPane.columnIndex="2" GridPane.rowIndex="8" />
-                <TextArea fx:id="descriptionTextArea" onKeyPressed="#descriptionClicked" prefHeight="148.0" prefWidth="246.0" promptText="Description of Product" GridPane.columnIndex="2" GridPane.rowIndex="9" />
+                <TextArea fx:id="descriptionTextArea" onKeyPressed="#descriptionClicked" prefHeight="148.0" prefWidth="246.0" promptText="Description of Product" wrapText="true" GridPane.columnIndex="2" GridPane.rowIndex="9" />
                 <Label prefHeight="16.0" prefWidth="246.0" text="Rows Marked WIth * Are Required" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="1">
                     <font>
                         <Font size="8.0" />
