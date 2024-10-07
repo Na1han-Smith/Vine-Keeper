@@ -7,10 +7,16 @@ import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Arc;
+import javafx.scene.shape.ArcType;
+import javafx.scene.shape.Ellipse;
+import javafx.scene.shape.StrokeType;
 import seng202.team4.models.Wine;
 import seng202.team4.services.WineService;
 import seng202.team4.utils.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.StringJoiner;
@@ -46,7 +52,28 @@ public class IndividualWineController implements Originator {
     private Button tastingNotesButton;
     @FXML
     private Label wineName;
+    @FXML
     private MainPageController mainPageController;
+    @FXML
+    private Arc scorePie1;
+    @FXML
+    private Arc scorePie2;
+    @FXML
+    private Arc scorePie3;
+    @FXML
+    private Arc scorePie4;
+    @FXML
+    private Arc scorePie5;
+    @FXML
+    private Arc pieBack1;
+    @FXML
+    private Arc pieBack2;
+    @FXML
+    private Arc pieBack3;
+    @FXML
+    private Arc pieBack4;
+    @FXML
+    private Arc pieBack5;
     private Wine wine;
     private WineService wineService;
 
@@ -122,8 +149,14 @@ public class IndividualWineController implements Originator {
 
         List <Integer> scores =  wine.getScores();
         List<String> tasters = wine.getTasters();
+        List<Arc> scorePies = new ArrayList<>(List.of(scorePie1, scorePie2, scorePie3, scorePie4, scorePie5));
+        List<Arc> pieBacks = new ArrayList<>(List.of(pieBack1, pieBack2, pieBack3, pieBack4, pieBack5));
         for (int i = 0; i < scores.size(); i++) {
             createScoreTasterLabels(String.valueOf(scores.get(i)), tasters.get(i), i);
+            scorePies.get(i).setLength(360.0f * ((double) scores.get(i) /100));
+            scorePies.get(i).setType(ArcType.ROUND);
+            scorePies.get(i).setVisible(true);
+            pieBacks.get(i).setVisible(true);
         }
 
         tastingNotesLabel.setText(wine.getNote());

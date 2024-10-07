@@ -11,6 +11,7 @@
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.shape.Arc?>
 <?import javafx.scene.text.Font?>
 
 <AnchorPane prefHeight="510.0" prefWidth="1200.0" style="-fx-background-color: WHITE;" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.IndividualWineController">
@@ -100,11 +101,13 @@
       </Label>
       <GridPane fx:id="scoreTasterGrid" prefHeight="372.0" prefWidth="359.0" GridPane.columnIndex="2" GridPane.rowIndex="1" GridPane.rowSpan="3">
          <columnConstraints>
-            <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-            <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+            <ColumnConstraints hgrow="SOMETIMES" maxWidth="206.0" minWidth="10.0" prefWidth="205.0" />
+            <ColumnConstraints hgrow="SOMETIMES" maxWidth="146.0" minWidth="10.0" prefWidth="146.0" />
+            <ColumnConstraints hgrow="SOMETIMES" maxWidth="96.0" minWidth="10.0" prefWidth="34.0" />
          </columnConstraints>
          <rowConstraints>
             <RowConstraints maxHeight="102.0" minHeight="10.0" prefHeight="101.0" vgrow="SOMETIMES" />
+            <RowConstraints maxHeight="86.0" minHeight="0.0" prefHeight="0.0" vgrow="SOMETIMES" />
             <RowConstraints maxHeight="86.0" minHeight="0.0" prefHeight="0.0" vgrow="SOMETIMES" />
             <RowConstraints maxHeight="86.0" minHeight="0.0" prefHeight="0.0" vgrow="SOMETIMES" />
             <RowConstraints maxHeight="165.0" minHeight="0.0" prefHeight="0.0" vgrow="SOMETIMES" />
@@ -113,6 +116,51 @@
             <RowConstraints maxHeight="210.0" minHeight="0.0" prefHeight="0.0" vgrow="SOMETIMES" />
             <RowConstraints maxHeight="210.0" minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
          </rowConstraints>
+         <AnchorPane prefHeight="200.0" prefWidth="200.0" GridPane.columnIndex="2" GridPane.rowIndex="2">
+            <children>
+               <Arc fx:id="pieBack1" fill="WHITE" length="360.0" radiusX="11.0" radiusY="11.0" startAngle="90.0" stroke="BLACK" strokeType="INSIDE" type="ROUND" visible="false" />
+               <Arc fx:id="scorePie1" fill="#e6cdc4" length="270.0" radiusX="11.0" radiusY="11.0" startAngle="90.0" stroke="BLACK" strokeType="INSIDE" type="ROUND" visible="false" />
+            </children>
+            <GridPane.margin>
+               <Insets top="15.0" />
+            </GridPane.margin>
+         </AnchorPane>
+         <AnchorPane prefHeight="200.0" prefWidth="200.0" GridPane.columnIndex="2" GridPane.rowIndex="3">
+            <children>
+               <Arc fx:id="pieBack2" fill="WHITE" length="360.0" radiusX="11.0" radiusY="11.0" startAngle="90.0" stroke="BLACK" strokeType="INSIDE" type="ROUND" visible="false" />
+               <Arc fx:id="scorePie2" fill="#e6cdc4" length="270.0" radiusX="11.0" radiusY="11.0" startAngle="90.0" stroke="BLACK" strokeType="INSIDE" type="ROUND" visible="false" />
+            </children>
+            <GridPane.margin>
+               <Insets top="15.0" />
+            </GridPane.margin>
+         </AnchorPane>
+         <AnchorPane prefHeight="200.0" prefWidth="200.0" GridPane.columnIndex="2" GridPane.rowIndex="4">
+            <children>
+               <Arc fx:id="pieBack3" fill="WHITE" length="360.0" radiusX="11.0" radiusY="11.0" startAngle="90.0" stroke="BLACK" strokeType="INSIDE" type="ROUND" visible="false" />
+               <Arc fx:id="scorePie3" fill="#e6cdc4" length="270.0" radiusX="11.0" radiusY="11.0" startAngle="90.0" stroke="BLACK" strokeType="INSIDE" type="ROUND" visible="false" />
+            </children>
+            <GridPane.margin>
+               <Insets top="15.0" />
+            </GridPane.margin>
+         </AnchorPane>
+         <AnchorPane layoutX="10.0" layoutY="10.0" prefHeight="200.0" prefWidth="200.0" GridPane.columnIndex="2" GridPane.rowIndex="5">
+            <children>
+               <Arc fx:id="pieBack4" fill="WHITE" length="360.0" radiusX="11.0" radiusY="11.0" startAngle="90.0" stroke="BLACK" strokeType="INSIDE" type="ROUND" visible="false" />
+               <Arc fx:id="scorePie4" fill="#e6cdc4" length="270.0" radiusX="11.0" radiusY="11.0" startAngle="90.0" stroke="BLACK" strokeType="INSIDE" type="ROUND" visible="false" />
+            </children>
+            <GridPane.margin>
+               <Insets top="15.0" />
+            </GridPane.margin>
+         </AnchorPane>
+         <AnchorPane layoutX="10.0" layoutY="10.0" prefHeight="200.0" prefWidth="200.0" GridPane.columnIndex="2" GridPane.rowIndex="6">
+            <children>
+               <Arc fx:id="pieBack5" fill="WHITE" length="360.0" radiusX="11.0" radiusY="11.0" startAngle="90.0" stroke="BLACK" strokeType="INSIDE" type="ROUND" visible="false" />
+               <Arc fx:id="scorePie5" fill="#e6cdc4" length="270.0" radiusX="11.0" radiusY="11.0" stroke="BLACK" strokeType="INSIDE" type="ROUND" visible="false" />
+            </children>
+            <GridPane.margin>
+               <Insets top="15.0" />
+            </GridPane.margin>
+         </AnchorPane>
          <Label text="Accolades:" GridPane.columnSpan="2" GridPane.halignment="LEFT" GridPane.valignment="TOP">
             <GridPane.margin>
                <Insets left="30.0" top="20.0" />
