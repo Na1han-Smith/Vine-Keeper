@@ -127,6 +127,7 @@ public class AddEntryController {
             } else {
                 regionMenuButton.setDisable(true);
             }
+
         });
 
         // populate vintages dropdown combo box, make it searchable and filtered
