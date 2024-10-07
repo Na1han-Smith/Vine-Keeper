@@ -11,6 +11,7 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.text.Text;
+import kotlin.collections.UCollectionsKt;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.jetbrains.annotations.NotNull;
@@ -91,7 +92,9 @@ public class TableViewController implements Initializable, Originator, Filters {
     private TableViewService tableViewService;
     private LocationService locationService;
     private FilterService filterService;
-    private final ObservableList<String> sortByOptions = FXCollections.observableArrayList("None", "Vintage", "Price", "Score");
+    private final ObservableList<String> sortByOptions =
+            FXCollections.observableArrayList("None", "Vintage (Low to High)","Vintage (High to Low)",
+                    "Price (Low to High)", "Price (High to Low)", "Score (Low to High)", "Score (High to Low)");
     private  ObservableList<Wine> wines;
     private int totalWinesPages;
     private int currentPage;
@@ -344,16 +347,73 @@ public class TableViewController implements Initializable, Originator, Filters {
         String sortByValue = (String) sortByDropdown.getValue();
 
         switch(sortByValue) {
-            case "Vintage":
-                Collections.sort(wines, Comparator.comparing(Wine::getVintage));
+            case "None":
+                wines.sort(Comparator.comparing(Wine::getId));
                 break;
 
-            case "Price":
-                Collections.sort(wines, Comparator.comparing(Wine::getPrice));
+            case "Vintage (Low to High)":
+                wines.sort(Comparator.comparing(Wine::getVintage));
                 break;
 
-            case "Score":
-                Collections.sort(wines, Comparator.comparing(Wine::getAverageScores));
+            case "Vintage (High to Low)":
+                wines.sort(Comparator.comparing(Wine::getVintage, Comparator.reverseOrder()));
+                break;
+
+            case "Price (Low to High)":
+                wines.sort(Comparator.comparing(Wine::getPrice));
+                int i = 0;
+                int firstVal = 0;
+
+
+                while (i < wines.size()) {
+                    if (wines.get(i).getPrice() == 0.0) {
+                        i++;
+                    } else {
+                        firstVal = i;
+                        i += wines.size();
+                    }
+                }
+
+                List<Wine> bad = wines.subList(0, firstVal);
+                List<Wine> good = wines.subList(firstVal, wines.size() - 1);
+
+                ArrayList<Wine> goodList = new ArrayList<>();
+                goodList.addAll(good);
+                goodList.addAll(bad);
+
+                wines = FXCollections.observableArrayList(goodList);
+                break;
+
+            case "Price (High to Low)":
+                wines.sort(Comparator.comparing(Wine::getPrice, Comparator.reverseOrder()));
+                break;
+
+            case "Score (Low to High)":
+                wines.sort(Comparator.comparing(wine -> wine.getScores().stream().max(Integer::compare).orElse(0)));
+                int j = 0;
+                int firstValS = 0;
+
+                while (j < wines.size()) {
+                    if (wines.get(j).getAverageScores() == 0) {
+                        j++;
+                    } else {
+                        firstValS = j;
+                        j += wines.size();
+                    }
+                }
+
+                List<Wine> badS = wines.subList(0, firstValS);
+                List<Wine> goodS = wines.subList(firstValS, wines.size() - 1);
+
+                ArrayList<Wine> goodListS = new ArrayList<>();
+                goodListS.addAll(goodS);
+                goodListS.addAll(badS);
+
+                wines = FXCollections.observableArrayList(goodListS);
+                break;
+
+            case "Score (High to Low)":
+                wines.sort(Comparator.comparing(wine -> wine.getScores().stream().max(Integer::compare).orElse(0), Comparator.reverseOrder()));
                 break;
         }
         setupRows();
