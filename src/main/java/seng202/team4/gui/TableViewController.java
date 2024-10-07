@@ -97,7 +97,6 @@ public class TableViewController implements Initializable, Originator, Filters {
                     "Price (Low to High)", "Price (High to Low)", "Score (Low to High)", "Score (High to Low)");
     private  ObservableList<Wine> wines;
     private int totalWinesPages;
-    private int currentPage;
     private double pageSize = 14.0;
     private int startIndex;
     private int endIndex;
@@ -469,12 +468,11 @@ public class TableViewController implements Initializable, Originator, Filters {
     }
 
     private void updateCurrentPageText() {
-        currentPageText.setText(String.valueOf((int) (startIndex / pageSize)+1));
-        currentPageText.setVisible(!currentPageText.getText().equals("1"));
+        currentPageText.setText("Page: " + String.valueOf((int) (startIndex / pageSize)+1));
     }
 
     private void updateFinalPageText(int pages) {
-        finalPageText.setText(String.valueOf(pages));
+        endButton.setText(String.valueOf(pages));
     }
 
     /**
