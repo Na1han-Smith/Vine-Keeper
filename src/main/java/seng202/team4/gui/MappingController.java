@@ -62,19 +62,17 @@ public class MappingController implements Originator, Initializable {
             if (newValue == wineryRadioButton){
                 displayWineries();
             } else {
-                javaScriptConnector.call("addHeatMapLayer");
                 displayHeatMap();
             }
         });
         initMap();
         loadHeatMapData();
-
     }
 
     private void loadHeatMapData() {
         List<String> regions = locationService.getRegions("New Zealand");
         int totalRegions = regions.size();
-        int numThreads = 10;
+        int numThreads = 16;
         int regionsPerThread = (int) Math.ceil((double) totalRegions / numThreads);
 
         ExecutorService executorService = Executors.newFixedThreadPool(numThreads);
@@ -89,7 +87,7 @@ public class MappingController implements Originator, Initializable {
                 for (int j = start; j < end; j++) {
                     Position position = mappingService.queryAddress(regions.get(j));
                     int winesInRegion = wineService.getNumWinesFromRegion(regions.get(j));
-                    HeatMapMarker point = new HeatMapMarker(position.getLatitude(), position.getLongitude(), winesInRegion * 7);
+                    HeatMapMarker point = new HeatMapMarker(position.getLatitude(), position.getLongitude(), Math.log(winesInRegion) + 1000);
                     heatMapData.add(point);
                 }
             });
@@ -99,6 +97,7 @@ public class MappingController implements Originator, Initializable {
     }
 
     private void displayWineries(){
+        javaScriptConnector.call("removeHeatMapLayer");
         for (Winery winery : wineries){
             javaScriptConnector.call("addWineryMarker", winery.getName(), winery.getLatitude(), winery.getLongitude());
         }
@@ -106,6 +105,7 @@ public class MappingController implements Originator, Initializable {
 
     private void displayHeatMap(){
         javaScriptConnector.call("removeAllMarkers");
+        javaScriptConnector.call("addHeatMapLayer");
         for (int i = 0; i < heatMapData.size(); i++) {
             HeatMapMarker currentMarker = heatMapData.get(i);
             javaScriptConnector.call("addHeatMapMarker",currentMarker.getLatitude(), currentMarker.getLongitude(), currentMarker.getIntensity());
@@ -127,6 +127,8 @@ public class MappingController implements Originator, Initializable {
                         // get a reference to the js object that has a reference to the js methods we need to use in java
                         javaScriptConnector = (JSObject) webEngine.executeScript("jsConnector");
                         javaScriptConnector.call("initMap");
+                        javaScriptConnector.call("addHeatMapLayer");
+                        wineryRadioButton.setSelected(true);
                     } else {
                         log.warn("error loading javascript");
                     }

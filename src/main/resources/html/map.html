@@ -31,7 +31,8 @@
         addWineryMarker: addWineryMarker,
         removeAllMarkers: removeAllMarkers,
         addHeatMapMarker: addHeatMapMarker,
-        addHeatMapLayer: addHeatMapLayer
+        addHeatMapLayer: addHeatMapLayer,
+        removeHeatMapLayer: removeHeatMapLayer
     };
     function initMap() {
         var mapOptions = {
@@ -63,6 +64,9 @@
 
     function removeAllMarkers() {
         markersLayer.clearLayers();
+    }
+    function removeHeatMapLayer() {
+        map.removeLayer(heat)
     }
 
 </script>
