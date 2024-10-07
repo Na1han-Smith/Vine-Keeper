@@ -34,7 +34,7 @@
                <Insets left="125.0" top="20.0" />
             </GridPane.margin>
          </TableView>
-         <Button fx:id="removeNote" alignment="CENTER" mnemonicParsing="false" onAction="#removeNote" prefHeight="34.0" prefWidth="139.0" text="Remove Note" GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
+         <Button fx:id="removeNote" alignment="CENTER" mnemonicParsing="false" onAction="#onRemoveNote" prefHeight="34.0" prefWidth="139.0" text="Remove Note" GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
             <font>
                <Font size="16.0" />
             </font>
@@ -42,7 +42,7 @@
                <Insets left="125.0" top="10.0" />
             </GridPane.margin>
          </Button>
-         <Button fx:id="saveNoteButton" mnemonicParsing="false" onAction="#saveNote" prefHeight="34.0" prefWidth="128.0" text="Save" GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
+         <Button fx:id="saveNoteButton" mnemonicParsing="false" onAction="#onSaveNote" prefHeight="34.0" prefWidth="128.0" text="Save" GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
             <font>
                <Font size="16.0" />
             </font>
@@ -82,6 +82,11 @@
                </Label>
             </children>
          </GridPane>
+         <Label fx:id="messageLabel" alignment="CENTER" prefHeight="34.0" prefWidth="165.0" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.rowIndex="2">
+            <font>
+               <Font size="14.0" />
+            </font>
+         </Label>
       </children>
    </GridPane>
 </AnchorPane>

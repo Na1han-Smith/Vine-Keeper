@@ -17,29 +17,25 @@ import seng202.team4.services.LocationService;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.message.ParameterizedMessage;
+import seng202.team4.utils.History;
 
-import java.sql.PreparedStatement;
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.*;
 
 public class AddEntryController {
+    @FXML
+    private Label headerLabel;
     @FXML
     private TextField wineryTextField;
     @FXML
     private TextField wineNameTextField;
     @FXML
-    private Label headerLabel;
+    private ComboBox<String> countryMenuButton;
     @FXML
-    private ComboBox countryMenuButton;
+    private ComboBox<String> regionMenuButton;
     @FXML
-    private ComboBox regionMenuButton;
+    private ComboBox<String> vintageComboBox;
     @FXML
-    private ComboBox vintageComboBox;
-    @FXML
-    private ComboBox varietyComboBox;
+    private ComboBox<String> varietyComboBox;
     @FXML
     private TextField priceTextField;
     @FXML
@@ -76,6 +72,10 @@ public class AddEntryController {
     private TextField taster5TextField;
     @FXML
     private Label submitResultLabel;
+    @FXML
+    private Button vinekeeperButton;
+    @FXML
+    private Button backButton;
     private List<TextField> scores;
     private List<TextField> tasters;
     private List<TextField> awards;
@@ -85,7 +85,10 @@ public class AddEntryController {
     private MainPageController mainPageController;
     private LocationService locationService;
     private WineService wineService;
+    private int wineID;
+    private Wine wine;
     private static final Logger log = LogManager.getLogger(WineDAO.class);
+
     /**
      * Sets up the mainPageController instance.
      * @param mainPageController instance of mainPageController required to inject addEntry and upload into the scene
@@ -95,7 +98,7 @@ public class AddEntryController {
     }
 
     /**
-     * Initializes the setup screen by setting text fields and populating thr table view.
+     * Initializes the setup screen by setting text fields and populating the table view.
      */
     public void initialize() {
         locationService = new LocationService();
@@ -141,9 +144,7 @@ public class AddEntryController {
         // set on actions for awards and score-tasters, so they can only be edited once the above row is not empty
         for (int j = 0; j < 4; j++) {
             int finalJ = j;
-            awards.get(finalJ).setOnKeyPressed(event -> {
-                awards.get(finalJ +1).setDisable(false);
-            });
+            awards.get(finalJ).setOnKeyPressed(event -> awards.get(finalJ +1).setDisable(false));
             scores.get(finalJ).setOnKeyPressed(event -> {
                 if (!scores.get(finalJ).getText().isEmpty() && !tasters.get(finalJ).getText().isEmpty()) {
                     scores.get(finalJ).setStyle("");
@@ -159,23 +160,96 @@ public class AddEntryController {
                 }
             });
         }
+
+    }
+
+    public void setWine(int id) {
+        this.wineID = id;
+        if (wineID != -1) {
+            this.wine = wineService.getOne(wineID);
+            populateFields();
+        } else {
+            this.wine = null;
+        }
+    }
+
+    private void populateFields() {
+        headerLabel.setText("Update Wine Entry");
+        wineryTextField.setText(wine.getWinery());
+        wineNameTextField.setText(wine.getName());
+        countryMenuButton.setValue(wine.getCountry());
+        ObservableList<String> regionsInCountry = FXCollections.observableArrayList(locationService.getRegions(((String) countryMenuButton.getValue()).strip())); // will do region DAO for regions in country from database
+        FilteredList<String> filteredRegions = new FilteredList<>(regionsInCountry);
+        regionMenuButton.getEditor().textProperty().addListener(new InputFilterController(regionMenuButton, filteredRegions));
+        regionMenuButton.setItems(filteredRegions);
+        regionMenuButton.setValue(wine.getRegion());
+        regionMenuButton.setDisable(false);
+        vintageComboBox.setValue(Integer.toString(wine.getVintage()));
+        varietyComboBox.setValue(wine.getVariety());
+        double price = wine.getPrice();
+        if (price > 0) {
+            priceTextField.setText(String.format("%.2f", price));
+        }
+        if (wine.getDescription() != null) {
+            descriptionTextArea.setText(wine.getDescription());
+        }
+        List<String> tastersList = wine.getTasters();
+        for (int i = 0; i < tastersList.size(); i++) {
+            if (tastersList.get(i) != null) {
+                tasters.get(i).setText(tastersList.get(i));
+                if (i < 4) {
+                    tasters.get(i + 1).setDisable(false);
+                }
+            }
+        }
+        List<Integer> scoresList = wine.getScores();
+        for (int i = 0; i < scoresList.size(); i++) {
+            if (scoresList.get(i) != 0) {
+                scores.get(i).setText(String.valueOf(scoresList.get(i)));
+                if (i < 4) {
+                    scores.get(i + 1).setDisable(false);
+                }
+            }
+        }
+        List<String> wineAwards = wine.getAwards();
+        for (int i = 0; i < wineAwards.size(); i++) {
+            if (wineAwards.get(i) != null) {
+                awards.get(i).setText(wineAwards.get(i));
+                if (i < 4) {
+                    awards.get(i + 1).setDisable(false);
+                }
+            }
+        }
     }
 
     /**
      * Handles the action event to stop the Add Entry process and return to the main table view.
      * This method resets the main page and then displays the table view.*
-     * @param actionEvent The action event that triggered this method.
      */
     @FXML
-    private void stopAddEntry(ActionEvent actionEvent) {
+    private void stopAddEntry() {
         Alert backAlert = new Alert(Alert.AlertType.CONFIRMATION);
         backAlert.setContentText("Are you sure you want to go back? Your current progress will be lost.");
         Optional<ButtonType> result = backAlert.showAndWait();
         if (result.get() == ButtonType.OK) {
             mainPageController.resetMainPage();
-            mainPageController.setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
+            mainPageController.restorePage();
         }
+    }
 
+    /**
+     * Handles the action event to stop the Add Entry process and return to the main table view.
+     * This method resets the main page and then displays the table view.*
+     */
+    @FXML
+    private void onBackClicked() {
+        Alert backAlert = new Alert(Alert.AlertType.CONFIRMATION);
+        backAlert.setContentText("Are you sure you want to go back? Your current progress will be lost.");
+        Optional<ButtonType> result = backAlert.showAndWait();
+        if (result.get() == ButtonType.OK) {
+            mainPageController.resetMainPage();
+            mainPageController.restorePage();
+        }
     }
 
     /**
@@ -197,7 +271,7 @@ public class AddEntryController {
             if (score.isDisabled()) {
                 break;
             }
-            if ((score.getText().equals("") != taster.getText().equals("")) || AddEntryService.scoreError(score.getText())) {
+            if ((score.getText().isEmpty() != taster.getText().isEmpty()) || AddEntryService.scoreError(score.getText())) {
                 score.setStyle("-fx-border-color: #EE4B2B;");
                 taster.setStyle("-fx-border-color: #EE4B2B;");
                 // Error in taster and score pair
@@ -243,11 +317,34 @@ public class AddEntryController {
             error = true;
         }
         if (!error) {
-            Wine newEntry = createWine();
-            if (wineService.add(newEntry)) {
-                mainPageController.setWine(newEntry);
-                mainPageController.resetMainPage();
-                mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
+            if (this.wine != null) {
+                Wine updatedEntry = updateWine();
+                System.out.println(updatedEntry);
+                System.out.println(this.wine);
+                if (!wineService.isDuplicate(updatedEntry) || updatedEntry.equals(this.wine)) {
+                    if (wineService.update(this.wineID, updatedEntry) == 0) {
+                        log.info("entry successfully updated");
+                        History.getLastMemento();
+                        mainPageController.setWine(updatedEntry);
+                        mainPageController.resetMainPage();
+                        mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
+                    }
+                } else {
+                    submitResultLabel.setText("A wine entry with the same name, variety, vintage, winery and country exists. Please enter a unique wine.");
+                }
+            } else {
+                Wine newEntry = createWine();
+                if (!wineService.isDuplicate(newEntry)) {
+                    if (wineService.add(newEntry)) {
+                        log.info("entry successfully created");
+                        History.getLastMemento();
+                        mainPageController.setWine(newEntry);
+                        mainPageController.resetMainPage();
+                        mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
+                    }
+                } else {
+                    submitResultLabel.setText("A wine entry with the same name, variety, vintage, winery and country exists. Please enter a unique wine.");
+                }
             }
         }
     }
@@ -314,6 +411,40 @@ public class AddEntryController {
                 0);
     }
 
+    private Wine updateWine() {
+        for (int i = 0; i < 5; i++) {
+            if (!awards.get(i).getText().isEmpty()) {
+                awardsList.add(awards.get(i).getText());
+            }
+            if (!tasters.get(i).getText().isEmpty()) {
+                tastersList.add(tasters.get(i).getText());
+            }
+            if (!scores.get(i).getText().isEmpty()) {
+                scoresList.add(Integer.parseInt(scores.get(i).getText()));
+            }
+        }
+        int vintageInt = Integer.parseInt(vintageComboBox.getValue().toString());
+        double price = 0;
+        if (priceTextField.getText() != null && !priceTextField.getText().isEmpty()) {
+            price = Double.parseDouble(priceTextField.getText());
+        }
+        return new Wine(this.wineID, wineNameTextField.getText(),
+                (String) varietyComboBox.getValue(),
+                vintageInt,
+                price,
+                ((String) countryMenuButton.getValue()).strip(),
+                (String) regionMenuButton.getValue(),
+                wineryTextField.getText(),
+                descriptionTextArea.getText(),
+                awardsList,
+                scoresList,
+                tastersList,
+                wine.getNote(),
+                wine.getWishlisted(),
+                wine.getFavourited());
+    }
+
+
     // Reset text fields to empty strings.
     @FXML
     private void wineryClicked() {
@@ -351,4 +482,5 @@ public class AddEntryController {
     private void regionClicked() {
         regionMenuButton.setStyle("");
     }
+
 }

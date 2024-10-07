@@ -30,7 +30,7 @@ public class WineDAO implements DAOInterface<Wine>{
     @Override
     public List<Wine> getBatch(List<String> parameters) {
         List<String> searchWords = getSearchWords(parameters);
-        String query = getQuery(parameters, searchWords);
+        String query = getQuery(parameters, searchWords, false);
         List<Wine> wines;
         // Prepare and execute query statement for search bar parameters
         try (Connection conn = manager.connect();
@@ -38,6 +38,7 @@ public class WineDAO implements DAOInterface<Wine>{
             conn.setAutoCommit(false);
 
             ResultSet rs = stmt.executeQuery();
+
 
             wines = getWinesFromResultSet(rs);
             return wines;
@@ -147,14 +148,21 @@ public class WineDAO implements DAOInterface<Wine>{
      * @param parameters A list of String words entered by user in the search bar.
      * @return string of SQL query which will search each attribute of table for each word in search string.
      */
+
     @NotNull
-    private String getQuery(List<String> parameters, List<String> searchWords) {
+    private String getQuery(List<String> parameters, List<String> searchWords, boolean isCountQuery) {
         List<String> fields = new ArrayList<>(
                 Arrays.asList("name", "variety", "vintage", "price", "country", "region", "winery", "description", "award", "score", "tname"));
 
+        String query;
         // Adding WHERE condition allows us to add statements accordingly
-        String query = """
-                SELECT * FROM WineTable 
+        if (isCountQuery) {
+            query = "SELECT COUNT(*)";
+        } else {
+            query = "SELECT *";
+        }
+        query += """
+                 FROM WineTable 
                 INNER JOIN Location ON WineTable.LocID = Location.LocID 
                 LEFT JOIN WineAwards ON WineTable.id = WineAwards.Wine_ID 
                 LEFT JOIN JudgedBy ON WineTable.id = JudgedBy.WineID 
@@ -226,7 +234,6 @@ public class WineDAO implements DAOInterface<Wine>{
         } else {
             offset = 0;
         }
-        query += " LIMIT " + limitAmount + " OFFSET " + offset;
         return query;
     }
 
@@ -555,22 +562,19 @@ public class WineDAO implements DAOInterface<Wine>{
      */
     @Override
     public int update(int id, Wine entry) {
-
         String sqlGetLocation = "SELECT LocID " +
                 "FROM WineTable " +
                 "WHERE ID = ?";
 
-        String sqlSelectTasterIds = "SELECT Taster_ID " +
-                "FROM main.JudgedBy " +
-                "WHERE WineID = ?";
 
         String sqlWineTable = "UPDATE WineTable " +
                 "SET Name = ?, Vintage = ?, Variety = ?, Price = ?, Winery = ?, Wishlisted = ?, Favourited = ?, Description = ? , LocID = ? " +
                 "WHERE ID = ?";
 
-        String sqlWineAwards = "UPDATE WineAwards " +
-                "SET Award = ? " +
-                "WHERE Wine_ID = ?";
+        String deleteFromWineAwardsTable = "DELETE FROM WineAwards WHERE Wine_ID=?";
+
+        String sqlAwards = "INSERT INTO WineAwards (Wine_ID, Award) VALUES (?, ?)";
+
 
         String sqlCheckTastingNotes = "SELECT Tasting_Note_ID FROM TastingNote WHERE Wine_ID=? ";
 
@@ -582,35 +586,29 @@ public class WineDAO implements DAOInterface<Wine>{
 
         String sqlDeleteNote = "DELETE FROM TastingNote Where Wine_ID=? ";
 
-        String sqlTaster = "UPDATE Taster " +
-                "SET TName = ? " +
-                "WHERE Taster_ID = ?";
+        String sqlFindTaster = "SELECT Taster_ID FROM Taster WHERE Tname = ?";
 
-        String sqlJudgedBy = "UPDATE main.JudgedBy " +
-                "SET Score = ? " +
-                "WHERE WineID = ? AND Taster_ID = ?";
+        String sqlTaster = "INSERT INTO Taster (Tname) VALUES (?)";
+
+        String sqlJudgedBy = "INSERT INTO JudgedBy (WineID, Score, Taster_ID) VALUES (?, ?, ?)";
+
+        String deleteFromJudgedBy = "DELETE FROM JudgedBy WHERE WineID=?";
 
         // get prepared statements
         try (Connection conn = manager.connect()) {
             PreparedStatement pstmtWineTable = conn.prepareStatement(sqlWineTable);
-            PreparedStatement pstmtWineAwards = conn.prepareStatement(sqlWineAwards);
             PreparedStatement pstmTastingNotes = conn.prepareStatement(sqlTastingNotes);
-            PreparedStatement pstmtSelectTasterIds = conn.prepareStatement(sqlSelectTasterIds);
+            PreparedStatement stmtJudgedBy = conn.prepareStatement(sqlJudgedBy, Statement.RETURN_GENERATED_KEYS);
             PreparedStatement pstmtCheckTatstingNotes = conn.prepareStatement(sqlCheckTastingNotes);
-            PreparedStatement pstmtTaster = conn.prepareStatement(sqlTaster);
+            PreparedStatement stmtFindTaster = conn.prepareStatement(sqlFindTaster);
             PreparedStatement pstmtMakeTastingNote = conn.prepareStatement(sqlMakeTastingNote);
             PreparedStatement pstmtDeleteNote = conn.prepareStatement(sqlDeleteNote);
-            PreparedStatement pstmtJudgedBy = conn.prepareStatement(sqlJudgedBy);
+            PreparedStatement stmtTaster = conn.prepareStatement(sqlTaster, Statement.RETURN_GENERATED_KEYS);
             PreparedStatement pstmtLocation = conn.prepareStatement(sqlGetLocation);
+            PreparedStatement removeAwardsPstmt = conn.prepareStatement(deleteFromWineAwardsTable);
+            PreparedStatement stmtAwards = conn.prepareStatement(sqlAwards);
+            PreparedStatement removeScoresPstmt = conn.prepareStatement(deleteFromJudgedBy);
 
-            // Retrieve Taster_IDs
-            List<Integer> tasterIds = new ArrayList<>();
-            pstmtSelectTasterIds.setInt(1, id);
-            try (ResultSet rs = pstmtSelectTasterIds.executeQuery()) {
-                while (rs.next()) {
-                    tasterIds.add(rs.getInt("Taster_ID"));
-                }
-            }
 
             // update country and region from LocationDAO
             int currentLocID = -1;
@@ -634,18 +632,21 @@ public class WineDAO implements DAOInterface<Wine>{
             pstmtWineTable.setString(8, entry.getDescription());
             pstmtWineTable.setInt(9, newLocID);
             pstmtWineTable.setInt(10, id);
-            int rowsAffectedWineTable = pstmtWineTable.executeUpdate();
+            pstmtWineTable.executeUpdate();
 
-            // Set parameters for WineAwards
-            int rowsAffectedWineAwards = 0;
+            // Delete all awards that were originally associated with the wine
+            removeAwardsPstmt.setInt(1, id);
+            removeAwardsPstmt.executeUpdate();
+
+            // Go through the list of awards provided and add them to the wine
             for (String award : entry.getAwards()) {
-                pstmtWineAwards.setInt(2, id);
-                pstmtWineAwards.setString(1, award);
-                rowsAffectedWineAwards += pstmtWineAwards.executeUpdate();
+                stmtAwards.setInt(1, id);
+                stmtAwards.setString(2, award);
+                stmtAwards.executeUpdate();
             }
 
             // Set parameters for TastingNotes
-            int rowsAffectedTastingNotes;
+            int rowsAffectedTastingNotes = 0;
             pstmtCheckTatstingNotes.setInt(1, id);
             ResultSet rsCheck = pstmtCheckTatstingNotes.executeQuery();
             if (rsCheck.next()) {
@@ -658,35 +659,55 @@ public class WineDAO implements DAOInterface<Wine>{
                     rowsAffectedTastingNotes = pstmTastingNotes.executeUpdate();
                 }
             } else {
-                pstmtMakeTastingNote.setString(1, entry.getNote());
-                pstmtMakeTastingNote.setInt(2, id);
-                rowsAffectedTastingNotes = pstmtMakeTastingNote.executeUpdate();
+                if (entry.getNote() != null) {
+                    pstmtMakeTastingNote.setString(1, entry.getNote());
+                    pstmtMakeTastingNote.setInt(2, id);
+                    rowsAffectedTastingNotes = pstmtMakeTastingNote.executeUpdate();
+                }
             }
 
-            // Set parameters for Tasters and Scores
-            int rowsAffectedTaster = 0;
-            int rowsAffectedJudgedBy = 0;
-            for (int i = 0; i < entry.getTasters().size(); i++) {
-                String tasterName = entry.getTasters().get(i);
-                int score = entry.getScores().get(i);
-                int tasterId = tasterIds.get(i);
-                // Update Taster
-                pstmtTaster.setString(1, tasterName);
-                pstmtTaster.setInt(2, tasterId);
-                rowsAffectedTaster += pstmtTaster.executeUpdate();
-                // Update Judged_By
-                pstmtJudgedBy.setInt(1, score);
-                pstmtJudgedBy.setInt(2, id);
-                pstmtJudgedBy.setInt(3, tasterId);
-                rowsAffectedJudgedBy += pstmtJudgedBy.executeUpdate();
+            // Delete all scores that were originally associated with the wine
+            removeScoresPstmt.setInt(1, id);
+            removeScoresPstmt.executeUpdate();
+
+            // Ensure the sizes of the tasters and scores lists are the same
+            List<String> tasters = entry.getTasters();
+            List<Integer> scores = entry.getScores();
+
+            if (tasters.size() == scores.size()) {
+                for (int i = 0; i < tasters.size(); i++) {
+                    int tasterID;
+                    stmtFindTaster.setString(1, tasters.get(i));
+                    ResultSet rsTaster = stmtFindTaster.executeQuery();
+
+                    // Insert the taster into the Taster table
+                    stmtTaster.setString(1, tasters.get(i));
+                    stmtTaster.executeUpdate();
+
+                    // Retrieve the generated tasterID key
+                    ResultSet tasterKeys = stmtTaster.getGeneratedKeys();
+                    if (tasterKeys.next()) {
+                        tasterID = tasterKeys.getInt(1);
+
+                        // Insert the wineID, score, and tasterID into the JudgedBy table
+                        stmtJudgedBy.setInt(1, id);
+                        stmtJudgedBy.setInt(2, scores.get(i));  // Match score with taster
+                        stmtJudgedBy.setInt(3, tasterID);
+                        stmtJudgedBy.executeUpdate();
+                    }
+                }
+            } else {
+                // Handle the case where the lists are not the same size
+                throw new SQLException("Mismatch between the number of tasters and scores");
             }
+
+
 
             // Check total rows affected
             if (currentLocID != newLocID) {
                 return 0;
             }
-            int totalRowsAffected = rowsAffectedWineTable + rowsAffectedWineAwards + rowsAffectedTastingNotes + rowsAffectedTaster + rowsAffectedJudgedBy;
-            return totalRowsAffected > 0 ? 0 : 1; // Return 0 for success if at least one row was updated
+            return 0; // Return 0 for success if at least one row was updated
         } catch (SQLException e) {
             log.error(new ParameterizedMessage("Error occurred while updating wine record with ID " + id, e));
             return 1; // Return 1 for error
@@ -835,7 +856,10 @@ public class WineDAO implements DAOInterface<Wine>{
         }
         return wines;
     }
-
+    /**
+     * Retrieves the ID of the last wine in the DB.
+     * @return an integer which is the ID of the last wine.
+     */
     public int getLastID() {
         int lastID = -1;
         DatabaseManager manager = DatabaseManager.getInstance(false);

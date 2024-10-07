@@ -9,11 +9,13 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import seng202.team4.models.Wine;
 import seng202.team4.services.WineService;
+import seng202.team4.utils.*;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.StringJoiner;
 
-public class IndividualWineController {
+public class IndividualWineController implements Originator {
     public ImageView starImage;
     public ImageView heartImage;
     public Button editNotesButton;
@@ -38,6 +40,8 @@ public class IndividualWineController {
     private Label awardsLabel;
     @FXML
     private Label tastingNotesLabel;
+    @FXML
+    private Label varietyLabel;
     @FXML
     private Button tastingNotesButton;
     @FXML
@@ -95,14 +99,19 @@ public class IndividualWineController {
         int vintage = wine.getVintage();
         String vintageString = String.valueOf(vintage);
         vintageLabel.setText(vintageString);
-        locationLabel.setText(wine.getWinery() + " - " + wine.getRegion() + " " + wine.getCountry());
+        varietyLabel.setText(wine.getVariety());
+        locationLabel.setText(wine.getWinery() + " - " + wine.getRegion() + " (" + wine.getCountry() + ")");
         if (wine.getDescription() != null && !wine.getDescription().isBlank()) {
             descriptionText.setText(wine.getDescription());
         } else {
             descriptionText.setText("No description");
             descriptionText.setAlignment(Pos.TOP_LEFT);
         }
-        priceLabel.setText("$" + String.format("%.2f", wine.getPrice()));
+        if (wine.getPrice() == 0) {
+            priceLabel.setText("N/A");
+        } else {
+            priceLabel.setText("$" + String.format("%.2f", wine.getPrice()));
+        }
 
         List<String> awards = wine.getAwards();
         StringJoiner awardsText = new StringJoiner(", ");
@@ -146,6 +155,7 @@ public class IndividualWineController {
     private void onTastingNotesPressed(){
         mainPageController.optionsBar.setVisible(false);
         mainPageController.setFromIndividual(true);
+        saveState();
         mainPageController.setMainDisplay("/fxml/tasting_notes.fxml", TastingNotesController.class);
     }
 
@@ -158,7 +168,6 @@ public class IndividualWineController {
      */
     @FXML
     private void onWishlistPressed() {
-
         if (wishlistButton.isSelected()) {
             wine.setWishlisted(1);
             starImage.setImage(new Image("/images/star-filled.png"));
@@ -205,12 +214,25 @@ public class IndividualWineController {
                 deleteAlert.setContentText("An error occurred trying to delete this item.");
                 deleteAlert.show();
             } else {
-                mainPageController.setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
+                mainPageController.restorePage();
             }
         }
     }
 
     public void onEditPressed() {
-        // not yet implemented
+        saveState();
+        mainPageController.launchAddEntryPage(wine.getId());
+    }
+
+    @Override
+    public void saveState() {
+        History.addMemento(new WinePageMemento(wine, "/fxml/individual_wine.fxml", IndividualWineController.class));
+    }
+
+    @Override
+    public void restoreState(Memento memento) {
+        WinePageMemento winePageMemento = (WinePageMemento) memento;
+        wine = winePageMemento.getWine();
+        setLabels();
     }
 }

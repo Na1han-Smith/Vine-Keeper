@@ -7,8 +7,10 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
@@ -16,9 +18,9 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane stylesheets="@../css/style.css" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.AddEntryController">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1200.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.AddEntryController">
     <left>
-        <GridPane prefHeight="631.0" prefWidth="600.0" BorderPane.alignment="CENTER">
+        <GridPane prefHeight="505.0" prefWidth="600.0" BorderPane.alignment="CENTER">
             <columnConstraints>
                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="94.0" minWidth="10.0" prefWidth="31.0" />
                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="120.0" minWidth="10.0" prefWidth="89.0" />
@@ -39,7 +41,7 @@
                 <RowConstraints maxHeight="137.0" minHeight="0.0" prefHeight="52.0" vgrow="SOMETIMES" />
             </rowConstraints>
             <children>
-                <Label prefHeight="33.0" prefWidth="125.0" text="Wine Info" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.halignment="LEFT">
+                <Label prefHeight="18.0" prefWidth="125.0" text="Wine Info" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.halignment="LEFT">
                     <font>
                         <Font name="System Bold" size="20.0" />
                     </font>
@@ -61,6 +63,10 @@
                 </Label>
                 <TextField fx:id="wineryTextField" onKeyPressed="#wineryClicked" promptText="Name of Winery" GridPane.columnIndex="2" GridPane.rowIndex="2" />
                 <TextField fx:id="wineNameTextField" onKeyPressed="#wineNameClicked" promptText="Name of Wine" GridPane.columnIndex="2" GridPane.rowIndex="3" />
+            <ComboBox fx:id="countryMenuButton" editable="true" prefHeight="26.0" prefWidth="251.0" GridPane.columnIndex="2" GridPane.rowIndex="4" />
+            <ComboBox fx:id="regionMenuButton" editable="true" layoutX="224.0" layoutY="146.0" prefHeight="24.0" prefWidth="265.0" GridPane.columnIndex="2" GridPane.rowIndex="5" />
+                <ComboBox fx:id="vintageComboBox" editable="true" onAction="#vintageClicked" prefHeight="25.0" prefWidth="262.0" promptText="Year Wine was Produced (YYYY)" GridPane.columnIndex="2" GridPane.rowIndex="6" />
+                <ComboBox fx:id="varietyComboBox" editable="true" onAction="#varietyClicked" prefHeight="25.0" prefWidth="253.0" promptText="Variety of Wine" GridPane.columnIndex="2" GridPane.rowIndex="7" />
                 <TextField fx:id="priceTextField" onAction="#priceClicked" promptText="0.00" GridPane.columnIndex="2" GridPane.rowIndex="8" />
                 <TextArea fx:id="descriptionTextArea" onKeyPressed="#descriptionClicked" prefHeight="148.0" prefWidth="246.0" promptText="Description of Product" GridPane.columnIndex="2" GridPane.rowIndex="9" />
                 <Label prefHeight="16.0" prefWidth="246.0" text="Rows Marked WIth * Are Required" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="1">
@@ -71,10 +77,6 @@
                         <Insets bottom="25.0" />
                     </GridPane.margin>
                 </Label>
-                <ComboBox fx:id="varietyComboBox" editable="true" onAction="#varietyClicked" prefHeight="25.0" prefWidth="253.0" promptText="Variety of Wine" GridPane.columnIndex="2" GridPane.rowIndex="7" />
-                <ComboBox fx:id="vintageComboBox" editable="true" onAction="#vintageClicked" prefHeight="25.0" prefWidth="262.0" promptText="Year Wine was Produced (YYYY)" GridPane.columnIndex="2" GridPane.rowIndex="6" />
-            <ComboBox fx:id="regionMenuButton" editable="true" layoutX="224.0" layoutY="146.0" prefHeight="24.0" prefWidth="265.0" GridPane.columnIndex="2" GridPane.rowIndex="5" />
-            <ComboBox fx:id="countryMenuButton" editable="true" prefHeight="26.0" prefWidth="251.0" GridPane.columnIndex="2" GridPane.rowIndex="4" />
             </children>
         </GridPane>
     </left>
@@ -82,7 +84,6 @@
         <GridPane prefHeight="74.0" prefWidth="600.0" style="-fx-background-color: #cccfcd;" BorderPane.alignment="CENTER">
             <columnConstraints>
                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="451.0" minWidth="0.0" prefWidth="161.0" />
-                <ColumnConstraints hgrow="SOMETIMES" maxWidth="1121.0" minWidth="10.0" prefWidth="1039.0" />
             </columnConstraints>
             <rowConstraints>
                 <RowConstraints maxHeight="100.0" minHeight="10.0" prefHeight="100.0" vgrow="SOMETIMES" />
@@ -105,11 +106,46 @@
                         <Cursor fx:constant="OPEN_HAND" />
                     </cursor>
                 </Button>
-                <Label fx:id="headerLabel" prefHeight="35.0" prefWidth="402.0" text="Add New Wine Entry" GridPane.columnIndex="1" GridPane.halignment="LEFT">
-                    <font>
-                        <Font size="28.0" />
-                    </font>
-                </Label>
+            <AnchorPane fx:id="headerBar" maxWidth="-Infinity" minWidth="-Infinity" prefHeight="64.0" prefWidth="1200.0">
+               <children>
+                  <ImageView fitHeight="57.0" fitWidth="130.0" layoutX="1050.0" layoutY="12.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@../images/logo.png" />
+                     </image>
+                  </ImageView>
+                  <Button fx:id="vinekeeperButton" layoutX="1021.0" layoutY="8.0" mnemonicParsing="false" onAction="#stopAddEntry" prefHeight="70.0" prefWidth="174.0">
+                     <font>
+                        <Font size="20.0" />
+                     </font>
+                     <padding>
+                        <Insets left="20.0" />
+                     </padding>
+                     <tooltip>
+                        <Tooltip text="Home - View Wines" />
+                     </tooltip>
+                  </Button>
+                  <Button fx:id="backButton" alignment="BOTTOM_LEFT" layoutX="6.0" layoutY="5.0" mnemonicParsing="false" onAction="#onBackClicked" prefHeight="62.0" prefWidth="65.0">
+                     <graphic>
+                        <ImageView fitHeight="44.0" fitWidth="58.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../images/back-button.png" />
+                           </image>
+                        </ImageView>
+                     </graphic>
+                     <tooltip>
+                        <Tooltip text="Go back" />
+                     </tooltip>
+                  </Button>
+               </children>
+            </AnchorPane>
+            <Label fx:id="headerLabel" prefHeight="35.0" prefWidth="331.0" text="Add Wine Entry" textFill="#540015">
+               <font>
+                  <Font name="System Bold" size="28.0" />
+               </font>
+               <GridPane.margin>
+                  <Insets left="90.0" top="5.0" />
+               </GridPane.margin>
+            </Label>
             </children>
         </GridPane>
     </top>
@@ -142,7 +178,7 @@
                   <RowConstraints maxHeight="95.0" minHeight="3.0" prefHeight="14.0" vgrow="SOMETIMES" />
                     </rowConstraints>
                     <children>
-                        <Label prefHeight="33.0" prefWidth="308.0" text="Award Info" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.halignment="LEFT">
+                        <Label prefHeight="11.0" prefWidth="308.0" text="Award Info" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.halignment="LEFT">
                             <font>
                                 <Font name="System Bold" size="20.0" />
                             </font>
@@ -155,29 +191,10 @@
                         <Insets bottom="10.0" />
                      </GridPane.margin></Label>
                         <Label text="Awards" GridPane.columnIndex="1" GridPane.rowIndex="7" />
-                        <TextField fx:id="scoreTextField1" onAction="#scoreClicked1" promptText="Score (0-100)" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                        <TextField fx:id="award1TextField" promptText="Award 1" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="8" />
                         <Label text="Tasters" GridPane.columnIndex="2" GridPane.rowIndex="1" GridPane.valignment="CENTER">
                      <GridPane.margin>
                         <Insets bottom="10.0" />
                      </GridPane.margin></Label>
-                        <Button fx:id="submitEntryButton" mnemonicParsing="false" onAction="#addEntry" prefHeight="42.0" prefWidth="109.0" style="-fx-background-color: BLACK;" text="Submit" textFill="WHITE" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="13" GridPane.valignment="CENTER">
-                            <GridPane.margin>
-                                <Insets left="40.0" />
-                            </GridPane.margin>
-                            <cursor>
-                                <Cursor fx:constant="OPEN_HAND" />
-                            </cursor>
-                        </Button>
-                        <Label fx:id="submitResultLabel" prefHeight="60.0" prefWidth="237.0" text="Error/Success Label" wrapText="true" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="13" />
-                        <TextField fx:id="award2TextField" disable="true" promptText="Award 2" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="9" />
-                        <TextField fx:id="award3TextField" disable="true" promptText="Award 3" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="10" />
-                        <TextField fx:id="award4TextField" disable="true" promptText="Award 4" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="11" />
-                        <TextField fx:id="award5TextField" disable="true" promptText="Award 5" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="12" />
-                        <TextField fx:id="taster2TextField" disable="true" promptText="Name of Taster 2" GridPane.columnIndex="2" GridPane.rowIndex="3" />
-                        <TextField fx:id="taster3TextField" disable="true" promptText="Name of Taster 3" GridPane.columnIndex="2" GridPane.rowIndex="4" />
-                        <TextField fx:id="taster4TextField" disable="true" promptText="Name of Taster 4" GridPane.columnIndex="2" GridPane.rowIndex="5" />
-                        <TextField fx:id="taster5TextField" disable="true" promptText="Name of Taster 5" GridPane.columnIndex="2" GridPane.rowIndex="6" />
                         <Label prefHeight="16.0" prefWidth="246.0" text="Taster Fields Require Score" GridPane.columnIndex="2" GridPane.rowIndex="1" GridPane.valignment="BOTTOM">
                             <font>
                                 <Font size="8.0" />
@@ -186,11 +203,30 @@
                                 <Insets />
                             </GridPane.margin>
                         </Label>
+                        <Label fx:id="submitResultLabel" prefHeight="60.0" prefWidth="237.0" text="Error/Success Label" wrapText="true" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="13" />
+                        <TextField fx:id="scoreTextField1" onAction="#scoreClicked1" promptText="Score (0-100)" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                   <TextField fx:id="taster1TextField" prefWidth="234.0" promptText="Name of Taster 1" GridPane.columnIndex="2" GridPane.rowIndex="2" />
                   <TextField fx:id="scoreTextField2" disable="true" promptText="Score (0-100)" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                        <TextField fx:id="taster2TextField" disable="true" promptText="Name of Taster 2" GridPane.columnIndex="2" GridPane.rowIndex="3" />
                   <TextField fx:id="scoreTextField3" disable="true" promptText="Score (0-100)" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                        <TextField fx:id="taster3TextField" disable="true" promptText="Name of Taster 3" GridPane.columnIndex="2" GridPane.rowIndex="4" />
                   <TextField fx:id="scoreTextField4" disable="true" promptText="Score (0-100)" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                        <TextField fx:id="taster4TextField" disable="true" promptText="Name of Taster 4" GridPane.columnIndex="2" GridPane.rowIndex="5" />
                   <TextField fx:id="scoreTextField5" disable="true" promptText="Score (0-100)" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                        <TextField fx:id="taster5TextField" disable="true" promptText="Name of Taster 5" GridPane.columnIndex="2" GridPane.rowIndex="6" />
+                        <TextField fx:id="award1TextField" promptText="Award 1" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="8" />
+                        <TextField fx:id="award2TextField" disable="true" promptText="Award 2" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="9" />
+                        <TextField fx:id="award3TextField" disable="true" promptText="Award 3" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="10" />
+                        <TextField fx:id="award4TextField" disable="true" promptText="Award 4" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="11" />
+                        <TextField fx:id="award5TextField" disable="true" promptText="Award 5" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="12" />
+                        <Button fx:id="submitEntryButton" mnemonicParsing="false" onAction="#addEntry" prefHeight="42.0" prefWidth="109.0" style="-fx-background-color: BLACK;" text="Submit" textFill="WHITE" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="13" GridPane.valignment="CENTER">
+                            <GridPane.margin>
+                                <Insets left="40.0" />
+                            </GridPane.margin>
+                            <cursor>
+                                <Cursor fx:constant="OPEN_HAND" />
+                            </cursor>
+                        </Button>
                     </children>
                 </GridPane>
             </children>
