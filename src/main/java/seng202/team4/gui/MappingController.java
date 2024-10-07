@@ -4,7 +4,9 @@ import com.sun.javafx.webkit.WebConsoleListener;
 import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.control.Button;
 import javafx.scene.control.RadioButton;
+import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
@@ -24,13 +26,15 @@ import seng202.team4.utils.Originator;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.ResourceBundle;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 
 
 public class MappingController implements Originator, Initializable {
+    public TextField wineryNameTextField;
+    public Button addWineryButton;
     @FXML
     private RadioButton heatmapRadioButton;
     @FXML
@@ -46,6 +50,8 @@ public class MappingController implements Originator, Initializable {
     private LocationService locationService;
     private MappingService mappingService;
     private List<Winery> wineries;
+    private double selectedLat;
+    private double selectedLong;
     List<HeatMapMarker> heatMapData = new ArrayList<>();
 
 
@@ -72,7 +78,7 @@ public class MappingController implements Originator, Initializable {
     private void loadHeatMapData() {
         List<String> regions = locationService.getRegions("New Zealand");
         int totalRegions = regions.size();
-        int numThreads = 16;
+        int numThreads = 17;
         int regionsPerThread = (int) Math.ceil((double) totalRegions / numThreads);
 
         ExecutorService executorService = Executors.newFixedThreadPool(numThreads);
@@ -84,11 +90,14 @@ public class MappingController implements Originator, Initializable {
 
             // Submit a task for each thread
             executorService.submit(() -> {
+                Random rand = new Random();
                 for (int j = start; j < end; j++) {
                     Position position = mappingService.queryAddress(regions.get(j));
                     int winesInRegion = wineService.getNumWinesFromRegion(regions.get(j));
-                    HeatMapMarker point = new HeatMapMarker(position.getLatitude(), position.getLongitude(), Math.log(winesInRegion) + 1000);
-                    heatMapData.add(point);
+                    if (winesInRegion > 5) {
+                        HeatMapMarker point = new HeatMapMarker(position.getLatitude(), position.getLongitude(), Math.log(winesInRegion) + 700);
+                        heatMapData.add(point);
+                    }
                 }
             });
         }
@@ -133,6 +142,14 @@ public class MappingController implements Originator, Initializable {
                         log.warn("error loading javascript");
                     }
                 });
+    }
+
+    @FXML
+    public void onAddWineryPressed() {
+        String wineryName  = wineryNameTextField.getText();
+        javaScriptConnector.call("addWineryMarker", wineryName, selectedLat, selectedLong);
+
+
     }
 
 
