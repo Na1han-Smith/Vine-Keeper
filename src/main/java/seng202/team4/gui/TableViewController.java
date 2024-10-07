@@ -416,7 +416,7 @@ public class TableViewController implements Initializable, Originator, Filters {
                 }
 
                 List<Wine> bad = wines.subList(0, firstVal);
-                List<Wine> good = wines.subList(firstVal, wines.size() - 1);
+                List<Wine> good = wines.subList(firstVal, wines.size());
 
                 ArrayList<Wine> goodList = new ArrayList<>();
                 goodList.addAll(good);
@@ -444,7 +444,7 @@ public class TableViewController implements Initializable, Originator, Filters {
                 }
 
                 List<Wine> badS = wines.subList(0, firstValS);
-                List<Wine> goodS = wines.subList(firstValS, wines.size() - 1);
+                List<Wine> goodS = wines.subList(firstValS, wines.size());
 
                 ArrayList<Wine> goodListS = new ArrayList<>();
                 goodListS.addAll(goodS);
