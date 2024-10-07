@@ -99,7 +99,7 @@ public class DataVisualisationController implements Initializable, Originator, F
                 scatterChart.getData().clear();
             }
         } catch (InvalidParameterException e) {
-            log.error("Error occurred when searching", e);
+            log.info("User entered at least 1 invalid parameter " + e.getMessage());
         }
     }
 
@@ -254,7 +254,12 @@ public class DataVisualisationController implements Initializable, Originator, F
 
     @Override
     public void saveState() {
-        History.addMemento(new GraphingMomento(filterService.collateParameters(), "/fxml/data_visulisation.fxml", DataVisualisationController.class));
+        try {
+            History.addMemento(new GraphingMomento(filterService.collateParameters(), "/fxml/data_visulisation.fxml", DataVisualisationController.class));
+
+        } catch (InvalidParameterException e){
+            log.info("User entered at least 1 invalid parameter " + e.getMessage());
+        }
     }
 
     @FXML

@@ -210,7 +210,11 @@ public class TableViewController implements Initializable, Originator, Filters {
 
     @Override
     public void saveState(){
-        History.addMemento(new HomePageMemento(filterService.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex));
+        try {
+            History.addMemento(new HomePageMemento(filterService.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex));
+        } catch (InvalidParameterException e){
+            log.info("User entered at least 1 invalid parameter " + e.getMessage());
+        }
     }
 
     @Override
@@ -493,7 +497,7 @@ public class TableViewController implements Initializable, Originator, Filters {
             updateFinalPageText(totalWinesPages);
             setupRows();
         } catch (InvalidParameterException e) {
-            log.error("Error occurred when searching", e);
+            log.info("User entered at least 1 invalid parameter " + e.getMessage());
         }
     }
 

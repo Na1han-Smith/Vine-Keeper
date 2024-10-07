@@ -15,5 +15,4 @@
    </Label>
    <RadioButton fx:id="heatmapRadioButton" layoutX="14.0" layoutY="64.0" mnemonicParsing="false" text="Wine Heatmap" />
    <RadioButton fx:id="wineryRadioButton" layoutX="150.0" layoutY="64.0" mnemonicParsing="false" text="Winery Locations" />
-   <RadioButton layoutX="14.0" layoutY="103.0" mnemonicParsing="false" text="Wines by Region" />
 </AnchorPane>

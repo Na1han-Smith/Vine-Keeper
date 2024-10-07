@@ -4,9 +4,12 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.scene.control.TextFormatter;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import seng202.team4.exceptions.InvalidParameterException;
 import seng202.team4.gui.InputFilterController;
 import seng202.team4.gui.TableViewController;
+import seng202.team4.repository.DatabaseManager;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -20,6 +23,8 @@ public class FilterService {
     private final TableViewService tableViewService;
     private final LocationService locationService;
     private final WineService wineService;
+    private static final Logger log = LogManager.getLogger(FilterService.class);
+
 
 
     /**
