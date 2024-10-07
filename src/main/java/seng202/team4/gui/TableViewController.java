@@ -116,7 +116,7 @@ public class TableViewController implements Initializable, Originator, Filters {
     private double pageSize = 14.0;
     private int startIndex;
     private int endIndex;
-    private String[] headerFields = new String[0];;
+    private List<String> headerFields = new ArrayList<>();
 
     /**
      * Initializes the controller class. This method is called automatically after the FXML file has been loaded.
@@ -382,7 +382,7 @@ public class TableViewController implements Initializable, Originator, Filters {
             Stage popupStage = new Stage();
 
             CSVColumnMatchController columnMatchController = loader.getController();
-            columnMatchController.init(headerFields);
+            columnMatchController.init(headerFields, file, wineService);
 
             CSVColumnMatchController columnMatchController = new CSVColumnMatchController();
             columnMatchController.setHeaderFields(headerFields);
