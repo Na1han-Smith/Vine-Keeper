@@ -29,13 +29,13 @@ public class AddEntryController {
     @FXML
     private TextField wineNameTextField;
     @FXML
-    private ComboBox countryMenuButton;
+    private ComboBox<String> countryMenuButton;
     @FXML
-    private ComboBox regionMenuButton;
+    private ComboBox<String> regionMenuButton;
     @FXML
-    private ComboBox vintageComboBox;
+    private ComboBox<String> vintageComboBox;
     @FXML
-    private ComboBox varietyComboBox;
+    private ComboBox<String> varietyComboBox;
     @FXML
     private TextField priceTextField;
     @FXML
@@ -74,6 +74,8 @@ public class AddEntryController {
     private Label submitResultLabel;
     @FXML
     private Button vinekeeperButton;
+    @FXML
+    private Button backButton;
     private List<TextField> scores;
     private List<TextField> tasters;
     private List<TextField> awards;
@@ -182,7 +184,7 @@ public class AddEntryController {
         regionMenuButton.setItems(filteredRegions);
         regionMenuButton.setValue(wine.getRegion());
         regionMenuButton.setDisable(false);
-        vintageComboBox.setValue(wine.getVintage());
+        vintageComboBox.setValue(Integer.toString(wine.getVintage()));
         varietyComboBox.setValue(wine.getVariety());
         double price = wine.getPrice();
         if (price > 0) {
@@ -233,7 +235,21 @@ public class AddEntryController {
             mainPageController.resetMainPage();
             mainPageController.restorePage();
         }
+    }
 
+    /**
+     * Handles the action event to stop the Add Entry process and return to the main table view.
+     * This method resets the main page and then displays the table view.*
+     */
+    @FXML
+    private void onBackClicked() {
+        Alert backAlert = new Alert(Alert.AlertType.CONFIRMATION);
+        backAlert.setContentText("Are you sure you want to go back? Your current progress will be lost.");
+        Optional<ButtonType> result = backAlert.showAndWait();
+        if (result.get() == ButtonType.OK) {
+            mainPageController.resetMainPage();
+            mainPageController.restorePage();
+        }
     }
 
     /**

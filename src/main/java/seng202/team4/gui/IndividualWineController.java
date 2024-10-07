@@ -41,6 +41,8 @@ public class IndividualWineController implements Originator {
     @FXML
     private Label tastingNotesLabel;
     @FXML
+    private Label varietyLabel;
+    @FXML
     private Button tastingNotesButton;
     @FXML
     private Label wineName;
@@ -97,6 +99,7 @@ public class IndividualWineController implements Originator {
         int vintage = wine.getVintage();
         String vintageString = String.valueOf(vintage);
         vintageLabel.setText(vintageString);
+        varietyLabel.setText(wine.getVariety());
         locationLabel.setText(wine.getWinery() + " - " + wine.getRegion() + " (" + wine.getCountry() + ")");
         if (wine.getDescription() != null && !wine.getDescription().isBlank()) {
             descriptionText.setText(wine.getDescription());
@@ -105,7 +108,7 @@ public class IndividualWineController implements Originator {
             descriptionText.setAlignment(Pos.TOP_LEFT);
         }
         if (wine.getPrice() == 0) {
-            priceLabel.setText("");
+            priceLabel.setText("N/A");
         } else {
             priceLabel.setText("$" + String.format("%.2f", wine.getPrice()));
         }

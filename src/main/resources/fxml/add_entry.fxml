@@ -18,7 +18,7 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1200.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/21.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.AddEntryController">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1200.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.AddEntryController">
     <left>
         <GridPane prefHeight="505.0" prefWidth="600.0" BorderPane.alignment="CENTER">
             <columnConstraints>
@@ -108,18 +108,6 @@
                 </Button>
             <AnchorPane fx:id="headerBar" maxWidth="-Infinity" minWidth="-Infinity" prefHeight="64.0" prefWidth="1200.0">
                <children>
-                  <Button fx:id="backButton" alignment="BOTTOM_LEFT" layoutX="6.0" layoutY="5.0" mnemonicParsing="false" prefHeight="65.0" prefWidth="65.0">
-                     <graphic>
-                        <ImageView fitHeight="44.0" fitWidth="58.0" pickOnBounds="true" preserveRatio="true">
-                           <image>
-                              <Image url="@../images/back-button.png" />
-                           </image>
-                        </ImageView>
-                     </graphic>
-                     <tooltip>
-                        <Tooltip text="Go back" />
-                     </tooltip>
-                  </Button>
                   <ImageView fitHeight="57.0" fitWidth="130.0" layoutX="1050.0" layoutY="12.0" pickOnBounds="true" preserveRatio="true">
                      <image>
                         <Image url="@../images/logo.png" />
@@ -134,6 +122,18 @@
                      </padding>
                      <tooltip>
                         <Tooltip text="Home - View Wines" />
+                     </tooltip>
+                  </Button>
+                  <Button fx:id="backButton" alignment="BOTTOM_LEFT" layoutX="6.0" layoutY="5.0" mnemonicParsing="false" onAction="#onBackClicked" prefHeight="62.0" prefWidth="65.0">
+                     <graphic>
+                        <ImageView fitHeight="44.0" fitWidth="58.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../images/back-button.png" />
+                           </image>
+                        </ImageView>
+                     </graphic>
+                     <tooltip>
+                        <Tooltip text="Go back" />
                      </tooltip>
                   </Button>
                </children>

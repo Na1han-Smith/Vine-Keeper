@@ -3,26 +3,18 @@ package seng202.team4.cucumber;
 import io.cucumber.java.en.*;
 import seng202.team4.models.Wine;
 import seng202.team4.repository.DatabaseManager;
-import seng202.team4.repository.WineDAO;
 import seng202.team4.services.WineService;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TableFilterStepDefinitions {
 
-    static WineDAO wineDAO = new WineDAO();
-    static WineService wineService = new WineService();
     static DatabaseManager databaseManager = DatabaseManager.getInstance(true);
-    Wine entry;
+    static WineService wineService = new WineService();
     List<Wine> entries;
-    int updated;
-    boolean deleted;
+
 
     @Given("The user is on the main page")
     public void userIsOnMainPage() {

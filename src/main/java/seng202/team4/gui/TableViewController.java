@@ -38,21 +38,21 @@ public class TableViewController implements Initializable, Originator, Filters {
     @FXML
     private Button searchButton;
     @FXML
-    private ComboBox sortByDropdown;
+    private ComboBox<String> sortByDropdown;
     @FXML
     private Button uploadSourceButton;
     @FXML
     private Button addEntryButton;
     @FXML
-    private ComboBox countryDropdown;
+    private ComboBox<String> countryDropdown;
     @FXML
-    private ComboBox regionDropdown;
+    private ComboBox<String> regionDropdown;
     @FXML
-    private ComboBox varietyDropdown;
+    private ComboBox<String> varietyDropdown;
     @FXML
-    private ComboBox yearMinDropdown;
+    private ComboBox<String> yearMinDropdown;
     @FXML
-    private ComboBox yearMaxDropdown;
+    private ComboBox<String> yearMaxDropdown;
     @FXML
     private TextField priceMinField;
     @FXML

@@ -5,22 +5,16 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import seng202.team4.models.Wine;
 import seng202.team4.repository.DatabaseManager;
-import seng202.team4.repository.WineDAO;
 import seng202.team4.services.WineService;
 
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class FavouritesStepDefinitions {
 
-    static WineDAO wineDAO = new WineDAO();
-    static WineService wineService = new WineService();
     static DatabaseManager databaseManager = DatabaseManager.getInstance(true);
+    static WineService wineService = new WineService();
     Wine entry;
-    List<Wine> entries;
-    int updated;
-    boolean deleted;
 
     @Given("The user is on viewing a wine to favourite")
     public void userIsOnIndividualWine() {
