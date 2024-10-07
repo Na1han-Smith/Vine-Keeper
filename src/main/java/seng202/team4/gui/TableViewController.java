@@ -8,7 +8,6 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.Button;
@@ -18,9 +17,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.image.Image;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -55,21 +52,21 @@ public class TableViewController implements Initializable {
     @FXML
     private Button searchButton;
     @FXML
-    private ComboBox sortByDropdown;
+    private ComboBox<String> sortByDropdown;
     @FXML
     private Button uploadSourceButton;
     @FXML
     private Button addEntryButton;
     @FXML
-    private ComboBox countryDropdown;
+    private ComboBox<String> countryDropdown;
     @FXML
-    private ComboBox regionDropdown;
+    private ComboBox<String> regionDropdown;
     @FXML
-    private ComboBox varietyDropdown;
+    private ComboBox<String> varietyDropdown;
     @FXML
-    private ComboBox yearMinDropdown;
+    private ComboBox<String> yearMinDropdown;
     @FXML
-    private ComboBox yearMaxDropdown;
+    private ComboBox<String> yearMaxDropdown;
     @FXML
     private TextField priceMinField;
     @FXML
@@ -102,7 +99,7 @@ public class TableViewController implements Initializable {
     private final ObservableList<String> sortByOptions = FXCollections.observableArrayList("None", "Vintage", "Price", "Score");
     private  ObservableList<Wine> wines;
     private Desktop desktop = Desktop.getDesktop();
-    private String[] headerFields = new String[0];;
+    private List<String> headerFields = new ArrayList<>();
 
     /**
      * Initializes the controller class. This method is called automatically after the FXML file has been loaded.
@@ -339,7 +336,7 @@ public class TableViewController implements Initializable {
     }
 
     /**
-     * Creates a file chooser to open files of type *.csv, then passes the file into processCSV().
+     * Creates a file chooser to open files of type *.csv, then passes the chosen CSV file into processCSV().
      */
     @FXML
     public void onUploadSourcePressed() {
@@ -358,7 +355,8 @@ public class TableViewController implements Initializable {
     }
 
     /**
-     * Processes CSV file. Work in progress.
+     * Creates an instance of CSVColumnMatchController, which handles CSV column matching in a separate popup window.
+     * Called by onUploadSourcePressed().
      * @param file The chosen .csv file
      */
     private void processCSV(File file) {
@@ -367,7 +365,7 @@ public class TableViewController implements Initializable {
             String headerLine = reader.readLine();
                     
             if (headerLine != null) {
-                this.headerFields = headerLine.split(",");
+                this.headerFields = List.of(headerLine.split(","));
             }
 
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/csv_column_select.fxml"));
@@ -376,7 +374,7 @@ public class TableViewController implements Initializable {
             Stage popupStage = new Stage();
 
             CSVColumnMatchController columnMatchController = loader.getController();
-            columnMatchController.init(headerFields);
+            columnMatchController.init(headerFields, file, wineService);
 
             Scene scene = new Scene(root);
             popupStage.setScene(scene);
@@ -386,8 +384,6 @@ public class TableViewController implements Initializable {
             popupStage.getIcons().add(icon);
             popupStage.show();
 
-//            columnMatchController.start(new Stage(), headerFields);
-//            columnMatchController.setHeaderFields(headerFields);
 
         } catch (IOException ex) {
             Logger.getLogger(TableViewController.class.getName()).log(Level.SEVERE, "Error processing CSV file", ex);
