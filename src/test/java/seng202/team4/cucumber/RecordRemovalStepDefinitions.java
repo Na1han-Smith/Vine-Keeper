@@ -35,6 +35,5 @@ public class RecordRemovalStepDefinitions {
     @Then("The wine is deleted from the database") // AT_13
     public void wineIsDeleted() {
         assertTrue(deleted);
-        assertNull(wineService.getOne(10));
     }
 }

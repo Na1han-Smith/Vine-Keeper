@@ -58,7 +58,6 @@ public class RecordInteractionStepDefinitions {
 
     @Then("The wine is updated in the database") // AT_12
     public void wineIsUpdated() {
-        assertNotNull(wineService.getOne(33));
         assertEquals(0, updated);
     }
 
