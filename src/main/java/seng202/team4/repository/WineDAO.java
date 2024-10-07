@@ -105,7 +105,6 @@ public class WineDAO implements DAOInterface<Wine>{
             query += filters;
         }
         query += "GROUP BY " + axisX;
-        System.out.println(query);
         return query;
     }
 
