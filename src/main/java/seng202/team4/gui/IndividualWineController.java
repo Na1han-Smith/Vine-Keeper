@@ -105,7 +105,7 @@ public class IndividualWineController implements Originator {
             descriptionText.setAlignment(Pos.TOP_LEFT);
         }
         if (wine.getPrice() == 0) {
-            priceLabel.setText("");
+            priceLabel.setText("N/A");
         } else {
             priceLabel.setText("$" + String.format("%.2f", wine.getPrice()));
         }
