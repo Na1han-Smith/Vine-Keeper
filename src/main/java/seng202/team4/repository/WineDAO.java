@@ -52,10 +52,11 @@ public class WineDAO implements DAOInterface<Wine>{
     /**
      * Gets a batch of results based on a search function. Builds query dynamically.
      * Called by TableViewController
-     * @param parameters List of form [batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
+     * @param parameters List of form [searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
      * @return list of wines which match ALL search conditions entered by filters and search bar.
      */
     public HashMap<String, Integer> getGraphBatch(List<String> parameters, List<String> graphAxis) {
+        System.out.println(parameters);
         String query = getQueryAverages(parameters, graphAxis);  // Get query for graphing averages
         // Prepare and execute query statement for search bar parameters
         try (Connection conn = manager.connect();
@@ -84,26 +85,26 @@ public class WineDAO implements DAOInterface<Wine>{
                  """;
         // Add filters (country, region, variety, yearMin, yearMax, priceMin, priceMax) to query
         String filters = "";
+        if (parameters.get(1) != null) {
+            filters += " AND (country LIKE '%" + parameters.get(1) + "%')";
+        }
         if (parameters.get(2) != null) {
-            filters += " AND (country LIKE '%" + parameters.get(2) + "%')";
+            filters += " AND (region LIKE '%" + parameters.get(2) + "%')";
         }
         if (parameters.get(3) != null) {
-            filters += " AND (region LIKE '%" + parameters.get(3) + "%')";
+            filters += " AND (variety LIKE '%" + parameters.get(3) + "%')";
         }
         if (parameters.get(4) != null) {
-            filters += " AND (variety LIKE '%" + parameters.get(4) + "%')";
+            filters += " AND (vintage >= " + parameters.get(4) + ")";
         }
         if (parameters.get(5) != null) {
-            filters += " AND (vintage >= " + parameters.get(5) + ")";
+            filters += " AND (vintage <= " + parameters.get(5) + ")";
         }
         if (parameters.get(6) != null) {
-            filters += " AND (vintage <= " + parameters.get(6) + ")";
+            filters += " AND (price >= " + parameters.get(6) + ")";
         }
         if (parameters.get(7) != null) {
-            filters += " AND (price >= " + parameters.get(7) + ")";
-        }
-        if (parameters.get(8) != null) {
-            filters += " AND (price <= " + parameters.get(8) + ")";
+            filters += " AND (price <= " + parameters.get(7) + ")";
         }
         // If filters have been added, add them to the query string
         if (!Objects.equals(filters, "")) {
