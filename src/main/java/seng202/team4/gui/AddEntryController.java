@@ -121,6 +121,7 @@ public class AddEntryController {
                 regionMenuButton.setDisable(false);
                 submitResultLabel.setText("");
                 ObservableList<String> regionsInCountry = FXCollections.observableArrayList(locationService.getRegions(((String) countryMenuButton.getValue()).strip())); // will do region DAO for regions in country from database
+                FXCollections.sort(regionsInCountry);
                 FilteredList<String> filteredRegions = new FilteredList<>(regionsInCountry);
                 regionMenuButton.getEditor().textProperty().addListener(new InputFilterController(regionMenuButton, filteredRegions));
                 regionMenuButton.setItems(filteredRegions);
@@ -138,6 +139,7 @@ public class AddEntryController {
 
         // populate varieties dropdown combo box, make it searchable and filtered
         ObservableList<String> varieties = FXCollections.observableArrayList(wineService.getVarieties()); // will do variety DAO from database
+        FXCollections.sort(varieties);
         FilteredList<String> filteredVarieties = new FilteredList<>(varieties);
         varietyComboBox.getEditor().textProperty().addListener(new InputFilterController(varietyComboBox, filteredVarieties));
         varietyComboBox.setItems(filteredVarieties);
@@ -180,6 +182,7 @@ public class AddEntryController {
         wineNameTextField.setText(wine.getName());
         countryMenuButton.setValue(wine.getCountry());
         ObservableList<String> regionsInCountry = FXCollections.observableArrayList(locationService.getRegions(((String) countryMenuButton.getValue()).strip())); // will do region DAO for regions in country from database
+        FXCollections.sort(regionsInCountry);
         FilteredList<String> filteredRegions = new FilteredList<>(regionsInCountry);
         regionMenuButton.getEditor().textProperty().addListener(new InputFilterController(regionMenuButton, filteredRegions));
         regionMenuButton.setItems(filteredRegions);
