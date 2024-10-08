@@ -66,7 +66,7 @@ public class DataVisualisationController implements Initializable, Originator, F
     @FXML
     private Label errorLabel;
     private ObservableList<Wine> wines;
-    private int batchNumber = 0;
+
     private boolean isNewSearch = false;
     private  MainPageController mainPageController;
     private WineService wineService;
@@ -410,8 +410,4 @@ public class DataVisualisationController implements Initializable, Originator, F
         errorLabel.setVisible(state);
     }
 
-    @Override
-    public int getBatchNumber() {
-        return batchNumber;
-    }
 }

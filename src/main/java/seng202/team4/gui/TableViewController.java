@@ -87,7 +87,6 @@ public class TableViewController implements Initializable, Originator, Filters {
     private Button endButton;
     private MainPageController mainPageController;
     private WineService wineService;
-    private int batchNumber = 0;
     private boolean isNewSearch = false;
     private TableViewService tableViewService;
     private LocationService locationService;
@@ -194,10 +193,6 @@ public class TableViewController implements Initializable, Originator, Filters {
         errorLabel.setVisible(state);
     }
 
-    @Override
-    public int getBatchNumber() {
-        return batchNumber;
-    }
 
     public ComboBox<String> getSortByDropdown() {
         return sortByDropdown;
