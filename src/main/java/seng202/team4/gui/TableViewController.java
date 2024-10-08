@@ -222,12 +222,12 @@ public class TableViewController implements Initializable, Originator, Filters {
         updateFinalPageText(totalWinesPages);
         setupRows();
         //checkLastBatch();
-        if (!Objects.equals(parameters.get(1), null)) {
-            searchField.setText(parameters.get(1));
+        if (!Objects.equals(parameters.get(0), null)) {
+            searchField.setText(parameters.get(0));
         }
         filterService.restoreFilters(parameters);
-        if (!Objects.equals(parameters.get(9), "null")) {
-            sortByDropdown.setValue(parameters.get(9));
+        if (!Objects.equals(parameters.get(8), "null")) {
+            sortByDropdown.setValue(parameters.get(8));
         }
         searchField.requestFocus();
         searchField.positionCaret(searchField.getText().length());
@@ -251,11 +251,18 @@ public class TableViewController implements Initializable, Originator, Filters {
             });
             return row;
         });
+
         updateNavigationState();
         updateCurrentPageText();
+
         if (sorted) {
             sortBy(sortByDropdown.getValue());
         }
+        if (wines.isEmpty()) {
+            mainTableView.setItems(FXCollections.observableArrayList());
+            return;
+        }
+
         List<Wine> sublist = wines.subList(startIndex, endIndex);
         ObservableList<Wine> observableSublist = FXCollections.observableArrayList(sublist);
         mainTableView.setItems(observableSublist);

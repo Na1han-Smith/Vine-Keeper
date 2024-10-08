@@ -108,7 +108,7 @@ public class WineRepositoryTest {
     @Test
     public void testGetBatch() {
         List<String> parameters = new ArrayList<>(Arrays.asList(
-                null, "Giesen Group Sauvignon Blanc", null, null, null, null, null, null, null, null, null));
+                "Giesen Group Sauvignon Blanc", null, null, null, null, null, null, null, null));
         Assertions.assertEquals(2, wineDAO.getBatch(parameters).size());
     }
 
@@ -118,7 +118,7 @@ public class WineRepositoryTest {
     @Test
     public void testGetSearchWords() throws InvocationTargetException, IllegalAccessException, NoSuchMethodException {
         List<String> parameters = new ArrayList<>(Arrays.asList(
-                null, "Giesen Group  Sauvignon Blanc", null, null, null, null, null, null, null, null, null));
+                "Giesen Group  Sauvignon Blanc", null, null, null, null, null, null, null, null));
         List<String> expected = new ArrayList<>(Arrays.asList("Giesen", "Group", "Sauvignon", "Blanc"));
 
         Method method = wineDAO.getClass().getDeclaredMethod("getSearchWords", List.class);
