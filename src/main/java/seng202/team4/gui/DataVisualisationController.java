@@ -21,7 +21,7 @@ import java.util.*;
 public class DataVisualisationController implements Initializable, Originator, Filters {
     private static final Log log = LogFactory.getLog(DataVisualisationController.class);
     @FXML
-    public ScatterChart scatterChart;
+    public ScatterChart<String, Number> scatterChart;
     @FXML
     public ComboBox<String> pickerAxisX;
     @FXML
@@ -30,6 +30,16 @@ public class DataVisualisationController implements Initializable, Originator, F
     public CategoryAxis distributionLabelX;
     @FXML
     public NumberAxis distributionLabelY;
+    @FXML
+    public CategoryAxis pickerLabelX;
+    @FXML
+    public NumberAxis pickerLabelY;
+    @FXML
+    public Tab distributionTab;
+    @FXML
+    public Tab pickerTab;
+    @FXML
+    public TabPane tabPane;
     @FXML
     private BarChart<String, Number> barChart;
     @FXML
@@ -106,6 +116,8 @@ public class DataVisualisationController implements Initializable, Originator, F
         // Add actionEvents to ComboBoxes
         distributionAxisX.setOnAction(event -> executeAverages());
         distributionAxisY.setOnAction(event -> executeAverages());
+        pickerAxisX.setOnAction(event -> executeSearch());
+        pickerAxisY.setOnAction(event -> executeSearch());
     }
 
     @Override
@@ -115,6 +127,9 @@ public class DataVisualisationController implements Initializable, Originator, F
             wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
             mainPageController.setWines(wines);
             executeAverages();
+            if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
+                initializeScatterChart();
+            }
         } catch (InvalidParameterException e) {
             log.error("Error occurred when searching", e);
         }
@@ -146,12 +161,16 @@ public class DataVisualisationController implements Initializable, Originator, F
      * and plots data as a scatter chart
      */
     public void initializeScatterChart() {
-        // Create the series
+        // Clear previous data
         scatterChart.getData().clear();
+
+        // Create the series
         XYChart.Series<String, Number> series = new XYChart.Series<>();
-        series.setName("Wine Scores and Prices");
         int wineCount = 0;
         int maxWinesToPlot = 10000; // Maximum number of wines to plot
+
+        // Create an ObservableList to store all the score categories
+        ObservableList<String> scoreCategories = FXCollections.observableArrayList();
 
         // Populate the ScatterChart
         for (Wine wine : mainPageController.getWines()) {
@@ -161,6 +180,12 @@ public class DataVisualisationController implements Initializable, Originator, F
             if (!wine.getScores().isEmpty()) {
                 String scoreLabel = String.valueOf(wine.getAverageScores());
                 double price = wine.getPrice();
+
+                // Add scoreLabel to the ObservableList if not already present
+                if (!scoreCategories.contains(scoreLabel)) {
+                    scoreCategories.add(scoreLabel);
+                }
+
                 // Create data point for ScatterChart
                 XYChart.Data<String, Number> data = new XYChart.Data<>(scoreLabel, price);
                 data.setNode(new Circle(1));
@@ -174,11 +199,19 @@ public class DataVisualisationController implements Initializable, Originator, F
             }
             wineCount++;
         }
-        // Plot data
+
+        // Set categories for the X-axis
+        CategoryAxis xAxis = (CategoryAxis) scatterChart.getXAxis();
+        xAxis.setCategories(scoreCategories);
+
+        // Plot the data
         scatterChart.getData().add(series);
+
+        // Enable zooming and dragging functionalities
         handleZooming();
         handleDragging();
     }
+
 
     public void handleZooming() {
         // Zooming functionality

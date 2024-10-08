@@ -20,7 +20,7 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<AnchorPane prefHeight="510.0" prefWidth="1200.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.DataVisualisationController">
+<AnchorPane prefHeight="510.0" prefWidth="1200.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/21.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.DataVisualisationController">
    <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="510.0" prefWidth="1200.0" style="-fx-background-color: WHITE;">
       <left>
          <GridPane BorderPane.alignment="CENTER">
@@ -42,11 +42,11 @@
        <ColumnConstraints hgrow="SOMETIMES" maxWidth="986.6666870117188" minWidth="10.0" prefWidth="986.6666870117188" />
      </columnConstraints>
       <children>
-         <TabPane prefHeight="448.0" prefWidth="622.0" tabClosingPolicy="UNAVAILABLE" GridPane.columnIndex="1">
-            <Tab text="Distributions">
+         <TabPane fx:id="tabPane" prefHeight="448.0" prefWidth="622.0" tabClosingPolicy="UNAVAILABLE" GridPane.columnIndex="1">
+            <Tab fx:id="distributionTab" text="Distributions">
                <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="422.0" prefWidth="706.0">
                   <children>
-                     <BarChart fx:id="barChart" layoutY="15.0" prefHeight="458.0" prefWidth="735.0" title="My Search Results...">
+                     <BarChart fx:id="barChart" layoutY="15.0" prefHeight="460.0" prefWidth="800.0" title="My Search Results...">
                        <xAxis>
                          <CategoryAxis fx:id="distributionLabelX" label="X axis" side="BOTTOM" />
                        </xAxis>
@@ -54,25 +54,25 @@
                          <NumberAxis fx:id="distributionLabelY" label="Y axis" side="LEFT" />
                        </yAxis>
                      </BarChart>
-                     <ComboBox fx:id="distributionAxisX" focusTraversable="false" layoutX="749.0" layoutY="184.0" prefWidth="150.0" promptText="X axis..." />
-                     <ComboBox fx:id="distributionAxisY" focusTraversable="false" layoutX="749.0" layoutY="223.0" prefWidth="150.0" promptText="Y axis..." />
+                     <ComboBox fx:id="distributionAxisX" focusTraversable="false" layoutX="815.0" layoutY="204.0" prefWidth="120.0" promptText="X axis..." />
+                     <ComboBox fx:id="distributionAxisY" focusTraversable="false" layoutX="815.0" layoutY="243.0" prefWidth="120.0" promptText="Y axis..." />
                   </children>
                </AnchorPane>
             </Tab>
-            <Tab text="WineChooser">
+            <Tab fx:id="pickerTab" text="WineChooser">
               <content>
                 <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
                      <children>
-                        <ScatterChart fx:id="scatterChart" layoutY="15.0" prefHeight="350.0" prefWidth="800.0" title="Score - Region">
+                        <ScatterChart fx:id="scatterChart" layoutY="15.0" prefHeight="460.0" prefWidth="800.0" title="My Search Results...">
                            <xAxis>
-                              <CategoryAxis label="X axis" side="BOTTOM" />
+                              <CategoryAxis fx:id="pickerLabelX" label="X axis" side="BOTTOM" />
                            </xAxis>
                            <yAxis>
-                              <NumberAxis label="Y axis" side="LEFT" />
+                              <NumberAxis fx:id="pickerLabelY" label="Y axis" side="LEFT" />
                            </yAxis>
                         </ScatterChart>
-                        <ComboBox fx:id="pickerAxisX" focusTraversable="false" layoutX="439.0" layoutY="362.0" prefWidth="150.0" promptText="X axis..." />
-                        <ComboBox fx:id="pickerAxisY" focusTraversable="false" layoutX="254.0" layoutY="362.0" prefWidth="150.0" promptText="Y axis..." />
+                        <ComboBox fx:id="pickerAxisX" focusTraversable="false" layoutX="815.0" layoutY="204.0" prefWidth="120.0" promptText="X axis..." />
+                        <ComboBox fx:id="pickerAxisY" focusTraversable="false" layoutX="815.0" layoutY="243.0" prefWidth="120.0" promptText="Y axis..." />
                      </children>
                   </AnchorPane>
               </content>
@@ -186,5 +186,8 @@
          </GridPane>
          <Label fx:id="errorLabel" prefHeight="51.0" prefWidth="170.0" text="Error Text" textFill="#ff4c4c" visible="false" wrapText="true" />
       </children>
+      <rowConstraints>
+         <RowConstraints />
+      </rowConstraints>
    </GridPane>
 </AnchorPane>
