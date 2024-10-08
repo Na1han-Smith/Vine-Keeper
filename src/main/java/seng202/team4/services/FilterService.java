@@ -234,6 +234,8 @@ public class FilterService {
      */
     public void resetFilters() {
         filters.setRegionDisabled(true);
+        filters.getPriceMinField().setText(null);
+        filters.getPriceMaxField().setText(null);
         filters.getRegionDropdown().setValue(null);
         filters.getVarietyDropdown().setValue(null);
         filters.getYearMinDropdown().setValue(null);
