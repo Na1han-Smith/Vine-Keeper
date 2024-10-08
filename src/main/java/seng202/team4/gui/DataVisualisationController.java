@@ -10,6 +10,7 @@ import javafx.scene.control.*;
 import javafx.scene.shape.Circle;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.jetbrains.annotations.NotNull;
 import seng202.team4.exceptions.InvalidParameterException;
 import seng202.team4.models.Wine;
 import seng202.team4.services.*;
@@ -128,7 +129,9 @@ public class DataVisualisationController implements Initializable, Originator, F
             mainPageController.setWines(wines);
             executeAverages();
             if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
-                initializeScatterChart();
+               if ((pickerAxisX.getValue() != null) && (pickerAxisY.getValue() != null)) {
+                    initializeScatterChart();
+                }
             }
         } catch (InvalidParameterException e) {
             log.error("Error occurred when searching", e);
@@ -163,55 +166,77 @@ public class DataVisualisationController implements Initializable, Originator, F
     public void initializeScatterChart() {
         // Clear previous data
         scatterChart.getData().clear();
-
-        // Create the series
+        scatterChart.setLegendVisible(false);
+        scatterChart.getXAxis().setTickLabelRotation(45);
+        pickerLabelX.setLabel(pickerAxisX.getValue());
+        pickerLabelY.setLabel(pickerAxisY.getValue());
+        CategoryAxis xAxis = (CategoryAxis) scatterChart.getXAxis();
+        xAxis.getCategories().clear();
+        
+        // Create the series and HashSet to store unique categories for the X-axis
         XYChart.Series<String, Number> series = new XYChart.Series<>();
-        int wineCount = 0;
-        int maxWinesToPlot = 10000; // Maximum number of wines to plot
-
-        // Create an ObservableList to store all the score categories
-        ObservableList<String> scoreCategories = FXCollections.observableArrayList();
+        Set<String> uniqueCategories = new HashSet<>();
 
         // Populate the ScatterChart
         for (Wine wine : mainPageController.getWines()) {
-            if (wineCount >= maxWinesToPlot) {
+            if (uniqueCategories.size() >= 10) {
                 break; // Stop processing if the limit is reached
             }
-            if (!wine.getScores().isEmpty()) {
-                String scoreLabel = String.valueOf(wine.getAverageScores());
-                double price = wine.getPrice();
 
-                // Add scoreLabel to the ObservableList if not already present
-                if (!scoreCategories.contains(scoreLabel)) {
-                    scoreCategories.add(scoreLabel);
-                }
+            // Setup categories
+            String category = getString(wine);
+            uniqueCategories.add(category);
+            XYChart.Data<String, Number> data = getStringNumberData(wine, category);
 
-                // Create data point for ScatterChart
-                XYChart.Data<String, Number> data = new XYChart.Data<>(scoreLabel, price);
-                data.setNode(new Circle(1));
+            // Add click event to view the corresponding wine details
+            data.getNode().setOnMouseClicked(event -> {
+                mainPageController.setWine(wine);
+                mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
+            });
 
-                // Add click event to view the corresponding wine details
-                data.getNode().setOnMouseClicked(event -> {
-                    mainPageController.setWine(wine);
-                    mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
-                });
-                series.getData().add(data);
-            }
-            wineCount++;
+            // Add the data point to the series
+            series.getData().add(data);
         }
 
-        // Set categories for the X-axis
-        CategoryAxis xAxis = (CategoryAxis) scatterChart.getXAxis();
-        xAxis.setCategories(scoreCategories);
-
         // Plot the data
+        ObservableList<String> categories = FXCollections.observableArrayList(uniqueCategories);
+        xAxis.setCategories(categories);
         scatterChart.getData().add(series);
 
-        // Enable zooming and dragging functionalities
         handleZooming();
         handleDragging();
     }
 
+    private String getString(Wine wine) {
+        String category = "";
+
+        // Determine the category based on the selected value in pickerAxisX
+        if (Objects.equals(pickerAxisX.getValue(), "Country")) {
+            category = wine.getCountry();
+        } else if (Objects.equals(pickerAxisX.getValue(), "Region")) {
+            category = wine.getRegion();
+        } else if (Objects.equals(pickerAxisX.getValue(), "Variety")) {
+            category = wine.getVariety();
+        } else if (Objects.equals(pickerAxisX.getValue(), "Winery")) {
+            category = wine.getWinery();
+        }
+        return category;
+    }
+
+    private XYChart.Data<String, Number> getStringNumberData(Wine wine, String category) {
+        double numericData = 0;
+        if (Objects.equals(pickerAxisY.getValue(), "Score")) {
+            numericData = wine.getAverageScores();
+        } else if (Objects.equals(pickerAxisY.getValue(), "Price")) {
+            numericData = wine.getPrice();
+        } else if (Objects.equals(pickerAxisY.getValue(), "Vintage")) {
+            numericData = wine.getVintage();
+        }
+        // Create data point for ScatterChart with the category and wine price
+        XYChart.Data<String, Number> data = new XYChart.Data<>(category, numericData);
+        data.setNode(new Circle(2));
+        return data;
+    }
 
     public void handleZooming() {
         // Zooming functionality
