@@ -341,6 +341,7 @@ public class TableViewController implements Initializable, Originator, Filters {
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Open CSV");
         FileChooser.ExtensionFilter csvFilter = new FileChooser.ExtensionFilter("CSV files (*.csv)", "*.csv");
+        fileChooser.getExtensionFilters().add(csvFilter);
         fileChooser.setSelectedExtensionFilter(csvFilter);
         fileChooser.setInitialDirectory(new File(System.getProperty("user.home")));
 
