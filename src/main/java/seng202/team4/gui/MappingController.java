@@ -10,6 +10,7 @@ import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import seng202.team4.exceptions.InvalidWIneryException;
 import seng202.team4.models.HeatMapMarker;
 import seng202.team4.models.Position;
 import seng202.team4.models.Winery;
@@ -34,6 +35,7 @@ public class MappingController implements Originator, Initializable {
     public Button addWineryButton;
     public Label latitudeLabel;
     public Label longitudeLabel;
+    public Label submitWineryErrorLabel;
     @FXML
     private RadioButton heatmapRadioButton;
     @FXML
@@ -68,8 +70,10 @@ public class MappingController implements Originator, Initializable {
         mapOptions.selectedToggleProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == wineryRadioButton){
                 displayWineries();
+                addWineryButton.setDisable(false);
             } else {
                 displayHeatMap();
+                addWineryButton.setDisable(true);
             }
         });
         initMap();
@@ -106,7 +110,6 @@ public class MappingController implements Originator, Initializable {
         int totalRegions = regions.size();
         int numThreads = 10;
         int regionsPerThread = (int) Math.ceil((double) totalRegions / numThreads);
-
         ExecutorService executorService = Executors.newFixedThreadPool(numThreads);
 
         // Assign each thread its own chunk of the region list
@@ -149,10 +152,20 @@ public class MappingController implements Originator, Initializable {
     @FXML
     public void onAddWineryPressed() {
         String wineryName  = wineryNameTextField.getText();
-        javaScriptConnector.call("addWineryMarker", wineryName, selectedLat, selectedLong);
+        Winery newWinery  = new Winery(wineryName, "New Zealand", selectedLat, selectedLong);
+        try {
+            submitWineryErrorLabel.setVisible(false);
+            if (mappingService.validateWinery(newWinery)){
+                javaScriptConnector.call("addWineryMarker", wineryName, selectedLat, selectedLong);
+                submitWineryErrorLabel.setVisible(false);
+                wineryService.add(new Winery(wineryName, "New Zealand", selectedLat, selectedLong));
+                wineries = wineryService.getWineries(List.of("New Zealand"));
+            }
+        } catch (InvalidWIneryException e) {
+            submitWineryErrorLabel.setVisible(true);
+            submitWineryErrorLabel.setText(e.getMessage());
+        }
 
-        wineryService.add(new Winery(wineryName, "New Zealand", selectedLat, selectedLong));
-        wineries = wineryService.getWineries(List.of("New Zealand"));
 
 
     }

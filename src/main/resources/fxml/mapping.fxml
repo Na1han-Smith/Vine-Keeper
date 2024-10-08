@@ -57,6 +57,7 @@
                <Font size="17.0" />
             </font>
          </Button>
+         <Label fx:id="submitWineryErrorLabel" layoutX="164.0" layoutY="160.0" prefHeight="35.0" prefWidth="241.0" text="error adding wine to map" visible="false" wrapText="true" />
       </AnchorPane>
    </TitledPane>
 </AnchorPane>

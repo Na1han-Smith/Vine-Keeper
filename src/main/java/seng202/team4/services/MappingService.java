@@ -1,18 +1,29 @@
 package seng202.team4.services;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
+import seng202.team4.exceptions.InvalidWIneryException;
 import seng202.team4.models.Position;
+import seng202.team4.models.Winery;
 
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.List;
+import java.util.Objects;
 
 public class MappingService {
+    WineryService wineryService;
+
+    public MappingService(){
+        wineryService = new WineryService();
+    }
 
     /**
      * Runs a query with the address given and finds the most applicable lat, lng co-ordinates
@@ -42,6 +53,27 @@ public class MappingService {
             Thread.currentThread().interrupt();
         }
         return new Position(0d, 0d);
+    }
+
+    public boolean validateWinery(Winery winery) throws InvalidWIneryException {
+        List<Winery> possibleMatches = wineryService.getWineries(List.of(winery.getCountry()));
+        if (winery.getName().isBlank()){
+            throw new InvalidWIneryException("The name of a winery cannot be blank.");
+        }
+
+        if (winery.getLatitude() == 0d || winery.getLongitude() == 0d){
+            throw new InvalidWIneryException("Please click on the map to select a location for a winery.");
+        }
+        for (Winery possibleMatch : possibleMatches){
+            if (Objects.equals(possibleMatch.getName(), winery.getName())){
+                throw new InvalidWIneryException("The name of a winery is already in use.");
+            }
+
+            if (winery.getLatitude() == possibleMatch.getLatitude() && winery.getLongitude() == possibleMatch.getLongitude()){
+                throw new InvalidWIneryException("There is already a wine at this location.");
+            }
+        }
+        return true;
     }
 }
 

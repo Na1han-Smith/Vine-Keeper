@@ -6,7 +6,6 @@ import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import seng202.team4.gui.MappingController;
-import seng202.team4.models.Position;
 
 public class JavaScriptBridge {
     private final MappingController mappingController;

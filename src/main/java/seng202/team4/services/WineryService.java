@@ -1,7 +1,6 @@
 package seng202.team4.services;
 
 import seng202.team4.models.Winery;
-import seng202.team4.repository.LocationDAO;
 import seng202.team4.repository.WineryDAO;
 
 import java.util.List;
