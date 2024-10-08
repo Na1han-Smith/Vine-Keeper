@@ -75,7 +75,7 @@ public class DataVisualisationController implements Initializable, Originator, F
 
     // Data fields for wine storage and filtering services
     private ObservableList<Wine> wines;
-    private int batchNumber = 0;
+
     private boolean isNewSearch = false;
     private  MainPageController mainPageController;
     private WineService wineService;
@@ -456,8 +456,4 @@ public class DataVisualisationController implements Initializable, Originator, F
         errorLabel.setVisible(state);
     }
 
-    @Override
-    public int getBatchNumber() {
-        return batchNumber;
-    }
 }
