@@ -79,10 +79,13 @@ public class WineDAO implements DAOInterface<Wine>{
         }
 
         // Set search words for each field in the search bar input
-        if (parameters.get(0) != null) {
+        if (!searchWords.isEmpty()) {
             for (String searchWord : searchWords) {
-                stmt.setString(paramIndex++, "%" + searchWord + "%");
+                for (int i = 0; i < 11; i++) {
+                    stmt.setString(paramIndex++, "%" + searchWord + "%");
+                }
             }
+            System.out.println("Statement = " + stmt);
         }
     }
 
@@ -190,7 +193,7 @@ public class WineDAO implements DAOInterface<Wine>{
     private String getQuery(List<String> parameters, List<String> searchWords, boolean isCountQuery) {
         List<String> fields = new ArrayList<>(
                 Arrays.asList("name", "variety", "vintage", "price", "country", "region", "winery", "description", "award", "score", "tname"));
-
+        System.out.print("Parameters = "+ parameters);
         String query;
         // Adding WHERE condition allows us to add statements accordingly
         if (isCountQuery) {
@@ -230,7 +233,33 @@ public class WineDAO implements DAOInterface<Wine>{
         if (parameters.get(7) != null) {
             query += " AND price <= ?";
         }
-        if (parameters.get(0) != null) {
+
+        if (!searchWords.isEmpty()) {
+            query += " AND (";
+            boolean firstWord = true;
+
+            for (String searchWord : searchWords) {
+                if (!firstWord) {
+                    query += " OR ";
+                }
+                query += "("; // Start a group for this search word
+                boolean firstField = true;
+
+                for (String field : fields) {
+                    if (!firstField) {
+                        query += " OR ";
+                    }
+                    query += field + " LIKE ?";
+                    firstField = false;
+                }
+
+                query += ")"; // Close group for this search word
+                firstWord = false;
+            }
+            query += ")";
+        }
+
+        /*if (parameters.get(0) != null) {
             query += " AND ("; // Prepare to add search bar input to query string
             boolean firstField = true;
 
@@ -242,7 +271,7 @@ public class WineDAO implements DAOInterface<Wine>{
                 firstField = false;
             }
             query += ")";
-        }
+        }*/
         return query;
     }
 
