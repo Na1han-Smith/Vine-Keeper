@@ -228,18 +228,18 @@ public class AddEntryController {
      * This method resets the main page and then displays the table view.*
      */
     @FXML
-    private void stopAddEntry() {
+    private void onLogoClicked() {
         Alert backAlert = new Alert(Alert.AlertType.CONFIRMATION);
         backAlert.setContentText("Are you sure you want to go back? Your current progress will be lost.");
         Optional<ButtonType> result = backAlert.showAndWait();
         if (result.get() == ButtonType.OK) {
             mainPageController.resetMainPage();
-            mainPageController.restorePage();
+            mainPageController.setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
         }
     }
 
     /**
-     * Handles the action event to stop the Add Entry process and return to the main table view.
+     * Handles the action event to stop the Add Entry process and return to the last visited page using momento.
      * This method resets the main page and then displays the table view.*
      */
     @FXML
