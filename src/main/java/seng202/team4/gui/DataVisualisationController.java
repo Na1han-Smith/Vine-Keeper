@@ -10,7 +10,6 @@ import javafx.scene.control.*;
 import javafx.scene.shape.Circle;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.jetbrains.annotations.NotNull;
 import seng202.team4.exceptions.InvalidParameterException;
 import seng202.team4.models.Wine;
 import seng202.team4.services.*;
@@ -19,8 +18,16 @@ import javafx.scene.chart.XYChart;
 import java.net.URL;
 import java.util.*;
 
+/**
+ * Controller for handling data visualisation in the GUI.
+ * Provides functionality for displaying scatter charts and bar charts based on wine data.
+ *
+ * @author amc525
+ */
 public class DataVisualisationController implements Initializable, Originator, Filters {
     private static final Log log = LogFactory.getLog(DataVisualisationController.class);
+
+    // FXML fields for UI components
     @FXML
     public ScatterChart<String, Number> scatterChart;
     @FXML
@@ -65,6 +72,8 @@ public class DataVisualisationController implements Initializable, Originator, F
     private TextField priceMaxField;
     @FXML
     private Label errorLabel;
+
+    // Data fields for wine storage and filtering services
     private ObservableList<Wine> wines;
     private int batchNumber = 0;
     private boolean isNewSearch = false;
@@ -103,6 +112,10 @@ public class DataVisualisationController implements Initializable, Originator, F
         this.mainPageController = mainPageController;
     }
 
+    /**
+     * Sets up the axis selectors for picker and distribution charts.
+     * Populates the ComboBoxes with options and adds action events for interaction.
+     */
     public void setupAxisSelectors() {
         // setup observable list of options
         optionsPickerAxisY = FXCollections.observableArrayList("Score", "Price", "Vintage");
@@ -121,6 +134,10 @@ public class DataVisualisationController implements Initializable, Originator, F
         pickerAxisY.setOnAction(event -> executeSearch());
     }
 
+    /**
+     * Executes a search based on the selected filter options and renders data on charts.
+     * Fetches filtered wine data, updates the scatter chart, and calculates averages.
+     */
     @Override
     public void executeSearch() {
         try {
@@ -130,7 +147,7 @@ public class DataVisualisationController implements Initializable, Originator, F
             executeAverages();
             if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
                if ((pickerAxisX.getValue() != null) && (pickerAxisY.getValue() != null)) {
-                    initializeScatterChart();
+                    initialiseScatterChart();
                 }
             }
         } catch (InvalidParameterException e) {
@@ -138,6 +155,9 @@ public class DataVisualisationController implements Initializable, Originator, F
         }
     }
 
+    /**
+     * Fetches average data for the selected filter options and renders it on the bar chart.
+     */
     public void executeAverages() {
         String axisX = distributionAxisX.getValue();
         String axisY = distributionAxisY.getValue();
@@ -163,7 +183,7 @@ public class DataVisualisationController implements Initializable, Originator, F
      * Gets appropriate data from wines from mainPageController
      * and plots data as a scatter chart
      */
-    public void initializeScatterChart() {
+    public void initialiseScatterChart() {
         // Clear previous data
         scatterChart.getData().clear();
         scatterChart.setLegendVisible(false);
@@ -207,6 +227,11 @@ public class DataVisualisationController implements Initializable, Originator, F
         handleDragging();
     }
 
+    /**
+     * Determines the category string for a wine object based on the selected X-axis option in the pickerAxisX ComboBox.
+     * @param wine The wine object for which the category is being determined.
+     * @return A string representing the category of the wine (country, region, variety, or winery).
+     */
     private String getString(Wine wine) {
         String category = "";
 
@@ -223,6 +248,12 @@ public class DataVisualisationController implements Initializable, Originator, F
         return category;
     }
 
+    /**
+     * Creates a data point for a ScatterChart based on the selected Y-axis option in the pickerAxisY ComboBox.
+     * @param wine The wine object from which the numeric data is extracted.
+     * @param category The category (determined by pickerAxisX) for this data point, which represents the X-axis value.
+     * @return An XYChart.Data<String, Number> object representing the data point for the scatter chart.
+     */
     private XYChart.Data<String, Number> getStringNumberData(Wine wine, String category) {
         double numericData = 0;
         if (Objects.equals(pickerAxisY.getValue(), "Score")) {
@@ -238,6 +269,9 @@ public class DataVisualisationController implements Initializable, Originator, F
         return data;
     }
 
+    /**
+     * Zooming functionality for the scatter chart. Allows users to zoom in or out using scroll events.
+     */
     public void handleZooming() {
         // Zooming functionality
         scatterChart.setOnScroll(event -> {
@@ -255,6 +289,9 @@ public class DataVisualisationController implements Initializable, Originator, F
         });
     }
 
+    /**
+     * Dragging functionality for the scatter chart. Allows users to drag and reposition the chart.
+     */
     public void handleDragging() {
         // Dragging functionality
         final Delta dragDelta = new Delta(); // Delta object to store drag distance
@@ -278,11 +315,8 @@ public class DataVisualisationController implements Initializable, Originator, F
 
     /**
      * Initializes and configures a BarChart for displaying wine distribution data.
-     * The method clears any existing data from the BarChart and sets various display
-     * options, such as hiding the X-axis labels and positioning the legend on the right.
-     * It processes the provided distribution data, adding up to 15 data points to the chart.
-     * If there are fewer than 15 data points,
-     * additional blank categories are added to maintain consistent bar width.
+     * Clears any existing data from the BarChart and sets various display options,
+     * processes the provided distribution data, maintains consistent bar width.
      */
     public void initializeBarChart() {
         barChart.getData().clear();
@@ -335,11 +369,18 @@ public class DataVisualisationController implements Initializable, Originator, F
         barChart.layout();  // Force layout to ensure categories and data are updated
     }
 
+    /**
+     * Saves the current state of the data visualisation as a memento for history tracking.
+     */
     @Override
     public void saveState() {
         History.addMemento(new GraphingMomento(filterService.collateParameters(), "/fxml/data_visulisation.fxml", DataVisualisationController.class));
     }
 
+    /**
+     * Resets all filters to their default values and clears the scatter chart.
+     * @param actionEvent The event triggered when the reset button is clicked.
+     */
     @FXML
     public void onResetFilters(ActionEvent actionEvent) {
         scatterChart.getData().clear();
@@ -347,6 +388,10 @@ public class DataVisualisationController implements Initializable, Originator, F
         countryDropdown.setValue(null);
     }
 
+    /**
+     * Restores the state of the data visualisation from a memento.
+     * @param memento The memento object storing the previous state.
+     */
     @Override
     public void restoreState(Memento memento) {
         wines = mainPageController.getWines();
@@ -355,6 +400,7 @@ public class DataVisualisationController implements Initializable, Originator, F
         filterService.restoreFilters(parameters);
     }
 
+    // Implementations of interface methods for FXML items on Data Visualisation screen
     @Override
     public ComboBox<String> getCountryDropdown() {
         return countryDropdown;

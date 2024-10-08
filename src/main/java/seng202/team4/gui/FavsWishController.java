@@ -21,9 +21,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-
+/**
+ * Controller class for managing the favorites and wishlist interface in the GUI.
+ * Handles the user interface components such as tables and buttons for
+ * displaying a user's favorite or wishlist wines, along with statistical data.
+ *
+ * @author amc525
+ */
 public class FavsWishController implements Originator {
-
     @FXML
     public Spinner<String> dataSelector;
     @FXML
@@ -59,10 +64,8 @@ public class FavsWishController implements Originator {
     private boolean isFavourites;
 
     /**
-     * This method updates the window title and the displayed list of wines depending on whether
-     * the getIsFavourites parameter is true or false. It retrieves the appropriate
-     * list of wines from the WineService and updates the user interface elements such as
-     * the window label, number of wines label, and the table columns and rows.
+     * Updates window title and displayed list of wines depending on getIsFavourites parameter.
+     * Retrieves appropriate list of wines and updates interface elements.
      * @param mainPageController the instance for the main controller
      * @param isFavourites boolean for deciding favourites or wishlist
      */
@@ -77,7 +80,7 @@ public class FavsWishController implements Originator {
     /**
      * Sets up the window for either favourites or wishlist and sets up columns for tableView
      */
-    private void setUpPage(){
+    private void setUpPage() {
         String windowTitle;
         if (isFavourites) {
             windowTitle = "Favourites";
@@ -128,7 +131,7 @@ public class FavsWishController implements Originator {
     }
 
     /**
-     * Gets extracts the fields in favs/wish wines and count the frequency of each field.
+     * Extracts the fields in favourite/wishlist wines and counts the frequency of each field.
      * @param attributeExtractor the attribute/wine field to get the frequencies of
      * @return HashMap of the wine attribute with a count of each attributes frequency appearing in favs/wish
      */
@@ -146,7 +149,7 @@ public class FavsWishController implements Originator {
     }
 
     /**
-     * Plots a pie chart of attributes from Wine for wines in favs/wish
+     * Plots a pie chart of attributes from Wine for wines in favourites/wishlist
      * @param data HashMap containing the attribute names to plot along with its frequencies
      */
     public void createPieCharts(HashMap<String, Integer> data) {
@@ -166,11 +169,9 @@ public class FavsWishController implements Originator {
     }
 
     /**
-     * Configures the rows of the table view to handle mouse click events and populates the table with the given list of wines.
-     * This method sets a custom row factory for the TableView that listens for double-click events on rows.
-     * When a row is double-clicked, the method retrieves the corresponding Wine object and updates
-     * the main page controller to display detailed information about the selected wine. It also hides the options
-     * bar and navigates to the individual wine view.
+     * Configures and populates the rows of the TableView to listen for mouse clicks, and
+     * opens the wine details view on double-click.
+     * @param wines the list of wines to display in the TableView
      */
     private void setupRows(List<Wine> wines) {
         mainTableView.setRowFactory(tv -> {
@@ -193,11 +194,7 @@ public class FavsWishController implements Originator {
 
     /**
      * Configures the columns of the table view to display wine properties.
-     * This method sets up the table columns to display various attributes of Wine objects, including
-     * name, winery, variety, vintage, country, region, price, and score. Each column is configured to use
-     * a specific property from the Wine class, and the columns are made non-resizable and non-reorder-able.
-     * The price column displays the price formatted to two decimal places, and the score column displays the highest
-     * score from a list of scores or "N/A" if the list is empty or contains only zero.
+     * Each column is configured to use a specific property from the Wine class.
      */
     private void setupColumns() {
         NameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
@@ -246,11 +243,18 @@ public class FavsWishController implements Originator {
         ScoreCol.setReorderable(false);
     }
 
+    /**
+     * Saves the current state of the controller, preserving the favorites or wishlist selection.
+     */
     @Override
     public void saveState() {
         History.addMemento(new FavWishMomento(isFavourites,"/fxml/favourites_wishlist.fxml", FavsWishController.class));
     }
 
+    /**
+     * Restores the state of the controller from a given Memento object.
+     * @param memento the memento to restore from
+     */
     @Override
     public void restoreState(Memento memento) {
         FavWishMomento favWishMomento = (FavWishMomento) memento;
