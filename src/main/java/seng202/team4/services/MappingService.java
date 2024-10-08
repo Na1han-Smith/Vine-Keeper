@@ -57,23 +57,38 @@ public class MappingService {
 
     public boolean validateWinery(Winery winery) throws InvalidWIneryException {
         List<Winery> possibleMatches = wineryService.getWineries(List.of(winery.getCountry()));
+        checkNameNotBlank(winery);
+        checkNotNullCoords(winery);
+
+        for (Winery possibleMatch : possibleMatches){
+            checkDuplicateName(winery, possibleMatch);
+            checkNoMatchingCoords(winery, possibleMatch);
+        }
+        return true;
+    }
+
+    private static void checkNameNotBlank(Winery winery) throws InvalidWIneryException {
         if (winery.getName().isBlank()){
             throw new InvalidWIneryException("The name of a winery cannot be blank.");
         }
+    }
 
+    private static void checkNoMatchingCoords(Winery winery, Winery possibleMatch) throws InvalidWIneryException {
+        if (winery.getLatitude() == possibleMatch.getLatitude() && winery.getLongitude() == possibleMatch.getLongitude()) {
+            throw new InvalidWIneryException("There is already a wine at this location.");
+        }
+    }
+
+    private static void checkNotNullCoords(Winery winery) throws InvalidWIneryException {
         if (winery.getLatitude() == 0d || winery.getLongitude() == 0d){
             throw new InvalidWIneryException("Please click on the map to select a location for a winery.");
         }
-        for (Winery possibleMatch : possibleMatches){
-            if (Objects.equals(possibleMatch.getName(), winery.getName())){
-                throw new InvalidWIneryException("The name of a winery is already in use.");
-            }
+    }
 
-            if (winery.getLatitude() == possibleMatch.getLatitude() && winery.getLongitude() == possibleMatch.getLongitude()){
-                throw new InvalidWIneryException("There is already a wine at this location.");
-            }
+    private static void checkDuplicateName(Winery winery, Winery possibleMatch) throws InvalidWIneryException {
+        if (Objects.equals(possibleMatch.getName(), winery.getName())) {
+            throw new InvalidWIneryException("The name of a winery is already in use.");
         }
-        return true;
     }
 }
 

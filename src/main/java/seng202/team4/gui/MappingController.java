@@ -124,6 +124,12 @@ public class MappingController implements Originator, Initializable {
                     if (winesInRegion > 5) {
                         HeatMapMarker point = new HeatMapMarker(position.getLatitude(), position.getLongitude(), Math.log(winesInRegion) + 700);
                         heatMapData.add(point);
+
+                        if (heatmapRadioButton.isSelected()) {
+                            javafx.application.Platform.runLater(() -> {
+                                javaScriptConnector.call("addHeatMapMarker", point.getLatitude(), point.getLongitude(), point.getIntensity());
+                            });
+                        }
                     }
                 }
             });
@@ -131,6 +137,7 @@ public class MappingController implements Originator, Initializable {
 
         executorService.shutdown();
     }
+
 
     private void displayWineries(){
         javaScriptConnector.call("removeHeatMapLayer");
@@ -142,9 +149,8 @@ public class MappingController implements Originator, Initializable {
     private void displayHeatMap(){
         javaScriptConnector.call("removeAllMarkers");
         javaScriptConnector.call("addHeatMapLayer");
-        for (int i = 0; i < heatMapData.size(); i++) {
-            HeatMapMarker currentMarker = heatMapData.get(i);
-            javaScriptConnector.call("addHeatMapMarker",currentMarker.getLatitude(), currentMarker.getLongitude(), currentMarker.getIntensity());
+        for (HeatMapMarker currentMarker : heatMapData) {
+            javaScriptConnector.call("addHeatMapMarker", currentMarker.getLatitude(), currentMarker.getLongitude(), currentMarker.getIntensity());
         }
     }
 
@@ -154,12 +160,15 @@ public class MappingController implements Originator, Initializable {
         String wineryName  = wineryNameTextField.getText();
         Winery newWinery  = new Winery(wineryName, "New Zealand", selectedLat, selectedLong);
         try {
-            submitWineryErrorLabel.setVisible(false);
             if (mappingService.validateWinery(newWinery)){
                 javaScriptConnector.call("addWineryMarker", wineryName, selectedLat, selectedLong);
                 submitWineryErrorLabel.setVisible(false);
                 wineryService.add(new Winery(wineryName, "New Zealand", selectedLat, selectedLong));
                 wineries = wineryService.getWineries(List.of("New Zealand"));
+
+                wineryNameTextField.setText("");
+                latitudeLabel.setText("click on map to select latitude");
+                longitudeLabel.setText("click on map to select latitude");
             }
         } catch (InvalidWIneryException e) {
             submitWineryErrorLabel.setVisible(true);

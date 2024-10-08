@@ -12,8 +12,8 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.text.Text;
 import kotlin.collections.UCollectionsKt;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNull;
 import seng202.team4.exceptions.InvalidParameterException;
 import seng202.team4.models.Wine;
@@ -28,7 +28,7 @@ import java.util.*;
 import java.util.function.UnaryOperator;
 
 public class TableViewController implements Initializable, Originator, Filters {
-    private static final Log log = LogFactory.getLog(TableViewController.class);
+    private static final Logger log = LogManager.getLogger(TableViewController.class);
     @FXML
     private Button getNextButton;
     @FXML
