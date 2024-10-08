@@ -384,7 +384,6 @@ public class TableViewController implements Initializable, Originator, Filters {
      */
     public void onGetNextPressed(ActionEvent actionEvent) {
         startIndex += pageSize;
-        System.out.println(startIndex);
         setupRows();
     }
 
