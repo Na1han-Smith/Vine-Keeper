@@ -24,7 +24,7 @@ public class WineDAO implements DAOInterface<Wine>{
     /**
      * Gets a batch of results based on a search function. Builds query dynamically.
      * Called by TableViewController
-     * @param parameters List of form [batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
+     * @param parameters List of form [searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
      * @return list of wines which match ALL search conditions entered by filters and search bar.
      */
     @Override

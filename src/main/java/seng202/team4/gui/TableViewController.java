@@ -466,12 +466,12 @@ public class TableViewController implements Initializable, Originator, Filters {
         }
     }
     private void updateNavigationState() {
-        endIndex = (int) Math.min(startIndex + pageSize, wines.size()-1);
+        endIndex = (int) Math.min(startIndex + pageSize, wines.size());
 
         getPreviousButton.setDisable(startIndex == 0);
         startButton.setDisable(startIndex == 0);
-        getNextButton.setDisable(endIndex == wines.size() -1);
-        endButton.setDisable(endIndex == wines.size() -1);
+        getNextButton.setDisable(endIndex == wines.size());
+        endButton.setDisable(endIndex == wines.size());
     }
 
     private void updateCurrentPageText() {
