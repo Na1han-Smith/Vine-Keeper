@@ -7,10 +7,7 @@ import seng202.team4.models.Location;
 import org.jetbrains.annotations.NotNull;
 import seng202.team4.models.Wine;
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * An implementation of the DAOInterface designed to access and manipulate database information related to a Wine
@@ -30,9 +27,9 @@ public class WineDAO implements DAOInterface<Wine>{
     @Override
     public List<Wine> getBatch(List<String> parameters) {
         List<String> searchWords = getSearchWords(parameters);
-        String query = getQuery(parameters, searchWords, false);
+        String query;
+        query = getQuery(parameters, searchWords);  // Get query for table filter and searching
         List<Wine> wines;
-
         // Prepare and execute query statement for search bar parameters
         try (Connection conn = manager.connect();
             PreparedStatement stmt = conn.prepareStatement(query)) {
@@ -41,6 +38,7 @@ public class WineDAO implements DAOInterface<Wine>{
             setPreparedStatementParameters(stmt, parameters, searchWords);
 
             ResultSet rs = stmt.executeQuery();
+
 
             wines = getWinesFromResultSet(rs);
             return wines;
@@ -51,6 +49,84 @@ public class WineDAO implements DAOInterface<Wine>{
         return null;
     }
 
+    /**
+     * Gets a batch of results based on a search function. Builds query dynamically.
+     * Called by TableViewController
+     * @param parameters List of form [batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
+     * @return list of wines which match ALL search conditions entered by filters and search bar.
+     */
+    public HashMap<String, Integer> getGraphBatch(List<String> parameters, List<String> graphAxis) {
+        String query = getQueryAverages(parameters, graphAxis);  // Get query for graphing averages
+        // Prepare and execute query statement for search bar parameters
+        try (Connection conn = manager.connect();
+             PreparedStatement stmt = conn.prepareStatement(query)) {
+            conn.setAutoCommit(false);
+            ResultSet rs = stmt.executeQuery();
+            HashMap<String, Integer> graphData = getDataMap(rs);
+            return graphData;
+
+        } catch (SQLException e) {
+            log.error("Error occurred while searching", e);
+        }
+        return null;
+    }
+
+    private String getQueryAverages(List<String> parameters, List<String> graphAxis) {
+        String axisX = graphAxis.get(0);
+        String axisY = graphAxis.get(1);
+        // Adding WHERE condition allows us to add statements accordingly
+        String query = "SELECT " + axisX + ", " + "ROUND(AVG(" + axisY + "), 0) AS AxisY";
+        query += """
+                 FROM WineTable 
+                    JOIN Location ON WineTable.LocID = Location.LocID 
+                    JOIN JudgedBy ON WineTable.id = JudgedBy.WineID 
+                WHERE 1+1
+                 """;
+        // Add filters (country, region, variety, yearMin, yearMax, priceMin, priceMax) to query
+        String filters = "";
+        if (parameters.get(2) != null) {
+            filters += " AND (country LIKE '%" + parameters.get(2) + "%')";
+        }
+        if (parameters.get(3) != null) {
+            filters += " AND (region LIKE '%" + parameters.get(3) + "%')";
+        }
+        if (parameters.get(4) != null) {
+            filters += " AND (variety LIKE '%" + parameters.get(4) + "%')";
+        }
+        if (parameters.get(5) != null) {
+            filters += " AND (vintage >= " + parameters.get(5) + ")";
+        }
+        if (parameters.get(6) != null) {
+            filters += " AND (vintage <= " + parameters.get(6) + ")";
+        }
+        if (parameters.get(7) != null) {
+            filters += " AND (price >= " + parameters.get(7) + ")";
+        }
+        if (parameters.get(8) != null) {
+            filters += " AND (price <= " + parameters.get(8) + ")";
+        }
+        // If filters have been added, add them to the query string
+        if (!Objects.equals(filters, "")) {
+            query += filters;
+        }
+        query += "GROUP BY " + axisX;
+        return query;
+    }
+
+    private HashMap<String, Integer> getDataMap(ResultSet rs){
+        HashMap<String, Integer> graphData = new HashMap<>();
+        try (Connection conn = manager.connect()) {
+            while (rs.next()) {
+                String axisX = rs.getString(1);
+                int axisY = (int) rs.getFloat("AxisY");
+                graphData.put(axisX, axisY);
+            }
+            return graphData;
+        } catch (SQLException e) {
+            log.error("Error occurred while retrieving wines", e);
+        }
+        return null;
+    }
 
     private void setPreparedStatementParameters(PreparedStatement stmt, List<String> parameters, List<String> searchWords) throws SQLException {
         List<String> fields = new ArrayList<>(
@@ -193,16 +269,12 @@ public class WineDAO implements DAOInterface<Wine>{
      */
 
     @NotNull
-    private String getQuery(List<String> parameters, List<String> searchWords, boolean isCountQuery) {
+    private String getQuery(List<String> parameters, List<String> searchWords) {
         List<String> fields = new ArrayList<>(
                 Arrays.asList("name", "variety", "vintage", "price", "country", "region", "winery", "description", "award", "score", "tname"));
         String query;
         // Adding WHERE condition allows us to add statements accordingly
-        if (isCountQuery) {
-            query = "SELECT COUNT(*)";
-        } else {
-            query = "SELECT *";
-        }
+        query = "SELECT *";
         query += """
                  FROM WineTable 
                 INNER JOIN Location ON WineTable.LocID = Location.LocID 

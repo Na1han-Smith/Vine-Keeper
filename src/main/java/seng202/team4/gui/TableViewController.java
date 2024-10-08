@@ -199,7 +199,7 @@ public class TableViewController implements Initializable, Originator, Filters {
         return batchNumber;
     }
 
-    public ComboBox getSortByDropdown() {
+    public ComboBox<String> getSortByDropdown() {
         return sortByDropdown;
     }
 
@@ -339,6 +339,7 @@ public class TableViewController implements Initializable, Originator, Filters {
         filterService.resetFilters();
         countryDropdown.setValue(null);
         regionDropdown.setDisable(true);
+        setupRows();
     }
 
     /**

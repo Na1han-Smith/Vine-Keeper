@@ -6,6 +6,7 @@ import seng202.team4.repository.WineDAO;
 import java.time.Year;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -66,6 +67,9 @@ public class WineService {
 
     public List<Wine> getBatch(List<String> parameters) {
         return wineDAO.getBatch(parameters);
+    }
+
+    public HashMap<String, Integer> getAverageBatch(List<String> parameters, List<String> axis) {return wineDAO.getGraphBatch(parameters, axis);
     }
 
     public List<Wine> sortBy(String sortByValue) {
