@@ -8,12 +8,20 @@ import javafx.beans.value.ObservableValue;
 import javafx.collections.transformation.FilteredList;
 import javafx.scene.control.ComboBox;
 
+/**
+ * Controller for filtering the items of a ComboBox based on user input.
+ * This class implements a change listener for the text input in the ComboBox's editor,
+ * dynamically filtering the available items in the dropdown list according to the current input.
+ *
+ * @author amc525
+ */
 public class InputFilterController implements ChangeListener<String> {
 
     private final ComboBox<String> box;
     private final FilteredList<String> items;
 
     /**
+     * Initialises the InputFilterController with the combo box and the filtered list of items.
      * @param box The combo box to whose textProperty this listener is added.
      * @param items The FilteredList containing the items in the list.
      */
@@ -23,12 +31,12 @@ public class InputFilterController implements ChangeListener<String> {
     }
 
     /**
-     * Called when the text in the {@code ComboBox} editor changes. Filters the
-     * items in the FilteredList based on the new input and manages
-     * the visibility of the dropdown list.
+     * Handles changes to the ComboBox editor text, filtering the list of items based on input.
+     * Displays the dropdown list when the input matches items in the list and manages the visibility
+     * of the popup based on user input and selection.
      * @param observable The current value of the editor text.
-     * @param oldValue   The previous text value.
-     * @param newValue   The updated text value.
+     * @param oldValue The previous text value.
+     * @param newValue The updated text value.
      */
     @Override
     public void changed(ObservableValue<? extends String> observable, String oldValue, String newValue) {

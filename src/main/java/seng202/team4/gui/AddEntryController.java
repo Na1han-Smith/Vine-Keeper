@@ -20,6 +20,7 @@ import java.util.*;
 /**
  * The AddEntryController class is responsible for managing the Add Wine Entry screen in the GUI.
  * This controller communicates with services to retrieve and store wine-related data.
+ *
  * @author amc525
  */
 public class AddEntryController {
@@ -314,13 +315,13 @@ public class AddEntryController {
             countryMenuButton.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
-        if (wineNameTextField.getText().isBlank() || wineNameTextField.getText().length() < 3 || wineNameTextField.getText().length() > 150) {
+        if (wineNameTextField.getText().isBlank() || wineNameTextField.getText().length() < 1 || wineNameTextField.getText().length() > 150) {
             // Error in Wine name
             submitResultLabel.setText("Wine name must be between 3 and 150 characters. Special characters are not allowed.");
             wineNameTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
-        if (wineryTextField.getText().isBlank() || wineryTextField.getText().length() < 3 || wineryTextField.getText().length() > 150) {
+        if (wineryTextField.getText().isBlank() || wineryTextField.getText().length() < 1 || wineryTextField.getText().length() > 150) {
             // Error in Winery name
             submitResultLabel.setText("Winery name must be between 3 and 150 characters. Special characters are not allowed.");
             wineryTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
