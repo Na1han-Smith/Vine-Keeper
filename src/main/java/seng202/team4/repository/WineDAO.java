@@ -106,7 +106,7 @@ public class WineDAO implements DAOInterface<Wine>{
         if (parameters.get(7) != null) {
             filters += " AND (price <= " + parameters.get(7) + ")";
         }
-        // If filters have been added, add them to the query string
+        // If filters have been added, add them to the query string:q!
         if (!Objects.equals(filters, "")) {
             query += filters;
         }
