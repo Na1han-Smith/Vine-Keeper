@@ -25,8 +25,8 @@ public class MappingService {
     WineryService wineryService;
     private static final Logger log = LogManager.getLogger(MappingService.class);
 
-    public MappingService(){
-        wineryService = new WineryService();
+    public MappingService(WineryService wineryService){
+        this.wineryService = wineryService;
     }
 
     /**
@@ -71,7 +71,7 @@ public class MappingService {
         checkNotNullCoords(winery);
 
         for (Winery possibleMatch : possibleMatches){
-            checkDuplicateName(winery, possibleMatch);
+            checkNoDuplicateName(winery, possibleMatch);
             checkNoMatchingCoords(winery, possibleMatch);
         }
         return true;
@@ -80,46 +80,61 @@ public class MappingService {
     /**
      * Checks wine name not blank
      * @param winery winery whose proposed name to check
+     * @return true if name not blank throw exception otherwise
      * @throws InvalidWIneryException when name is blank
      */
-    public void checkNameNotBlank(Winery winery) throws InvalidWIneryException {
+    public boolean checkNameNotBlank(Winery winery) throws InvalidWIneryException {
         if (winery.getName().isBlank()){
             throw new InvalidWIneryException("The name of a winery cannot be blank.");
+        } else {
+            return true;
         }
     }
 
     /**
      * Checks another winery doesn't exist at those coords
-     * @param winery winery trying to be submitted
+     *
+     * @param winery        winery trying to be submitted
      * @param possibleMatch possible match to the winery
+     * @return true if lat long pair doesn't match another pair, throw exception otherwise
      * @throws InvalidWIneryException when the coords match
      */
-    public void checkNoMatchingCoords(Winery winery, Winery possibleMatch) throws InvalidWIneryException {
+    public boolean checkNoMatchingCoords(Winery winery, Winery possibleMatch) throws InvalidWIneryException {
         if (winery.getLatitude() == possibleMatch.getLatitude() && winery.getLongitude() == possibleMatch.getLongitude()) {
             throw new InvalidWIneryException("There is already a wine at this location.");
+        } else {
+            return true;
         }
     }
 
     /**
      * Checks the coords aren't empty or 0,0.
+     *
      * @param winery winery whose coords to be checked
+     * @return true if neither coord is 0 throw exception otherwise
      * @throws InvalidWIneryException when no coords have been registered
      */
-    public void checkNotNullCoords(Winery winery) throws InvalidWIneryException {
+    public boolean checkNotNullCoords(Winery winery) throws InvalidWIneryException {
         if (winery.getLatitude() == 0d || winery.getLongitude() == 0d){
             throw new InvalidWIneryException("Please click on the map to select a location for a winery.");
+        } else {
+            return true;
         }
     }
 
     /**
      * Checks not two wineries have the same name.
-     * @param winery the winery whose name needs validate
+     *
+     * @param winery        the winery whose name needs validate
      * @param possibleMatch a winery whose name may potentially match
+     * @return true if there is no duplicate throw exception otherwise
      * @throws InvalidWIneryException when the two wineries have the same name
      */
-    public void checkDuplicateName(Winery winery, Winery possibleMatch) throws InvalidWIneryException {
+    public boolean checkNoDuplicateName(Winery winery, Winery possibleMatch) throws InvalidWIneryException {
         if (Objects.equals(possibleMatch.getName(), winery.getName())) {
             throw new InvalidWIneryException("The this name is already in use.");
+        } else {
+            return true;
         }
     }
 }

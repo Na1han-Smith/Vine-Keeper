@@ -70,7 +70,7 @@ public class MappingController implements Originator, Initializable {
     public void initialize(URL url, ResourceBundle resourceBundle) {
         wineryService = new WineryService();
         wineService = new WineService();
-        mappingService = new MappingService();
+        mappingService = new MappingService(wineryService);
         locationService = new LocationService();
         javaScriptBridge = new JavaScriptBridge(this);
         wineries = wineryService.getWineries(List.of("New Zealand"));
