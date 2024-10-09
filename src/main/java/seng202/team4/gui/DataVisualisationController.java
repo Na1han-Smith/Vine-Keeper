@@ -395,10 +395,6 @@ public class DataVisualisationController implements Initializable, Originator, F
         return priceMaxField;
     }
 
-    @Override
-    public void setIsNewSearch(boolean state) {
-        this.isNewSearch = state;
-    }
 
     @Override
     public Label getErrorLabel() {

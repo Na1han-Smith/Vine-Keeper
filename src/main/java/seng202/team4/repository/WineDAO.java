@@ -56,7 +56,6 @@ public class WineDAO implements DAOInterface<Wine>{
      * @return list of wines which match ALL search conditions entered by filters and search bar.
      */
     public HashMap<String, Integer> getGraphBatch(List<String> parameters, List<String> graphAxis) {
-        System.out.println(parameters);
         String query = getQueryAverages(parameters, graphAxis);  // Get query for graphing averages
         // Prepare and execute query statement for search bar parameters
         try (Connection conn = manager.connect();
@@ -287,25 +286,25 @@ public class WineDAO implements DAOInterface<Wine>{
                  """; // Left join allows us to include wines that may not have any awards
 
         // Add filters (country, region, variety, yearMin, yearMax, priceMin, priceMax) to query
-        if (parameters.get(1) != null) {
+        if (parameters.get(1) != null && !parameters.get(1).isEmpty()) {
             query += " AND country LIKE ?";
         }
-        if (parameters.get(2) != null) {
+        if (parameters.get(2) != null && !parameters.get(2).isEmpty()) {
             query += " AND region LIKE ?";
         }
-        if (parameters.get(3) != null) {
+        if (parameters.get(3) != null && !parameters.get(3).isEmpty()) {
             query += " AND variety LIKE ?";
         }
-        if (parameters.get(4) != null) {
+        if (parameters.get(4) != null && !parameters.get(4).isEmpty()) {
             query += " AND vintage >= ?";
         }
-        if (parameters.get(5) != null) {
+        if (parameters.get(5) != null && !parameters.get(5).isEmpty()) {
             query += " AND vintage <= ?";
         }
-        if (parameters.get(6) != null) {
+        if (parameters.get(6) != null && !parameters.get(6).isEmpty()) {
             query += " AND price >= ?";
         }
-        if (parameters.get(7) != null) {
+        if (parameters.get(7) != null && !parameters.get(7).isEmpty()) {
             query += " AND price <= ?";
         }
 
@@ -541,7 +540,6 @@ public class WineDAO implements DAOInterface<Wine>{
             // If at least one row was inserted, returns true
             if (rowsAffected == 0) {
                 conn.rollback();
-                System.out.println("Nothing changed :(");
                 return false;
             } else {
                 return true; // Insert successful

@@ -24,7 +24,7 @@ public class DataSortingStepDefinitions {
     @When("The user sorts by from no previous sorting") // AT_5
     public void userChoosesFirstSorting() {
         //[batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
-        List<String> parameters = List.of("0", "null", "null", "null", "null", "null", "null", "null", "null", "Variety");
+        List<String> parameters = List.of("null", "null", "null", "null", "null", "null", "null", "null", "Variety");
         entries = wineService.getBatch(parameters);
     }
     @Then("The batch is sorted") // AT_5
@@ -33,10 +33,10 @@ public class DataSortingStepDefinitions {
     }
     @When("The user sorts by after having already sorted") // AT_6
     public void userChoosesAnotherSortBy() {
-        //[batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
-        List<String> parameters = List.of("0", "null", "null", "null", "null", "null", "null", "null", "null", "Variety");
+        //[searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
+        List<String> parameters = List.of("null", "null", "null", "null", "null", "null", "null", "null", "Variety");
         entries = wineService.getBatch(parameters);
-        List<String> parameters2 = List.of("0", "null", "null", "null", "null", "null", "null", "null", "null", "Countries");
+        List<String> parameters2 = List.of("null", "null", "null", "null", "null", "null", "null", "null", "Countries");
         entries = wineService.getBatch(parameters2);
     }
     @Then("The batch is resorted") // AT_6

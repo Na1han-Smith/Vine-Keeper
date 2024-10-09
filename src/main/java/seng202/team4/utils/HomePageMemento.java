@@ -1,6 +1,8 @@
 package seng202.team4.utils;
 
+import javafx.collections.ObservableList;
 import seng202.team4.gui.TableViewController;
+import seng202.team4.models.Wine;
 
 import java.util.List;
 /**
@@ -12,12 +14,14 @@ public class HomePageMemento implements Memento {
     private final String fxmlPath;
     private final Class<TableViewController> controller;
     private final int startIndex;
+    private final List<Wine> wines;
 
-    public HomePageMemento(List<String> searchParameters, String fxmlPath, Class<TableViewController> controller, int startIndex) {
+    public HomePageMemento(List<String> searchParameters, String fxmlPath, Class<TableViewController> controller, int startIndex, List<Wine> wines) {
         this.searchParameters = searchParameters;
         this.fxmlPath = fxmlPath;
         this.controller = controller;
         this.startIndex = startIndex;
+        this.wines = wines;
     }
 
     public List<String> getSearchParameters() {
@@ -33,5 +37,8 @@ public class HomePageMemento implements Memento {
     }
     public int getStartIndex() {
         return startIndex;
+    }
+    public List<Wine> getWines() {
+        return wines;
     }
 }

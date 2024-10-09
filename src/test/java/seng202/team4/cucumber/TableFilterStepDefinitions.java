@@ -5,6 +5,8 @@ import seng202.team4.models.Wine;
 import seng202.team4.repository.DatabaseManager;
 import seng202.team4.services.WineService;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.Assert.assertNotNull;
@@ -24,8 +26,8 @@ public class TableFilterStepDefinitions {
 
     @When("The user searches with some text in the search bar") // AT_2
     public void userSearchesForWines() {
-        //[batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
-        List<String> parameters = List.of("0", "Awesome Wines", "null", "null", "null", "null", "null", "null", "null", "null");
+        //[searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
+        List<String> parameters = Arrays.asList("Awesome Wines", null, null, null, null, null, null, null);
         entries = wineService.getBatch(parameters);
     }
 
@@ -36,8 +38,8 @@ public class TableFilterStepDefinitions {
 
     @When("The user chooses another filter") // AT_3
     public void userChoosesExtraFilter() {
-        //[batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
-        List<String> parameters = List.of("0", "null", "US", "California", "null", "null", "null", "null", "null", "null");
+        //[ searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
+        List<String> parameters = Arrays.asList(null, "US", "California", null, null, null, null, null);
         entries = wineService.getBatch(parameters);
     }
 

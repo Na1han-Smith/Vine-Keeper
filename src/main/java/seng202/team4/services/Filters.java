@@ -12,7 +12,6 @@ public interface Filters {
     ComboBox<String> getYearMaxDropdown();
     TextField getPriceMinField();
     TextField getPriceMaxField();
-    void setIsNewSearch(boolean state);
     Label getErrorLabel();
     void executeSearch();
     void setRegionDisabled(boolean state);
