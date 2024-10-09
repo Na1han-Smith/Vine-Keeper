@@ -55,7 +55,7 @@ public class WineryDAO implements DAOInterface<Winery, String>{
      */
     @Override
     public Winery getOne(String name) {
-        String selectStatement = "SELECT * FROM Wineries WHERE country=?";
+        String selectStatement = "SELECT * FROM Wineries WHERE Name=?";
         try (Connection conn = manager.connect();
              PreparedStatement pstmt = conn.prepareStatement(selectStatement)) {
             pstmt.setString(1, name);
@@ -65,7 +65,7 @@ public class WineryDAO implements DAOInterface<Winery, String>{
         } catch (SQLException e) {
             log.error("Error occurred when retrieving winery", e);
         }
-        return null;
+        return new Winery("Not Found", "Not Found", 0d, 0d);
     }
 
     /**

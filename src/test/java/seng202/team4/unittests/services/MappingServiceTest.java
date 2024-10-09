@@ -2,6 +2,8 @@ package seng202.team4.unittests.services;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mockito;
 import seng202.team4.exceptions.InvalidWIneryException;
 import seng202.team4.models.Position;
@@ -47,17 +49,35 @@ public class MappingServiceTest {
         assertThrows(InvalidWIneryException.class, () -> mappingService.checkNoMatchingCoords(winery, possibleMatch));
     }
 
-    @Test
-    public void testCheckNoMatchingCoords_NoMatchingCoords() throws InvalidWIneryException {
-        Winery winery = new Winery("Winery A", "Country A", 10.0, 20.0);
-        Winery possibleMatch = new Winery("Winery B", "Country A", 30.0, 40.0);
+    @ParameterizedTest
+    @CsvSource({
+            "'Winery A', 'Country A', 10.0, 30.0, 'Winery B', 'Country A', 10.0, 20.0",
+            "'Winery A', 'Country A', 10.0, 20.0, 'Winery B', 'Country A', 10.0, 30.0",
+            "'Winery A', 'Country A', 40.0, 20.0, 'Winery B', 'Country A', 10.0, 20.0",
+            "'Winery A', 'Country A', 10.0, 20.0, 'Winery B', 'Country A', 40.0, 20.0",
 
+
+    })
+    public void testCheckNoMatchingCoords_noMatchingCoords(String wineryName, String wineryCountry, double wineryLat,
+                                                                 double wineryLon, String matchName, String matchCountry,
+                                                                 double matchLat, double matchLon) {
+        Winery winery = new Winery(wineryName, wineryCountry, wineryLat, wineryLon);
+        Winery possibleMatch = new Winery(matchName, matchCountry, matchLat, matchLon);
         assertTrue(mappingService.checkNoMatchingCoords(winery, possibleMatch));
     }
 
-    @Test
-    public void testCheckNotNullCoords_ZeroedCoords() {
-        Winery winery = new Winery("Winery A", "Country A", 0.0, 0.0);
+
+
+    @ParameterizedTest
+    @CsvSource({
+            "'Winery A', 'Country A', 0.0, 0.0",
+            "'Winery A', 'Country A', 0.0, 30.0",
+            "'Winery A', 'Country A', 10.0, 0.0",
+
+    })
+    public void testCheckNotNullCoords_ZeroedCoords(String wineryName, String wineryCountry, double wineryLat,
+                                                    double wineryLon) {
+        Winery winery = new Winery(wineryName, wineryCountry, wineryLat, wineryLon);
 
         assertThrows(InvalidWIneryException.class, () -> mappingService.checkNotNullCoords(winery));
     }

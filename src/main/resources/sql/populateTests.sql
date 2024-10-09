@@ -137,3 +137,10 @@ INSERT INTO "JudgedBy" VALUES (46,78,6);
 INSERT INTO "JudgedBy" VALUES (47,74,6);
 INSERT INTO "JudgedBy" VALUES (48,75,6);
 INSERT INTO "JudgedBy" VALUES (49,76,6);
+
+INSERT INTO wineries (name, country, latitude, longitude) VALUES ('Forrest Estate', 'New Zealand', -41.499073, 173.820777);
+INSERT INTO wineries (name, country, latitude, longitude) VALUES ('Loveblock', 'New Zealand', -41.510303, 173.959181);
+INSERT INTO wineries (name, country, latitude, longitude) VALUES ('Bladen', 'New Zealand', -41.495824, 173.807989);
+INSERT INTO wineries (name, country, latitude, longitude) VALUES ('Tinpot Hut', 'New Zealand', -41.528716, 173.946215);
+INSERT INTO wineries (name, country, latitude, longitude) VALUES ('Lawson''s Dry Hills', 'New Zealand', -41.528122, 173.971037);
+INSERT INTO wineries (name, country, latitude, longitude) VALUES ('Clearview', 'New Zealand', -39.629849, 176.970040);
