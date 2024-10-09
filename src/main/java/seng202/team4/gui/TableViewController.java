@@ -25,6 +25,8 @@ import seng202.team4.utils.Originator;
 
 import java.net.URL;
 import java.util.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.UnaryOperator;
 
 public class TableViewController implements Initializable, Originator, Filters {
@@ -80,8 +82,6 @@ public class TableViewController implements Initializable, Originator, Filters {
     @FXML
     private Text currentPageText;
     @FXML
-    private Text finalPageText;
-    @FXML
     private Button startButton;
     @FXML
     private Button endButton;
@@ -100,6 +100,9 @@ public class TableViewController implements Initializable, Originator, Filters {
     private int startIndex;
     private int endIndex;
     private boolean sorted = false;
+    private int searchNumber = 0;
+    private List<String> previousParameters = new ArrayList<>();
+
 
     /**
      * Initializes the controller class. This method is called automatically after the FXML file has been loaded.
@@ -117,9 +120,17 @@ public class TableViewController implements Initializable, Originator, Filters {
         locationService = new LocationService();
         filterService = new FilterService(this);
         wineService = new WineService();
+
+        searchField.setText("");
+        countryDropdown.setValue("");
+        regionDropdown.setValue("");
+        varietyDropdown.setValue("");
+        yearMinDropdown.setValue("");
+        yearMaxDropdown.setValue("");
         regionDropdown.setDisable(true);
         sortByDropdown.setItems(sortByOptions);
         filterService.addPriceFormatters();
+        filterService.addYearFormatters();
         filterService.setFilteredLists();
 
         wines = FXCollections.observableArrayList();
@@ -135,7 +146,15 @@ public class TableViewController implements Initializable, Originator, Filters {
      */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
-        executeSearch();
+        if (mainPageController.getWines() == null) {
+            executeSearch();
+            mainPageController.setWines(wines);
+        } else {
+            wines = mainPageController.getWines();
+            startIndex = 0;
+            updateFinalPageText();
+            setupRows();
+        }
     }
 
     @Override
@@ -178,10 +197,6 @@ public class TableViewController implements Initializable, Originator, Filters {
         return priceMaxField;
     }
 
-    @Override
-    public void setIsNewSearch(boolean state) {
-        this.isNewSearch = state;
-    }
 
     @Override
     public Label getErrorLabel() {
@@ -204,17 +219,17 @@ public class TableViewController implements Initializable, Originator, Filters {
 
     @Override
     public void saveState(){
-        History.addMemento(new HomePageMemento(filterService.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex));
+        History.addMemento(new HomePageMemento(filterService.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex, wines));
     }
 
     @Override
     public void restoreState(Memento memento) {
         HomePageMemento homePageMemento = (HomePageMemento) memento;
         List<String> parameters = homePageMemento.getSearchParameters();
-        wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
+        //wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
+        wines = FXCollections.observableArrayList(homePageMemento.getWines());
         startIndex = homePageMemento.getStartIndex();
-        totalWinesPages = (int) Math.ceil(wines.size()/pageSize);
-        updateFinalPageText(totalWinesPages);
+        updateFinalPageText();
         setupRows();
         //checkLastBatch();
         if (!Objects.equals(parameters.get(0), null)) {
@@ -329,12 +344,16 @@ public class TableViewController implements Initializable, Originator, Filters {
 
     @FXML
     public void onResetFilters(ActionEvent actionEvent) {
+        filterService.detachFilterListeners();
+
         sorted = false;
         sortByDropdown.setValue("None");
         filterService.resetFilters();
-        countryDropdown.setValue(null);
-        regionDropdown.setDisable(true);
-        setupRows();
+        //countryDropdown.setValue("Any Country");
+        //regionDropdown.setDisable(true);
+        executeSearch();
+
+        filterService.checkFilters();
     }
 
     /**
@@ -384,7 +403,11 @@ public class TableViewController implements Initializable, Originator, Filters {
     }
 
     public void onEndPressed(ActionEvent actionEvent) {
-        startIndex = (int) (wines.size() - (wines.size() % (pageSize)));
+        if (wines.size() % pageSize == 0) {
+            startIndex = (int) (wines.size() - pageSize);
+        } else {
+            startIndex = (int) (wines.size() - (wines.size() % pageSize));
+        }
         setupRows();
     }
 
@@ -474,9 +497,16 @@ public class TableViewController implements Initializable, Originator, Filters {
         currentPageText.setText("Page: " + String.valueOf((int) (startIndex / pageSize)+1));
     }
 
-    private void updateFinalPageText(int pages) {
-        endButton.setText(String.valueOf(pages));
+    private void updateFinalPageText() {
+        if (wines.size() == 0) {
+            totalWinesPages = 1;
+        } else
+            totalWinesPages = (int) Math.ceil(wines.size()/pageSize);
+        endButton.setText(String.valueOf(totalWinesPages));
     }
+
+
+
 
     /**
      * Gets the filter/search parameters and then calls getBatch
@@ -486,17 +516,38 @@ public class TableViewController implements Initializable, Originator, Filters {
     public void executeSearch() {
         try {
             List<String> parameters = filterService.collateParameters();
-            wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
-            mainPageController.setWines(wines);
-            startIndex = 0;
+            System.out.println("Parameters = " + parameters);
+            System.out.println("Old Parameters = " + previousParameters);
+            if (!parameters.equals(previousParameters)) {
+                wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
+                mainPageController.setCurrentWines(wines);
+                mainPageController.setParameters(parameters);
+                startIndex = 0;
+                updateFinalPageText();
+                setupRows();
+                System.out.println("Perfromed a search " + searchNumber++);
+                previousParameters = parameters;
+            }
 
-            totalWinesPages = (int) Math.ceil(wines.size()/pageSize);
-            updateFinalPageText(totalWinesPages);
-            setupRows();
         } catch (InvalidParameterException e) {
             log.error("Error occurred when searching", e);
         }
     }
+
+    public void onFilterChange() {
+        try {
+            List<String> currentParameters = filterService.collateParameters();
+
+            if (!currentParameters.equals(previousParameters)) {
+                // Only execute a search if there are changes
+                executeSearch();
+            }
+        } catch (InvalidParameterException e) {
+            // Handle validation errors if necessary
+            log.error("Error occurred when searching due to invalid parameters", e);
+        }
+    }
+
 
     /**
      * method called by button 'Visualise', and launches the graph tab

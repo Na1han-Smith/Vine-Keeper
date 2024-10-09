@@ -38,7 +38,7 @@ public class TableViewService {
      */
     public String validateCountry(Object country) throws InvalidParameterException {
         if (country != null && !country.toString().isBlank()) {
-            if (Objects.equals(country.toString(), "Any Country")) {
+            if (Objects.equals(country.toString(), "Any Country") || Objects.equals(country.toString(), "")) {
                 return null;
             }
             if (locationService.getCountries().contains(country.toString())) {

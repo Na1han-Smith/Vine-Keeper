@@ -287,25 +287,25 @@ public class WineDAO implements DAOInterface<Wine>{
                  """; // Left join allows us to include wines that may not have any awards
 
         // Add filters (country, region, variety, yearMin, yearMax, priceMin, priceMax) to query
-        if (parameters.get(1) != null) {
+        if (parameters.get(1) != null && !parameters.get(1).isEmpty()) {
             query += " AND country LIKE ?";
         }
-        if (parameters.get(2) != null) {
+        if (parameters.get(2) != null && !parameters.get(2).isEmpty()) {
             query += " AND region LIKE ?";
         }
-        if (parameters.get(3) != null) {
+        if (parameters.get(3) != null && !parameters.get(3).isEmpty()) {
             query += " AND variety LIKE ?";
         }
-        if (parameters.get(4) != null) {
+        if (parameters.get(4) != null && !parameters.get(4).isEmpty()) {
             query += " AND vintage >= ?";
         }
-        if (parameters.get(5) != null) {
+        if (parameters.get(5) != null && !parameters.get(5).isEmpty()) {
             query += " AND vintage <= ?";
         }
-        if (parameters.get(6) != null) {
+        if (parameters.get(6) != null && !parameters.get(6).isEmpty()) {
             query += " AND price >= ?";
         }
-        if (parameters.get(7) != null) {
+        if (parameters.get(7) != null && !parameters.get(7).isEmpty()) {
             query += " AND price <= ?";
         }
 
