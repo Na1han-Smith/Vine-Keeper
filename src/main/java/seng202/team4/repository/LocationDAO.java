@@ -112,12 +112,11 @@ public class LocationDAO implements DAOInterface<Location> {
         try (Connection conn = manager.connect();
             PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, id);
-            ResultSet rs = pstmt.executeQuery();
-            return rs.rowDeleted();
+            return pstmt.executeUpdate() >= 1;
         } catch (SQLException e) {
             log.error("Error occurred while deleting location with ID " + id, e); // TODO display message to user
         }
-        return true;
+        return false;
     }
 
     /**
