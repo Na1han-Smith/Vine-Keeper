@@ -23,7 +23,6 @@ public class DataVisualisationController implements Initializable, Originator, F
     private static final Log log = LogFactory.getLog(DataVisualisationController.class);
     @FXML
     public ScatterChart<String, Number> scatterChart;
-
     @FXML
     public CategoryAxis distributionLabelX;
     @FXML
@@ -38,6 +37,8 @@ public class DataVisualisationController implements Initializable, Originator, F
     public Tab pickerTab;
     @FXML
     public TabPane tabPane;
+    @FXML
+    public Label pagesLabel;
     @FXML
     private BarChart<String, Number> barChart;
     @FXML
@@ -71,6 +72,11 @@ public class DataVisualisationController implements Initializable, Originator, F
     private ObservableList<String> numericOptions;
     private ObservableList<String> categoryOptions;
     private HashMap<String, Integer> distributionData;
+    private int currentIndexAvg;
+    private int endIndexAvg;
+    private int currentIndex;
+    private int endIndex;
+    private List<Wine> sublist;
 
     /**
      * Initializes the controller class. This method is called automatically after the FXML file has been loaded.
@@ -87,6 +93,9 @@ public class DataVisualisationController implements Initializable, Originator, F
         filterService.setFilteredLists();
         filterService.checkFilters();
         distributionData = new HashMap<>();
+        currentIndexAvg = 0;
+        currentIndex = 0;
+        endIndexAvg = 0;
         setupAxisSelectors();
     }
 
@@ -96,6 +105,9 @@ public class DataVisualisationController implements Initializable, Originator, F
      */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
+        wines = mainPageController.getWines();
+        endIndex = wines.size() - 1;
+        sublist = wines.subList(currentIndex, endIndex);
     }
 
     public void setupAxisSelectors() {
@@ -157,6 +169,7 @@ public class DataVisualisationController implements Initializable, Originator, F
         try {
             List<String> parameters = filterService.collateParameters();
             wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
+            endIndex = wines.size() - 1;
             mainPageController.setWines(wines);
         } catch (InvalidParameterException e) {
             log.error("Error occurred when searching", e);
@@ -170,6 +183,9 @@ public class DataVisualisationController implements Initializable, Originator, F
         try {
             List<String> parameters = filterService.collateParameters();
             distributionData = wineService.getAverageBatch(parameters, axisFields);
+            currentIndexAvg = 0;
+            endIndexAvg = distributionData.size();
+            pagesLabel.setText(currentIndexAvg + "/" + endIndexAvg);
         } catch (InvalidParameterException e) {
             log.error("Error occurred when searching", e);
         }
@@ -288,6 +304,22 @@ public class DataVisualisationController implements Initializable, Originator, F
         });
     }
 
+    public void onGetPreviousPressed(ActionEvent actionEvent) {
+        if (currentIndexAvg >= 15) {
+            currentIndexAvg -= 15;
+            initializeBarChart();
+            pagesLabel.setText(currentIndexAvg + "/" + endIndexAvg);
+        }
+    }
+
+    public void onGetNextPressed(ActionEvent actionEvent) {
+        if (currentIndexAvg + 15 <= endIndexAvg) {
+            currentIndexAvg += 15;
+            initializeBarChart();
+            pagesLabel.setText(currentIndexAvg + "/" + endIndexAvg);
+        }
+    }
+
     private static class Delta {
         double x, y;
     }
@@ -318,15 +350,16 @@ public class DataVisualisationController implements Initializable, Originator, F
         ObservableList<String> categories = FXCollections.observableArrayList();
         ObservableList<XYChart.Data<String, Number>> dataPoints = FXCollections.observableArrayList();
 
+        List<Map.Entry<String, Integer>> entryList = new ArrayList<>(distributionData.entrySet());
+
+        // Iterate starting from currentIndex, up to maxWinesToPlot entries or end of list
+        for (int i = currentIndexAvg; i < entryList.size() && wineCount < maxWinesToPlot; i++) {
+            Map.Entry<String, Integer> entry = entryList.get(i);
         // Iterate through HashMap of averages
-        for (Map.Entry<String, Integer> entry : distributionData.entrySet()) {
-            if (wineCount >= maxWinesToPlot) {
-                break;
-            }
             String category = entry.getKey();
             Integer value = entry.getValue();
-            if (category.length() > 10) {
-                category = category.substring(0, 10) + "...";
+            if (category.length() > 15) {
+                category = category.substring(0, 15) + "...";
             }
 
             // Set the category and corresponding value
