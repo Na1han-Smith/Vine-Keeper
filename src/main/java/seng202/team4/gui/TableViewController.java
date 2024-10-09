@@ -317,8 +317,6 @@ public class TableViewController implements Initializable, Originator, Filters {
             return row;
         });
         updateNavigationState();
-        System.out.println(endIndex);
-        System.out.println(wines.size() - 1);
         updateCurrentPageText();
         List<Wine> sublist = wines.subList(startIndex, endIndex);
         ObservableList<Wine> observableSublist = FXCollections.observableArrayList(sublist);
