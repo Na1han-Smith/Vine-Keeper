@@ -87,7 +87,6 @@ public class TableViewController implements Initializable, Originator, Filters {
     private Button endButton;
     private MainPageController mainPageController;
     private WineService wineService;
-    private int batchNumber = 0;
     private boolean isNewSearch = false;
     private TableViewService tableViewService;
     private LocationService locationService;
@@ -194,10 +193,6 @@ public class TableViewController implements Initializable, Originator, Filters {
         errorLabel.setVisible(state);
     }
 
-    @Override
-    public int getBatchNumber() {
-        return batchNumber;
-    }
 
     public ComboBox<String> getSortByDropdown() {
         return sortByDropdown;
@@ -467,12 +462,12 @@ public class TableViewController implements Initializable, Originator, Filters {
         }
     }
     private void updateNavigationState() {
-        endIndex = (int) Math.min(startIndex + pageSize, wines.size()-1);
+        endIndex = (int) Math.min(startIndex + pageSize, wines.size());
 
         getPreviousButton.setDisable(startIndex == 0);
         startButton.setDisable(startIndex == 0);
-        getNextButton.setDisable(endIndex == wines.size() -1);
-        endButton.setDisable(endIndex == wines.size() -1);
+        getNextButton.setDisable(endIndex == wines.size());
+        endButton.setDisable(endIndex == wines.size());
     }
 
     private void updateCurrentPageText() {

@@ -15,7 +15,6 @@ public interface Filters {
     void setIsNewSearch(boolean state);
     Label getErrorLabel();
     void executeSearch();
-    int getBatchNumber();
     void setRegionDisabled(boolean state);
     void setErrorLabelVisibility(boolean state);
 }

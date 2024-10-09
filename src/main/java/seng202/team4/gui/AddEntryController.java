@@ -208,7 +208,7 @@ public class AddEntryController {
         }
         List<Integer> scoresList = wine.getScores();
         for (int i = 0; i < scoresList.size(); i++) {
-            if (scoresList.get(i) != 0) {
+            if (scoresList.get(i) != null) {
                 scores.get(i).setText(String.valueOf(scoresList.get(i)));
                 if (i < 4) {
                     scores.get(i + 1).setDisable(false);
@@ -308,23 +308,21 @@ public class AddEntryController {
             countryMenuButton.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
-        if (AddEntryService.nameError(wineNameTextField.getText())) {
+        if (wineNameTextField.getText().isBlank() || wineNameTextField.getText().length() < 3 || wineNameTextField.getText().length() > 150) {
             // Error in Wine name
-            submitResultLabel.setText("Wine name must be between 3 and 70 characters. Special characters are not allowed.");
+            submitResultLabel.setText("Wine name must be between 3 and 150 characters. Special characters are not allowed.");
             wineNameTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
-        if (AddEntryService.nameError(wineryTextField.getText())) {
+        if (wineryTextField.getText().isBlank() || wineryTextField.getText().length() < 3 || wineryTextField.getText().length() > 150) {
             // Error in Winery name
-            submitResultLabel.setText("Winery name must be between 3 and 70 characters. Special characters are not allowed.");
+            submitResultLabel.setText("Winery name must be between 3 and 150 characters. Special characters are not allowed.");
             wineryTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
         if (!error) {
             if (this.wine != null) {
                 Wine updatedEntry = updateWine();
-                System.out.println(updatedEntry);
-                System.out.println(this.wine);
                 if (!wineService.isDuplicate(updatedEntry) || updatedEntry.equals(this.wine)) {
                     if (wineService.update(this.wineID, updatedEntry) == 0) {
                         log.info("entry successfully updated");

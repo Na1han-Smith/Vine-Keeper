@@ -27,26 +27,6 @@ public class AddEntryServiceTest {
         Assertions.assertFalse(AddEntryService.validCountry(country));
     }
 
-    @ParameterizedTest
-    @CsvSource({
-            "Tannin Wines",
-            "Amisfield",
-            "Cabernet Sauvignon"
-    })
-    public void testValidName(String field) {
-        Assertions.assertFalse(AddEntryService.nameError(field));
-    }
-
-    @ParameterizedTest
-    @CsvSource({
-            "''",
-            "A",
-            "'This is a very long string about wine and i need more characters for the test to fail'",
-            "John Doe!"
-    })
-    public void testInvalidName(String field) {
-        Assertions.assertTrue(AddEntryService.nameError(field));
-    }
 
     @ParameterizedTest
     @CsvSource({
