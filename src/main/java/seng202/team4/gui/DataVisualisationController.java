@@ -1,18 +1,14 @@
 package seng202.team4.gui;
 
-import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.chart.*;
 import javafx.scene.control.*;
-import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.shape.Circle;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.jetbrains.annotations.NotNull;
 import seng202.team4.exceptions.InvalidParameterException;
 import seng202.team4.models.Wine;
 import seng202.team4.services.*;
@@ -20,6 +16,7 @@ import seng202.team4.utils.*;
 import javafx.scene.chart.XYChart;
 import java.net.URL;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class DataVisualisationController implements Initializable, Originator, Filters {
     private static final Log log = LogFactory.getLog(DataVisualisationController.class);
@@ -42,24 +39,6 @@ public class DataVisualisationController implements Initializable, Originator, F
     @FXML
     private Label pagesLabel;
     @FXML
-    private TableView<Wine> mainTableView;
-    @FXML
-    private TableColumn<Wine, String> NameCol;
-    @FXML
-    private TableColumn<Wine, String> WineryCol;
-    @FXML
-    private TableColumn<Wine, String> VarietyCol;
-    @FXML
-    private TableColumn<Wine, Integer> VintageCol;
-    @FXML
-    private TableColumn<Wine, String> CountryCol;
-    @FXML
-    private TableColumn<Wine, String> RegionCol;
-    @FXML
-    private TableColumn<Wine, String> PriceCol;
-    @FXML
-    private TableColumn<Wine, String> ScoreCol;
-    @FXML
     private BarChart<String, Number> barChart;
     @FXML
     private ComboBox<String> categorySelector;
@@ -75,8 +54,6 @@ public class DataVisualisationController implements Initializable, Originator, F
     private ComboBox<String> yearMinDropdown;
     @FXML
     private ComboBox<String> yearMaxDropdown;
-    @FXML
-    private Button resetFilters;
     @FXML
     private TextField priceMinField;
     @FXML
@@ -115,7 +92,6 @@ public class DataVisualisationController implements Initializable, Originator, F
         distributionData = new HashMap<>();
         wineCategories = new HashMap<>();
         setupAxisSelectors();
-        setupColumns();
     }
 
     /**
@@ -162,7 +138,6 @@ public class DataVisualisationController implements Initializable, Originator, F
             categorySelector.setValue(currentCategory);
         }
     }
-
 
     @Override
     public void executeSearch() {
@@ -235,21 +210,15 @@ public class DataVisualisationController implements Initializable, Originator, F
         // Clear previous categories
         wineCategories.clear();
 
-        // Group wines by category and create clusters based on price
+        // Group wines by category and store one wine per category
         for (Wine wine : wines) {
             String category = getString(wine);  // Get the category string from the wine
-            double data = getData(wine);         // Get the numeric data (e.g., price)
 
-            // Create a unique key for clustering based on category and price
-            String clusterKey = category + "-" + data;
-
-            // Initialize wineClusters if it does not exist for this category
+            // If this category does not already have a wine, store this one
             wineCategories.computeIfAbsent(category, k -> new HashMap<>())
-                    .computeIfAbsent(clusterKey, k -> new ArrayList<>()).add(wine);
+                    .computeIfAbsent("single", k -> new ArrayList<>()).add(wine);
         }
     }
-
-
 
     /**
      * Gets appropriate data from wines from mainPageController
@@ -264,59 +233,50 @@ public class DataVisualisationController implements Initializable, Originator, F
         pickerLabelY.setLabel(numericSelector.getValue());
         CategoryAxis xAxis = (CategoryAxis) scatterChart.getXAxis();
         xAxis.getCategories().clear();
-
-        // Create the series
         XYChart.Series<String, Number> series = new XYChart.Series<>();
+        int maxCategoriesToPlot = 10;
+        int categoryCount = 0;
+        List<Map.Entry<String, Map<String, List<Wine>>>> entryList = new ArrayList<>(wineCategories.entrySet());
 
-        // Limit to displaying up to 10 unique categories
-        Set<String> uniqueCategories = new HashSet<>();
-
-        // Iterate over the precomputed wine categories
-        for (Map.Entry<String, Map<String, List<Wine>>> entry : wineCategories.entrySet()) {
-            String category = entry.getKey();  // Get the category name
-            Map<String, List<Wine>> clusters = entry.getValue();  // Get the clusters for this category
-
-            // Stop processing if we reach 10 unique categories
-            if (uniqueCategories.size() >= 10) {
-                break;
-            }
+        // Iterate starting from currentIndex, up to maxCategoriesToPlot or end of the list
+        for (int i = currentIndex; i < entryList.size() && categoryCount < maxCategoriesToPlot; i++) {
+            Map.Entry<String, Map<String, List<Wine>>> entry = entryList.get(i);
+            String category = entry.getKey();
+            Map<String, List<Wine>> clusters = entry.getValue();
+            Set<Number> uniqueYValues = new HashSet<>();
 
             // Iterate through each cluster for the category
             for (Map.Entry<String, List<Wine>> clusterEntry : clusters.entrySet()) {
                 List<Wine> cluster = clusterEntry.getValue();
-                Wine representativeWine = cluster.get(0);  // Pick the first wine as the representative
+                for (Wine wine : cluster) {
+                    Number yValue = getData(wine);
 
-                // Create data point for the cluster
-                XYChart.Data<String, Number> data = getStringNumberData(representativeWine, category);
-                series.getData().add(data);
-
-                // Create a Circle node for the data point
-                Circle circleNode = new Circle(2);
-                data.setNode(circleNode);
-
-                // Add click event to display wines in the cluster when clicked
-                circleNode.setOnMouseClicked(event -> {
-                    System.out.println("Cluster size: " + cluster.size());
-                    setupRows(cluster);
-                });
+                    // Check if this Y-axis value is already used for the current category
+                    if (uniqueYValues.add(yValue)) {
+                        XYChart.Data<String, Number> data = getStringNumberData(wine, category);
+                        series.getData().add(data);
+                        Circle circleNode = new Circle(2);
+                        data.setNode(circleNode);
+                    }
+                }
             }
-            uniqueCategories.add(category);  // Track unique categories to limit to 10
+            categoryCount++;
         }
+        // Extract the current categories being plotted
+        List<String> categoriesToPlot = entryList.subList(currentIndex,
+                        Math.min(currentIndex + maxCategoriesToPlot, entryList.size()))
+                .stream()
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
 
-        // Plot the data
-        ObservableList<String> categories = FXCollections.observableArrayList(uniqueCategories);
+        // Set the categories on the X-axis
+        ObservableList<String> categories = FXCollections.observableArrayList(categoriesToPlot);
         xAxis.setCategories(categories);
         scatterChart.getData().add(series);
-
-        handleZooming();
-        handleDragging();
     }
-
-
 
     private String getString(Wine wine) {
         String category = "";
-
         // Determine the category based on the selected value in pickerAxisX
         if (Objects.equals(categorySelector.getValue(), "Country")) {
             category = wine.getCountry();
@@ -351,47 +311,8 @@ public class DataVisualisationController implements Initializable, Originator, F
         } else if (Objects.equals(numericSelector.getValue(), "Vintage")) {
             numericData = wine.getVintage();
         }
-
         // Create data point for ScatterChart with the category and numeric data
         return new XYChart.Data<>(category, numericData);
-    }
-
-
-    public void handleZooming() {
-        // Zooming functionality
-        scatterChart.setOnScroll(event -> {
-            double zoomFactor = 1.1; // Zoom factor
-            if (event.getDeltaY() < 0) {
-                // Zoom out
-                scatterChart.setScaleX(scatterChart.getScaleX() / zoomFactor);
-                scatterChart.setScaleY(scatterChart.getScaleY() / zoomFactor);
-            } else {
-                // Zoom in
-                scatterChart.setScaleX(scatterChart.getScaleX() * zoomFactor);
-                scatterChart.setScaleY(scatterChart.getScaleY() * zoomFactor);
-            }
-            event.consume(); // Consume the event to prevent further handling
-        });
-    }
-
-    public void handleDragging() {
-        // Dragging functionality
-        final Delta dragDelta = new Delta(); // Delta object to store drag distance
-        final double dragFactor = 1.4; // Increase this value to make dragging faster
-
-        scatterChart.setOnMousePressed(mouseEvent -> {
-            dragDelta.x = mouseEvent.getX();
-            dragDelta.y = mouseEvent.getY();
-        });
-
-        scatterChart.setOnMouseDragged(mouseEvent -> {
-            double offsetX = (mouseEvent.getX() - dragDelta.x) * dragFactor; // Scale by dragFactor
-            double offsetY = (mouseEvent.getY() - dragDelta.y) * dragFactor; // Scale by dragFactor
-            scatterChart.setTranslateX(scatterChart.getTranslateX() + offsetX);
-            scatterChart.setTranslateY(scatterChart.getTranslateY() + offsetY);
-            dragDelta.x = mouseEvent.getX(); // Update delta for next drag
-            dragDelta.y = mouseEvent.getY();
-        });
     }
 
 
@@ -428,10 +349,6 @@ public class DataVisualisationController implements Initializable, Originator, F
         }
     }
 
-    private static class Delta {
-        double x, y;
-    }
-
     /**
      * Initializes and configures a BarChart for displaying wine distribution data.
      * The method clears any existing data from the BarChart and sets various display
@@ -457,16 +374,13 @@ public class DataVisualisationController implements Initializable, Originator, F
         // Create an ObservableList for categories and data points
         ObservableList<String> categories = FXCollections.observableArrayList();
         ObservableList<XYChart.Data<String, Number>> dataPoints = FXCollections.observableArrayList();
-
         List<Map.Entry<String, Integer>> entryList = new ArrayList<>(distributionData.entrySet());
 
         // Iterate starting from currentIndex, up to maxWinesToPlot entries or end of list
         for (int i = currentIndexAvg; i < entryList.size() && wineCount < maxWinesToPlot; i++) {
             Map.Entry<String, Integer> entry = entryList.get(i);
-        // Iterate through HashMap of averages
             String category = entry.getKey();
             Integer value = entry.getValue();
-
             // Set the category and corresponding value
             categories.add(category); // Add new category
             dataPoints.add(new XYChart.Data<>(category, value)); // Add actual data point
@@ -566,77 +480,5 @@ public class DataVisualisationController implements Initializable, Originator, F
     @Override
     public int getBatchNumber() {
         return batchNumber;
-    }
-    /**
-     * Configures filtered lists for editable dropdowns and sets up action events for updates.
-     */
-    private void setupRows(List<Wine> cluster) {
-        mainTableView.setRowFactory(tv -> {
-            TableRow<Wine> row = new TableRow<>();
-            row.setOnMouseClicked(event -> {
-                if (event.getClickCount() == 2 && (! row.isEmpty())) {
-                    saveState();
-                    Wine rowData = row.getItem();
-                    mainPageController.optionsBar.setVisible(false);
-                    mainPageController.setWine(rowData);
-                    mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
-                }
-            });
-            return row;
-        });
-
-        int sublistSize = Math.min(cluster.size(), 14); // Use Math.min to get the smaller value between cluster size and 14
-        List<Wine> sublist = cluster.subList(0, sublistSize); // Create sublist based on the calculated size
-        ObservableList<Wine> observableSublist = FXCollections.observableArrayList(sublist);
-        mainTableView.setItems(observableSublist);
-    }
-
-    /**
-     * Sets up columns with the values which they will be getting
-     */
-    private void setupColumns() {
-        NameCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("name"));
-        NameCol.setResizable(false);
-        NameCol.setReorderable(false);
-
-        WineryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("winery"));
-        WineryCol.setResizable(false);
-        WineryCol.setReorderable(false);
-
-        VarietyCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("variety"));
-        VarietyCol.setResizable(false);
-        VarietyCol.setReorderable(false);
-
-        VintageCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("vintage"));
-        VintageCol.setResizable(false);
-        VintageCol.setReorderable(false);
-
-        CountryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("country"));
-        CountryCol.setResizable(false);
-        CountryCol.setReorderable(false);
-
-        RegionCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("region"));
-        RegionCol.setResizable(false);
-        RegionCol.setReorderable(false);
-
-        PriceCol.setCellValueFactory(wines ->{
-            String price = "N/A";
-            if (wines.getValue().getPrice() != 0) {
-                price = String.format("%.2f", wines.getValue().getPrice());
-            }
-            return new SimpleStringProperty(price);
-        });
-        PriceCol.setResizable(false);
-        PriceCol.setReorderable(false);
-        ScoreCol.setCellValueFactory(wines ->{
-            List<Integer> scores = wines.getValue().getScores();
-            if (scores.isEmpty()) {
-                return new SimpleStringProperty("N/A");
-            }
-            Integer score = scores.stream().max(Integer::compareTo).get();
-            return new SimpleStringProperty(score.toString());
-        });
-        ScoreCol.setResizable(false);
-        ScoreCol.setReorderable(false);
     }
 }
