@@ -76,7 +76,7 @@ public class DataVisualisationController implements Initializable, Originator, F
     private int endIndexAvg;
     private int currentIndex;
     private int endIndex;
-    private List<Wine> sublist;
+    Map<String, List<Wine>> wineCategories;
 
     /**
      * Initializes the controller class. This method is called automatically after the FXML file has been loaded.
@@ -93,9 +93,7 @@ public class DataVisualisationController implements Initializable, Originator, F
         filterService.setFilteredLists();
         filterService.checkFilters();
         distributionData = new HashMap<>();
-        currentIndexAvg = 0;
-        currentIndex = 0;
-        endIndexAvg = 0;
+        wineCategories = new HashMap<>();
         setupAxisSelectors();
     }
 
@@ -106,8 +104,6 @@ public class DataVisualisationController implements Initializable, Originator, F
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
         wines = mainPageController.getWines();
-        endIndex = wines.size() - 1;
-        sublist = wines.subList(currentIndex, endIndex);
     }
 
     public void setupAxisSelectors() {
@@ -157,6 +153,7 @@ public class DataVisualisationController implements Initializable, Originator, F
         if ((categorySelector.getValue() != null) && (numericSelector.getValue() != null)) {
             executeBatch();
             executeAverages();
+            initializePages();
             if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
                 initializeScatterChart();
             } else if (tabPane.getSelectionModel().getSelectedItem() == distributionTab) {
@@ -169,8 +166,8 @@ public class DataVisualisationController implements Initializable, Originator, F
         try {
             List<String> parameters = filterService.collateParameters();
             wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
-            endIndex = wines.size() - 1;
             mainPageController.setWines(wines);
+            getWineCategories();
         } catch (InvalidParameterException e) {
             log.error("Error occurred when searching", e);
         }
@@ -183,13 +180,44 @@ public class DataVisualisationController implements Initializable, Originator, F
         try {
             List<String> parameters = filterService.collateParameters();
             distributionData = wineService.getAverageBatch(parameters, axisFields);
-            currentIndexAvg = 0;
-            endIndexAvg = distributionData.size();
-            pagesLabel.setText(currentIndexAvg + "/" + endIndexAvg);
         } catch (InvalidParameterException e) {
             log.error("Error occurred when searching", e);
         }
     }
+
+    public void initializePages() {
+        currentIndexAvg = 0;
+        currentIndex = 0;
+        endIndexAvg = distributionData.size() - 1;
+        endIndex = wineCategories.size() - 1;
+        updatePageNumbers();
+    }
+
+    public void updatePageNumbers() {
+        String currentPage = "";
+        String lastPage = "";
+        if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
+            int currentPageNumber = (currentIndex / 10) + 1;
+            int lastPageNumber = (endIndex / 10) + 1;
+            currentPage = Integer.toString(currentPageNumber);
+            lastPage = Integer.toString(lastPageNumber);
+        } else if (tabPane.getSelectionModel().getSelectedItem() == distributionTab) {
+            int currentPageNumber = (currentIndexAvg / 15) + 1;
+            int lastPageNumber = (endIndexAvg / 15) + 1;
+            currentPage = Integer.toString(currentPageNumber);
+            lastPage = Integer.toString(lastPageNumber);
+        }
+        pagesLabel.setText("page " + currentPage + " /" + lastPage);
+    }
+
+    public void getWineCategories() {
+        // Group wines by category
+        for (Wine wine : mainPageController.getWines()) {
+            String category = getString(wine);  // Get the category string from the wine
+            wineCategories.computeIfAbsent(category, k -> new ArrayList<>()).add(wine);
+        }
+    }
+
 
     /**
      * Gets appropriate data from wines from mainPageController
@@ -204,7 +232,7 @@ public class DataVisualisationController implements Initializable, Originator, F
         pickerLabelY.setLabel(numericSelector.getValue());
         CategoryAxis xAxis = (CategoryAxis) scatterChart.getXAxis();
         xAxis.getCategories().clear();
-        
+
         // Create the series and HashSet to store unique categories for the X-axis
         XYChart.Series<String, Number> series = new XYChart.Series<>();
         Set<String> uniqueCategories = new HashSet<>();
@@ -238,6 +266,8 @@ public class DataVisualisationController implements Initializable, Originator, F
         handleZooming();
         handleDragging();
     }
+
+
 
     private String getString(Wine wine) {
         String category = "";
@@ -304,19 +334,36 @@ public class DataVisualisationController implements Initializable, Originator, F
         });
     }
 
-    public void onGetPreviousPressed(ActionEvent actionEvent) {
-        if (currentIndexAvg >= 15) {
-            currentIndexAvg -= 15;
-            initializeBarChart();
-            pagesLabel.setText(currentIndexAvg + "/" + endIndexAvg);
+    public void onGetPreviousPressed() {
+        if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
+            if (currentIndex >= 10) {
+                currentIndex -= 10;
+                initializeScatterChart();
+                updatePageNumbers();
+            }
+        } else if (tabPane.getSelectionModel().getSelectedItem() == distributionTab) {
+            if (currentIndexAvg >= 15) {
+                currentIndexAvg -= 15;
+                initializeBarChart();
+                updatePageNumbers();
+            }
         }
+
     }
 
-    public void onGetNextPressed(ActionEvent actionEvent) {
-        if (currentIndexAvg + 15 <= endIndexAvg) {
-            currentIndexAvg += 15;
-            initializeBarChart();
-            pagesLabel.setText(currentIndexAvg + "/" + endIndexAvg);
+    public void onGetNextPressed() {
+        if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
+            if (currentIndex + 10 <= endIndex) {
+                currentIndex += 10;
+                initializeScatterChart();
+                updatePageNumbers();
+            }
+        } else if (tabPane.getSelectionModel().getSelectedItem() == distributionTab) {
+            if (currentIndexAvg + 15 <= endIndexAvg) {
+                currentIndexAvg += 15;
+                initializeBarChart();
+                updatePageNumbers();
+            }
         }
     }
 
@@ -358,9 +405,6 @@ public class DataVisualisationController implements Initializable, Originator, F
         // Iterate through HashMap of averages
             String category = entry.getKey();
             Integer value = entry.getValue();
-            if (category.length() > 15) {
-                category = category.substring(0, 15) + "...";
-            }
 
             // Set the category and corresponding value
             categories.add(category); // Add new category
@@ -390,7 +434,7 @@ public class DataVisualisationController implements Initializable, Originator, F
     }
 
     @FXML
-    public void onResetFilters(ActionEvent actionEvent) {
+    public void onResetFilters() {
         scatterChart.getData().clear();
         filterService.resetFilters();
         countryDropdown.setValue(null);
@@ -398,7 +442,6 @@ public class DataVisualisationController implements Initializable, Originator, F
 
     @Override
     public void restoreState(Memento memento) {
-        wines = mainPageController.getWines();
         GraphingMomento graphingMemento = (GraphingMomento) memento;
         List<String> parameters = graphingMemento.getSearchParameters();
         filterService.restoreFilters(parameters);
