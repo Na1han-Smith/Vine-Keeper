@@ -85,7 +85,6 @@ public class FilterService {
             priceRange = tableViewService.validatePriceRange(priceMin, priceMax);
         } catch (InvalidParameterException e) {
             filters.setErrorLabelVisibility(true);
-            System.out.println("log");
             filters.getErrorLabel().setText(e.getMessage());
             throw new InvalidParameterException(e.getMessage());
         }

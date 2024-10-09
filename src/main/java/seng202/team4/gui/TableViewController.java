@@ -516,8 +516,6 @@ public class TableViewController implements Initializable, Originator, Filters {
     public void executeSearch() {
         try {
             List<String> parameters = filterService.collateParameters();
-            System.out.println("Parameters = " + parameters);
-            System.out.println("Old Parameters = " + previousParameters);
             if (!parameters.equals(previousParameters)) {
                 wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
                 mainPageController.setCurrentWines(wines);
@@ -525,7 +523,6 @@ public class TableViewController implements Initializable, Originator, Filters {
                 startIndex = 0;
                 updateFinalPageText();
                 setupRows();
-                System.out.println("Perfromed a search " + searchNumber++);
                 previousParameters = parameters;
             }
 

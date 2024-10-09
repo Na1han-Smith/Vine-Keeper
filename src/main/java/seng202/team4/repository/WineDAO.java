@@ -56,7 +56,6 @@ public class WineDAO implements DAOInterface<Wine>{
      * @return list of wines which match ALL search conditions entered by filters and search bar.
      */
     public HashMap<String, Integer> getGraphBatch(List<String> parameters, List<String> graphAxis) {
-        System.out.println(parameters);
         String query = getQueryAverages(parameters, graphAxis);  // Get query for graphing averages
         // Prepare and execute query statement for search bar parameters
         try (Connection conn = manager.connect();
@@ -541,7 +540,6 @@ public class WineDAO implements DAOInterface<Wine>{
             // If at least one row was inserted, returns true
             if (rowsAffected == 0) {
                 conn.rollback();
-                System.out.println("Nothing changed :(");
                 return false;
             } else {
                 return true; // Insert successful
