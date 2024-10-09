@@ -23,10 +23,7 @@ public class DataVisualisationController implements Initializable, Originator, F
     private static final Log log = LogFactory.getLog(DataVisualisationController.class);
     @FXML
     public ScatterChart<String, Number> scatterChart;
-    @FXML
-    public ComboBox<String> pickerAxisX;
-    @FXML
-    public ComboBox<String> pickerAxisY;
+
     @FXML
     public CategoryAxis distributionLabelX;
     @FXML
@@ -44,9 +41,9 @@ public class DataVisualisationController implements Initializable, Originator, F
     @FXML
     private BarChart<String, Number> barChart;
     @FXML
-    public ComboBox<String> distributionAxisX;
+    public ComboBox<String> categorySelector;
     @FXML
-    public ComboBox<String> distributionAxisY;
+    public ComboBox<String> numericSelector;
     @FXML
     private ComboBox<String> countryDropdown;
     @FXML
@@ -71,10 +68,8 @@ public class DataVisualisationController implements Initializable, Originator, F
     private  MainPageController mainPageController;
     private WineService wineService;
     private FilterService filterService;
-    private ObservableList<String> optionsPickerAxisX;
-    private ObservableList<String> optionsPickerAxisY;
-    private ObservableList<String> optionsDistributionAxisX;
-    private ObservableList<String> optionsDistributionAxisY;
+    private ObservableList<String> numericOptions;
+    private ObservableList<String> categoryOptions;
     private HashMap<String, Integer> distributionData;
 
     /**
@@ -105,57 +100,78 @@ public class DataVisualisationController implements Initializable, Originator, F
 
     public void setupAxisSelectors() {
         // setup observable list of options
-        optionsPickerAxisY = FXCollections.observableArrayList("Score", "Price", "Vintage");
-        optionsDistributionAxisY = FXCollections.observableArrayList("Avg Score", "Avg Price");
-        optionsPickerAxisX = FXCollections.observableArrayList("Country", "Region", "Variety", "Winery");
-        optionsDistributionAxisX = FXCollections.observableArrayList("Country", "Region", "Variety", "Winery");
+        numericOptions = FXCollections.observableArrayList("Score", "Price", "Vintage");
+        categoryOptions = FXCollections.observableArrayList("Country", "Region", "Variety", "Winery");
         // Add the options to the ComboBoxes
-        pickerAxisX.setItems(optionsPickerAxisX);
-        pickerAxisY.setItems(optionsPickerAxisY);
-        distributionAxisX.setItems(optionsDistributionAxisX);
-        distributionAxisY.setItems(optionsDistributionAxisY);
+        numericSelector.setItems(numericOptions);
+        categorySelector.setItems(categoryOptions);
         // Add actionEvents to ComboBoxes
-        distributionAxisX.setOnAction(event -> executeAverages());
-        distributionAxisY.setOnAction(event -> executeAverages());
-        pickerAxisX.setOnAction(event -> executeSearch());
-        pickerAxisY.setOnAction(event -> executeSearch());
+        numericSelector.setOnAction(event -> executeGraphs());
+        categorySelector.setOnAction(event -> executeGraphs());
+        // Give tab pane and action event to setup graphs on tab change
+        tabPane.getSelectionModel().selectedItemProperty().addListener((observable, oldTab, newTab) -> {
+            executeGraphs();
+        });
     }
+
+    public void alterCategoryOptions() {
+        // Treat null value of countryDropdown as "Any Country"
+        String country = countryDropdown.getValue() == null ? "Any Country" : countryDropdown.getValue();
+        String currentCategory = categorySelector.getValue();
+
+        if (!country.equals("Any Country")) {
+            categoryOptions = FXCollections.observableArrayList("Region", "Variety", "Winery");
+            if ("Country".equals(currentCategory)) {
+                categorySelector.setValue("Region");
+            }
+        } else {
+            categoryOptions = FXCollections.observableArrayList("Country", "Region", "Variety", "Winery");
+        }
+        categorySelector.setItems(categoryOptions);
+        // If no specific country is selected, retain the previous selection
+        if (!"Country".equals(currentCategory)) {
+            categorySelector.setValue(currentCategory);
+        }
+    }
+
 
     @Override
     public void executeSearch() {
+        alterCategoryOptions();
+        executeGraphs();
+    }
+
+    public void executeGraphs() {
+        if ((categorySelector.getValue() != null) && (numericSelector.getValue() != null)) {
+            executeBatch();
+            executeAverages();
+            if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
+                initializeScatterChart();
+            } else if (tabPane.getSelectionModel().getSelectedItem() == distributionTab) {
+                initializeBarChart();
+            }
+        }
+    }
+
+    public void executeBatch() {
         try {
             List<String> parameters = filterService.collateParameters();
             wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
             mainPageController.setWines(wines);
-            executeAverages();
-            if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
-               if ((pickerAxisX.getValue() != null) && (pickerAxisY.getValue() != null)) {
-                    initializeScatterChart();
-                }
-            }
         } catch (InvalidParameterException e) {
             log.error("Error occurred when searching", e);
         }
     }
 
     public void executeAverages() {
-        String axisX = distributionAxisX.getValue();
-        String axisY = distributionAxisY.getValue();
-        if ((distributionAxisX.getValue() != null) && (distributionAxisY.getValue() != null)) {
-             if (Objects.equals(distributionAxisY.getValue(), "Avg Score")) {
-                 axisY = "Score";
-             } else if (Objects.equals(distributionAxisY.getValue(), "Avg Price")){
-                 axisY = "Price";
-             }
-            List<String> axisFields = Arrays.asList(axisX, axisY);
-            try {
-                List<String> parameters = filterService.collateParameters();
-                distributionData = wineService.getAverageBatch(parameters, axisFields);
-                initializeBarChart();
-
-            } catch (InvalidParameterException e) {
-                log.error("Error occurred when searching", e);
-            }
+        String axisX = categorySelector.getValue();
+        String axisY = numericSelector.getValue();
+        List<String> axisFields = Arrays.asList(axisX, axisY);
+        try {
+            List<String> parameters = filterService.collateParameters();
+            distributionData = wineService.getAverageBatch(parameters, axisFields);
+        } catch (InvalidParameterException e) {
+            log.error("Error occurred when searching", e);
         }
     }
 
@@ -168,8 +184,8 @@ public class DataVisualisationController implements Initializable, Originator, F
         scatterChart.getData().clear();
         scatterChart.setLegendVisible(false);
         scatterChart.getXAxis().setTickLabelRotation(45);
-        pickerLabelX.setLabel(pickerAxisX.getValue());
-        pickerLabelY.setLabel(pickerAxisY.getValue());
+        pickerLabelX.setLabel(categorySelector.getValue());
+        pickerLabelY.setLabel(numericSelector.getValue());
         CategoryAxis xAxis = (CategoryAxis) scatterChart.getXAxis();
         xAxis.getCategories().clear();
         
@@ -211,13 +227,13 @@ public class DataVisualisationController implements Initializable, Originator, F
         String category = "";
 
         // Determine the category based on the selected value in pickerAxisX
-        if (Objects.equals(pickerAxisX.getValue(), "Country")) {
+        if (Objects.equals(categorySelector.getValue(), "Country")) {
             category = wine.getCountry();
-        } else if (Objects.equals(pickerAxisX.getValue(), "Region")) {
+        } else if (Objects.equals(categorySelector.getValue(), "Region")) {
             category = wine.getRegion();
-        } else if (Objects.equals(pickerAxisX.getValue(), "Variety")) {
+        } else if (Objects.equals(categorySelector.getValue(), "Variety")) {
             category = wine.getVariety();
-        } else if (Objects.equals(pickerAxisX.getValue(), "Winery")) {
+        } else if (Objects.equals(categorySelector.getValue(), "Winery")) {
             category = wine.getWinery();
         }
         return category;
@@ -225,11 +241,11 @@ public class DataVisualisationController implements Initializable, Originator, F
 
     private XYChart.Data<String, Number> getStringNumberData(Wine wine, String category) {
         double numericData = 0;
-        if (Objects.equals(pickerAxisY.getValue(), "Score")) {
+        if (Objects.equals(numericSelector.getValue(), "Score")) {
             numericData = wine.getAverageScores();
-        } else if (Objects.equals(pickerAxisY.getValue(), "Price")) {
+        } else if (Objects.equals(numericSelector.getValue(), "Price")) {
             numericData = wine.getPrice();
-        } else if (Objects.equals(pickerAxisY.getValue(), "Vintage")) {
+        } else if (Objects.equals(numericSelector.getValue(), "Vintage")) {
             numericData = wine.getVintage();
         }
         // Create data point for ScatterChart with the category and wine price
@@ -289,8 +305,8 @@ public class DataVisualisationController implements Initializable, Originator, F
         barChart.setLegendVisible(false);
         barChart.setCategoryGap(10);
         barChart.getXAxis().setTickLabelRotation(45);
-        distributionLabelX.setLabel(distributionAxisX.getValue());
-        distributionLabelY.setLabel(distributionAxisY.getValue());
+        distributionLabelX.setLabel(categorySelector.getValue());
+        distributionLabelY.setLabel(numericSelector.getValue());
         CategoryAxis xAxis = (CategoryAxis) barChart.getXAxis();
         xAxis.getCategories().clear();
 
