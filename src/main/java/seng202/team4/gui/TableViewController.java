@@ -1,5 +1,6 @@
 package seng202.team4.gui;
 
+import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -226,21 +227,29 @@ public class TableViewController implements Initializable, Originator, Filters {
     public void restoreState(Memento memento) {
         HomePageMemento homePageMemento = (HomePageMemento) memento;
         List<String> parameters = homePageMemento.getSearchParameters();
-        //wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
         wines = FXCollections.observableArrayList(homePageMemento.getWines());
-        startIndex = homePageMemento.getStartIndex();
-        updateFinalPageText();
-        setupRows();
-        //checkLastBatch();
+
+        filterService.detachFilterListeners();
+
+        filterService.restoreFilters(parameters);
         if (!Objects.equals(parameters.get(0), null)) {
             searchField.setText(parameters.get(0));
         }
-        filterService.restoreFilters(parameters);
         if (!Objects.equals(parameters.get(8), "null")) {
-            sortByDropdown.setValue(parameters.get(8));
+            sortByDropdown.setValue(parameters.get(9));
+        }
+        if (Objects.equals(parameters.get(1), null)) {
+            regionDropdown.setDisable(true);
         }
         searchField.requestFocus();
         searchField.positionCaret(searchField.getText().length());
+        startIndex = homePageMemento.getStartIndex();
+
+        updateFinalPageText();
+
+        filterService.checkFilters();
+        setupRows();
+
     }
 
 
@@ -268,10 +277,10 @@ public class TableViewController implements Initializable, Originator, Filters {
         if (sorted) {
             sortBy(sortByDropdown.getValue());
         }
-        if (wines.isEmpty()) {
+/*        if (wines.isEmpty()) {
             mainTableView.setItems(FXCollections.observableArrayList());
             return;
-        }
+        }*/
 
         List<Wine> sublist = wines.subList(startIndex, endIndex);
         ObservableList<Wine> observableSublist = FXCollections.observableArrayList(sublist);
@@ -448,7 +457,8 @@ public class TableViewController implements Initializable, Originator, Filters {
                 goodList.addAll(good);
                 goodList.addAll(bad);
 
-                wines = FXCollections.observableArrayList(goodList);
+                //wines = FXCollections.observableArrayList(goodList);
+                wines.setAll(goodList);
                 break;
 
             case "Price (High to Low)":
@@ -476,7 +486,8 @@ public class TableViewController implements Initializable, Originator, Filters {
                 goodListS.addAll(goodS);
                 goodListS.addAll(badS);
 
-                wines = FXCollections.observableArrayList(goodListS);
+                //wines = FXCollections.observableArrayList(goodListS);
+                wines.setAll(goodListS);
                 break;
 
             case "Score (High to Low)":
@@ -517,7 +528,8 @@ public class TableViewController implements Initializable, Originator, Filters {
         try {
             List<String> parameters = filterService.collateParameters();
             if (!parameters.equals(previousParameters)) {
-                wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
+                //wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
+                wines.setAll((wineService.getBatch(parameters)));
                 mainPageController.setCurrentWines(wines);
                 mainPageController.setParameters(parameters);
                 startIndex = 0;

@@ -107,25 +107,25 @@ public class FilterService {
     }
 
     public void restoreFilters(List<String> parameters) {
-    if (!Objects.equals(parameters.get(1), "")){
+    if (!Objects.equals(parameters.get(1), "") || (!Objects.equals(parameters.get(1), null))){
         filters.getCountryDropdown().setValue(parameters.get(1));
     }
-    if (!Objects.equals(parameters.get(2), "")){
+    if (!Objects.equals(parameters.get(2), "") || (!Objects.equals(parameters.get(2), null))){
         filters.getRegionDropdown().setValue(parameters.get(2));
     }
-    if (!Objects.equals(parameters.get(3), "")){
+    if (!Objects.equals(parameters.get(3), "") || (!Objects.equals(parameters.get(3), null))){
         filters.getVarietyDropdown().setValue(parameters.get(3));
     }
-    if (!Objects.equals(parameters.get(4), "")){
+    if (!Objects.equals(parameters.get(4), "") || (!Objects.equals(parameters.get(4), null))){
         filters.getYearMinDropdown().setValue(parameters.get(4));
     }
-    if (!Objects.equals(parameters.get(5), "")){
+    if (!Objects.equals(parameters.get(5), "") || (!Objects.equals(parameters.get(5), null))){
         filters.getYearMaxDropdown().setValue(parameters.get(5));
     }
-    if (!Objects.equals(parameters.get(6), "")) {
+    if (!Objects.equals(parameters.get(6), "") || (!Objects.equals(parameters.get(6), null))){
         filters.getPriceMinField().setText(parameters.get(6));
     }
-    if (!Objects.equals(parameters.get(7), "")) {
+    if (!Objects.equals(parameters.get(7), "") || (!Objects.equals(parameters.get(7), null))){
         filters.getPriceMaxField().setText(parameters.get(7));
     }
     try {
