@@ -47,3 +47,12 @@ CREATE TABLE IF NOT EXISTS "JudgedBy" (
                                           FOREIGN KEY("Taster_ID") REFERENCES "Taster"("Taster_ID"),
     FOREIGN KEY("WineID") REFERENCES "WineTable"("ID") ON DELETE CASCADE
     );
+
+DROP TABLE IF EXISTS "Wineries";
+CREATE TABLE IF NOT EXISTS "Wineries" (
+                                          "Name"	TEXT NOT NULL,
+                                          "Country"	TEXT NOT NULL,
+                                          "Latitude"	FLOAT NOT NULL,
+                                          "Longitude"	FLOAT NOT NULL,
+                                          PRIMARY KEY ("Name")
+);

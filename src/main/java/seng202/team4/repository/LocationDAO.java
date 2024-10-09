@@ -13,7 +13,7 @@ import java.util.Objects;
  * An implementation of the DAOInterface designed to access and
  * manipulate database information related to a country region pair.
  */
-public class LocationDAO implements DAOInterface<Location> {
+public class LocationDAO implements DAOInterface<Location, Integer> {
     private static final Logger log = LogManager.getLogger(LocationDAO.class);
     DatabaseManager manager = DatabaseManager.getInstance(false);
 
@@ -52,7 +52,7 @@ public class LocationDAO implements DAOInterface<Location> {
             }
             return locations;
         } catch (SQLException e) {
-            log.error("Error occurred while retrieving countries " + e);
+            log.error("Error occurred while retrieving countries or regions " + e);
         }
        return null;
     }
@@ -63,7 +63,7 @@ public class LocationDAO implements DAOInterface<Location> {
      * @return A country region pair
      */
     @Override
-    public Location getOne(int id) {
+    public Location getOne(Integer id) {
         String sql = "SELECT Country, Region FROM Location WHERE LocID=?";
 
         try (Connection conn = manager.connect();
@@ -74,7 +74,7 @@ public class LocationDAO implements DAOInterface<Location> {
                 return new Location(rs.getString("Country"), rs.getString("Region"));
             }
         } catch (SQLException e) {
-            log.error("Error occurred when adding location to location table", e);
+            log.error("Error occurred when retrieving location", e);
         }
         return null;
     }
@@ -106,7 +106,7 @@ public class LocationDAO implements DAOInterface<Location> {
      * @return A boolean for if a row was deleted or not
      */
     @Override
-    public boolean delete(int id) {
+    public boolean delete(Integer id) {
         String sql = "DELETE FROM Location WHERE LocId=?";
 
         try (Connection conn = manager.connect();
@@ -126,7 +126,7 @@ public class LocationDAO implements DAOInterface<Location> {
      * @return the LocID in the location table of the country region pair the wine should link to
      */
     @Override
-    public int update(int id, Location entry) {
+    public int update(Integer id, Location entry) {
         String sqlMakeLocation = "SELECT Country, Region FROM Location WHERE LocID=?";
         String checkRemaining = "SELECT COUNT(*) FROM main.WineTable WHERE LocID=?";
         String deleteFromLocationTable = "DELETE FROM Location WHERE LocID=?";

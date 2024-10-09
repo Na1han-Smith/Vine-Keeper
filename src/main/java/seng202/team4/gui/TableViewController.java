@@ -13,8 +13,8 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.text.Text;
 import kotlin.collections.UCollectionsKt;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNull;
 import seng202.team4.exceptions.InvalidParameterException;
 import seng202.team4.models.Wine;
@@ -26,12 +26,10 @@ import seng202.team4.utils.Originator;
 
 import java.net.URL;
 import java.util.*;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.function.UnaryOperator;
 
 public class TableViewController implements Initializable, Originator, Filters {
-    private static final Log log = LogFactory.getLog(TableViewController.class);
+    private static final Logger log = LogManager.getLogger(TableViewController.class);
     @FXML
     private Button getNextButton;
     @FXML
@@ -220,7 +218,11 @@ public class TableViewController implements Initializable, Originator, Filters {
 
     @Override
     public void saveState(){
-        History.addMemento(new HomePageMemento(filterService.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex, wines));
+        try {
+            History.addMemento(new HomePageMemento(filterService.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex, wines));
+        } catch (InvalidParameterException e){
+            log.info("User entered at least 1 invalid parameter " + e.getMessage());
+        }
     }
 
     @Override
@@ -539,7 +541,7 @@ public class TableViewController implements Initializable, Originator, Filters {
             }
 
         } catch (InvalidParameterException e) {
-            log.error("Error occurred when searching", e);
+            log.info("User entered at least 1 invalid parameter " + e.getMessage());
         }
     }
 
