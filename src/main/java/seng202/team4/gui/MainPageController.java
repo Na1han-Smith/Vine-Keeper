@@ -18,6 +18,7 @@ import seng202.team4.utils.Memento;
 import seng202.team4.utils.Originator;
 
 import java.io.IOException;
+import java.util.List;
 
 /**
  * Controller for the main window of VineKeeper
@@ -66,6 +67,10 @@ public class MainPageController {
     private Originator currentController;
     private ObservableList<Wine> wines;  // wines returned from getBatch()
     private Stage stage;
+    private ObservableList<Wine> currentWines;
+    private List<String> parameters;
+
+
 
     /**
      * Initialises the main window to the table view
@@ -86,6 +91,20 @@ public class MainPageController {
 
     public void setWines(ObservableList<Wine> wines) {
         this.wines = wines;
+    }
+
+    public void setCurrentWines(ObservableList<Wine> wines) {
+        this.currentWines = wines;
+    }
+    public ObservableList<Wine> getCurrentWinesWines() {
+        return currentWines;
+    }
+
+    public void setParameters(List<String> parameters) {
+        this.parameters = parameters;
+    }
+    public List<String> getParameters() {
+        return parameters;
     }
 
     /**

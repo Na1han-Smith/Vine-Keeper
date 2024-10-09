@@ -1,5 +1,6 @@
 package seng202.team4.services;
 
+import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -24,7 +25,11 @@ public class FilterService {
     private final LocationService locationService;
     private final WineService wineService;
     private static final Logger log = LogManager.getLogger(FilterService.class);
-
+    private ChangeListener<String> countryListener;
+    private ChangeListener<String> regionListener;
+    private ChangeListener<String> varietyListener;
+    private ChangeListener<String> yearMinListener;
+    private ChangeListener<String> yearMaxListener;
 
 
     /**
@@ -42,7 +47,7 @@ public class FilterService {
      * Collects and validates parameters from various UI fields.
      * Throws {@link InvalidParameterException} if any validation fails,
      * @return A {@code List<String>} of valid parameters.
-     * In the form [batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
+     * In the form [searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
      * @throws InvalidParameterException If validation fails.
      */
     public List<String> collateParameters() throws InvalidParameterException {
@@ -63,18 +68,16 @@ public class FilterService {
         List<String> priceRange;
 
         try {
-            // Index 0: batch number
-            parameters.set(0, String.valueOf(filters.getBatchNumber()));
             if (filters instanceof TableViewController) {
                 Object sortOption = ((TableViewController) filters).getSortByDropdown().getValue();
                 if (sortOption != null && !Objects.equals(sortOption.toString(), "None")) {
-                    parameters.set(9, sortOption.toString());  // Index 9: sorting
+                    parameters.set(8, sortOption.toString());  // Index 8: sorting
                 }
                 if (!((TableViewController) filters).getSearchField().getText().isBlank()) {
-                    parameters.set(1, ((TableViewController) filters).getSearchField().getText());  // Index 1: search field
+                    parameters.set(0, ((TableViewController) filters).getSearchField().getText());  // Index 0: search bar
                 }
             }
-            if (country == "Any Country") {
+            if (country == "Any Country" || country == "") {
                 filters.setRegionDisabled(true);
             }
             validCountry = tableViewService.validateCountry(country);
@@ -89,45 +92,45 @@ public class FilterService {
             filters.getErrorLabel().setText(e.getMessage());
             throw new InvalidParameterException(e.getMessage());
         }
-        parameters.set(2, validCountry);  // Index 2: Country
-        parameters.set(3, validRegion);   // Index 3: Region
-        parameters.add(4, validVariety);  // Index 4: Variety
+        parameters.set(1, validCountry);  // Index 1: Country
+        parameters.set(2, validRegion);   // Index 2: Region
+        parameters.add(3, validVariety);  // Index 3: Variety
         if (!yearRange.isEmpty()) {
-            parameters.set(5, yearRange.get(0));  // Index 5: Min Vintage
+            parameters.set(4, yearRange.get(0));  // Index 4: Min Vintage
             if (yearRange.size() > 1) {
-                parameters.set(6, yearRange.get(1));  // Index 6: Max Vintage
+                parameters.set(5, yearRange.get(1));  // Index 5: Max Vintage
             }
         }
         if (!priceRange.isEmpty()) {
-            parameters.set(7, priceRange.get(0));  // Index 7: Min Price
+            parameters.set(6, priceRange.get(0));  // Index 6: Min Price
             if (priceRange.size() > 1) {
-                parameters.set(8, priceRange.get(1));  // Index 8: Max Price
+                parameters.set(7, priceRange.get(1));  // Index 7: Max Price
             }
         }
         return parameters;
     }
 
     public void restoreFilters(List<String> parameters) {
-    if (!Objects.equals(parameters.get(2), "null")){
-        filters.getCountryDropdown().setValue(parameters.get(2));
+    if (!Objects.equals(parameters.get(1), "")){
+        filters.getCountryDropdown().setValue(parameters.get(1));
     }
-    if (!Objects.equals(parameters.get(3), "null")){
-        filters.getRegionDropdown().setValue(parameters.get(3));
+    if (!Objects.equals(parameters.get(2), "")){
+        filters.getRegionDropdown().setValue(parameters.get(2));
     }
-    if (!Objects.equals(parameters.get(4), "null")){
-        filters.getVarietyDropdown().setValue(parameters.get(4));
+    if (!Objects.equals(parameters.get(3), "")){
+        filters.getVarietyDropdown().setValue(parameters.get(3));
     }
-    if (!Objects.equals(parameters.get(5), "null")){
-        filters.getYearMinDropdown().setValue(parameters.get(5));
+    if (!Objects.equals(parameters.get(4), "")){
+        filters.getYearMinDropdown().setValue(parameters.get(4));
     }
-    if (!Objects.equals(parameters.get(6), "null")){
-        filters.getYearMaxDropdown().setValue(parameters.get(6));
+    if (!Objects.equals(parameters.get(5), "")){
+        filters.getYearMaxDropdown().setValue(parameters.get(5));
     }
-    if (!Objects.equals(parameters.get(7), "null")) {
-        filters.getPriceMinField().setText(parameters.get(7));
+    if (!Objects.equals(parameters.get(6), "")) {
+        filters.getPriceMinField().setText(parameters.get(6));
     }
-    if (!Objects.equals(parameters.get(8), "null")) {
-        filters.getPriceMaxField().setText(parameters.get(8));
+    if (!Objects.equals(parameters.get(7), "")) {
+        filters.getPriceMaxField().setText(parameters.get(7));
     }
     try {
         tableViewService.validateCountry(filters.getCountryDropdown().getValue());
@@ -159,6 +162,24 @@ public class FilterService {
         filters.getPriceMaxField().setTextFormatter(priceMaxTextFormatter);
     }
 
+    public void addYearFormatters() {
+        // Create a filter that only allows digits
+        UnaryOperator<TextFormatter.Change> yearFilter = change -> {
+            String newText = change.getControlNewText();
+            // Regular expression allows digits, optional decimal point, and up to two decimal places
+            if (newText.matches("^\\d*$")) {
+                return change; // Accept input if it matches the pattern
+            }
+            return null; // Reject invalid input
+        };
+        // Create text formatters using the price filter
+        TextFormatter<String> yearMinTextFormatter = new TextFormatter<>(yearFilter);
+        TextFormatter<String> yearMaxTextFormatter = new TextFormatter<>(yearFilter);
+        // Set the text formatters to the respective text fields
+        filters.getYearMinDropdown().getEditor().setTextFormatter(yearMinTextFormatter);
+        filters.getYearMaxDropdown().getEditor().setTextFormatter(yearMaxTextFormatter);
+    }
+
     /**
      * Sets the filtered lists for the editable dropdowns and
      */
@@ -172,7 +193,7 @@ public class FilterService {
         FilteredList<String> filteredCountries = new FilteredList<String>(countriesList);
         filters.getCountryDropdown().getEditor().textProperty().addListener(new InputFilterController(filters.getCountryDropdown(), filteredCountries));
         filters.getCountryDropdown().setItems(filteredCountries);
-        filters.getCountryDropdown().setOnAction(event -> {
+/*        filters.getCountryDropdown().setOnAction(event -> {
             try {
                 tableViewService.validateCountry(filters.getCountryDropdown().getValue());
                 filters.setRegionDisabled(false);
@@ -184,7 +205,7 @@ public class FilterService {
             FilteredList<String> filteredRegions = new FilteredList<String>(regions);
             filters.getRegionDropdown().getEditor().textProperty().addListener(new InputFilterController(filters.getRegionDropdown(), filteredRegions));
             filters.getRegionDropdown().setItems(filteredRegions);
-        });
+        });*/
         ObservableList<String> wineVarieties = FXCollections.observableArrayList(wineService.getVarieties());
         Collections.sort(wineVarieties);
         FilteredList<String> filteredVarieties = new FilteredList<String>(wineVarieties);
@@ -203,16 +224,59 @@ public class FilterService {
 
     }
 
+
     /**
      * Creates action events for filters, executing applyFilters if dropdown detects a change
      * Country also resets the Region and remaining filters so validation passes.
      */
     public void checkFilters() {
-        filters.getCountryDropdown().setOnAction(event -> {resetFilters(); setRegionFilter(); filters.setIsNewSearch(true); filters.executeSearch();});
-        filters.getRegionDropdown().setOnAction(event -> {filters.setIsNewSearch(true); filters.executeSearch();});
-        filters.getVarietyDropdown().setOnAction(event -> {filters.setIsNewSearch(true); filters.executeSearch();});
-        filters.getYearMinDropdown().setOnAction(event -> {filters.setIsNewSearch(true); filters.executeSearch();});
-        filters.getYearMaxDropdown().setOnAction(event -> {filters.setIsNewSearch(true); filters.executeSearch();});
+        countryListener = (observable, oldValue, newValue) -> {
+            if (newValue == null || newValue.isEmpty()) {
+                filters.getCountryDropdown().setValue("");
+            } else {
+                setRegionFilter();
+            }
+            ((TableViewController) filters).onFilterChange();  // Notify controller to check parameters and execute search if necessary
+        };
+        filters.getCountryDropdown().getSelectionModel().selectedItemProperty().addListener(countryListener);
+
+        //filters.getCountryDropdown().setOnAction(event -> {setRegionFilter(); filters.executeSearch();});
+
+
+        regionListener = (observable, oldValue, newValue) -> {
+            if (newValue != null && !newValue.isEmpty()) {
+                filters.executeSearch();
+            }
+        };
+        filters.getRegionDropdown().getSelectionModel().selectedItemProperty().addListener(regionListener);
+        //filters.getRegionDropdown().setOnAction(event -> {filters.executeSearch();});
+
+
+        varietyListener = (observable, oldValue, newValue) -> {
+            if (newValue != null && !newValue.isEmpty()) {
+                filters.executeSearch();
+            }
+        };
+        filters.getVarietyDropdown().getSelectionModel().selectedItemProperty().addListener(varietyListener);
+        //filters.getVarietyDropdown().setOnAction(event -> {filters.executeSearch();});
+
+
+        yearMinListener = (observable, oldValue, newValue) -> {
+            if (newValue != null && !newValue.isEmpty()) {
+                filters.executeSearch();
+            }
+        };
+        filters.getYearMinDropdown().getSelectionModel().selectedItemProperty().addListener(yearMinListener);
+        //filters.getYearMinDropdown().setOnAction(event -> {filters.executeSearch();});
+
+
+        yearMaxListener = (observable, oldValue, newValue) -> {
+            if (newValue != null && !newValue.isEmpty()) {
+                filters.executeSearch();
+            }
+        };
+        filters.getYearMaxDropdown().getSelectionModel().selectedItemProperty().addListener(yearMaxListener);
+        //filters.getYearMaxDropdown().setOnAction(event -> {filters.executeSearch();});
     }
 
     /**
@@ -241,9 +305,22 @@ public class FilterService {
      */
     public void resetFilters() {
         filters.setRegionDisabled(true);
-        filters.getRegionDropdown().setValue(null);
-        filters.getVarietyDropdown().setValue(null);
-        filters.getYearMinDropdown().setValue(null);
-        filters.getYearMaxDropdown().setValue(null);
+        filters.getPriceMinField().setText("");
+        filters.getPriceMaxField().setText("");
+        filters.getRegionDropdown().setValue("");
+        filters.getVarietyDropdown().setValue("");
+        filters.getYearMinDropdown().setValue("");
+        filters.getYearMaxDropdown().setValue("");
+        filters.getCountryDropdown().setValue("");
     }
+
+    public void detachFilterListeners() {
+        filters.getCountryDropdown().getSelectionModel().selectedItemProperty().removeListener(countryListener);
+        filters.getRegionDropdown().getSelectionModel().selectedItemProperty().removeListener(regionListener);
+        filters.getVarietyDropdown().getSelectionModel().selectedItemProperty().removeListener(varietyListener);
+        filters.getYearMinDropdown().getSelectionModel().selectedItemProperty().removeListener(yearMinListener);
+        filters.getYearMaxDropdown().getSelectionModel().selectedItemProperty().removeListener(yearMaxListener);
+    }
+
 }
+
