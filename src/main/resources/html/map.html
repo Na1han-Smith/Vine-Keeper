@@ -46,7 +46,7 @@
         }).addTo(map)
 
         map.on("click", (map_event) => {
-            var latlng = map.mouseEventToLatLng(map_event.originalEvent)
+            const latlng = map.mouseEventToLatLng(map_event.originalEvent);
             javaScriptBridge.setTargetLatLong(`{"lat": ${latlng.lat}, "lng": ${latlng.lng}}`)
         })
     }
@@ -64,6 +64,21 @@
     function addWineryMarker(title, lat, lng) {
         const m = new L.Marker([lat, lng]);
         m.bindPopup(title).openPopup()
+        m.on("click", (marker_event) => {
+            // Get the marker that was clicked
+            const marker = marker_event.target;
+
+            // Get the marker's coordinates
+            const latlng = marker.getLatLng();
+
+            // Get the pop-up content
+            const popupContent = marker.getPopup() ? marker.getPopup().getContent() : '';
+
+            // Pass lat, lng, and pop-up content to the JavaScript bridge
+            javaScriptBridge.passMarkerInfo(`{"lat": ${latlng.lat}, "lng": ${latlng.lng}, "popupContent": ${JSON.stringify(popupContent)}}`);
+        });
+
+
         m.addTo(markersLayer)
     }
 

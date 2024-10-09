@@ -15,7 +15,7 @@ import java.util.Objects;
 /**
  * An implementation of the DAOInterface designed to access and manipulate database information related to a Wine
  * */
-public class WineDAO implements DAOInterface<Wine>{
+public class WineDAO implements DAOInterface<Wine, Integer>{
     private static final Logger log = LogManager.getLogger(WineDAO.class);
     private final LocationDAO locationDAO = new LocationDAO();
     DatabaseManager manager = DatabaseManager.getInstance(false);
@@ -243,7 +243,7 @@ public class WineDAO implements DAOInterface<Wine>{
      * @return wine the Wine data transfer object
      */
     @Override
-    public Wine getOne(int id)  {
+    public Wine getOne(Integer id)  {
         String sql = "SELECT ID, Name, Vintage, Variety, Price, Winery, Wishlisted, Favourited, Description, Country, Region, Note, Score, TName, Award " +
                 "FROM WineTable " +
                 "LEFT join main.JudgedBy JB on WineTable.ID = JB.WineID " +
@@ -485,7 +485,7 @@ public class WineDAO implements DAOInterface<Wine>{
      * @return boolean of whether the current row is detected to be deleted
      */
     @Override
-    public boolean delete(int id) {
+    public boolean delete(Integer id) {
         // Statements for upcoming DB Actions
         String deleteFromWineTable = "DELETE FROM main.WineTable WHERE id=?";
         String storeLocID = "SELECT LocID FROM main.WineTable WHERE id=?";
@@ -561,7 +561,7 @@ public class WineDAO implements DAOInterface<Wine>{
      * @return 0 if the update was successful; 1 if an error occurred.
      */
     @Override
-    public int update(int id, Wine entry) {
+    public int update(Integer id, Wine entry) {
         String sqlGetLocation = "SELECT LocID " +
                 "FROM WineTable " +
                 "WHERE ID = ?";

@@ -1,5 +1,6 @@
 package seng202.team4.services;
 
+import seng202.team4.models.Position;
 import seng202.team4.models.Winery;
 import seng202.team4.repository.WineryDAO;
 
@@ -26,5 +27,9 @@ public class WineryService {
     }
     public boolean add(Winery entry){
         return wineryDAO.add(entry);
+    }
+
+    public boolean delete(Position entry){
+        return wineryDAO.delete(entry);
     }
 }

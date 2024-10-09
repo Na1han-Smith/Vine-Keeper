@@ -2,9 +2,11 @@ package seng202.team4.repository;
 
 import java.util.List;
 /**
- * Interface for the Data Access Objects
+ * Interface for the Data Access Objects where the generic T is
+ * the type of the DTO it is associated with and S is the type
+ * of the key
  */
-public interface DAOInterface<T> {
+public interface DAOInterface<T, S> {
 
     /**
      * Gets a batch of objects of type T from the database
@@ -16,7 +18,7 @@ public interface DAOInterface<T> {
      * Gets a single object of type T from the database by id
      * @return Object of type T that has id given
      */
-    T getOne(int id);
+    T getOne(S id);
     /**
      * Adds a single entry of type T to the database
      * @param entry an entry for the database of type T
@@ -27,10 +29,10 @@ public interface DAOInterface<T> {
      * Removes a single object of type T from the database by id
      * @param id id of the entry to be removed from the database
      */
-    boolean delete (int id);
+    boolean delete (S id);
     /**
      * Updates a single object of type T from the database by id
      * @param id id of the entry to be removed from the database
      */
-    int update(int id, T entry);
+    int update(S id, T entry);
 }

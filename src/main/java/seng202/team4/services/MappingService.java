@@ -87,7 +87,7 @@ public class MappingService {
 
     private static void checkDuplicateName(Winery winery, Winery possibleMatch) throws InvalidWIneryException {
         if (Objects.equals(possibleMatch.getName(), winery.getName())) {
-            throw new InvalidWIneryException("The name of a winery is already in use.");
+            throw new InvalidWIneryException("The this name is already in use.");
         }
     }
 }

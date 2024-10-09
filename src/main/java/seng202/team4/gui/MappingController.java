@@ -22,6 +22,8 @@ import seng202.team4.utils.JavaScriptBridge;
 import seng202.team4.utils.Memento;
 import seng202.team4.utils.Originator;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,10 +34,11 @@ import java.util.concurrent.Executors;
 
 public class MappingController implements Originator, Initializable {
     public TextField wineryNameTextField;
-    public Button addWineryButton;
+    public Button submitWineryButton;
     public Label latitudeLabel;
     public Label longitudeLabel;
     public Label submitWineryErrorLabel;
+    public Button deleteWineryButton;
     @FXML
     private RadioButton heatmapRadioButton;
     @FXML
@@ -70,10 +73,10 @@ public class MappingController implements Originator, Initializable {
         mapOptions.selectedToggleProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == wineryRadioButton){
                 displayWineries();
-                addWineryButton.setDisable(false);
+                submitWineryButton.setDisable(false);
             } else {
                 displayHeatMap();
-                addWineryButton.setDisable(true);
+                submitWineryButton.setDisable(true);
             }
         });
         initMap();
@@ -156,7 +159,7 @@ public class MappingController implements Originator, Initializable {
 
 
     @FXML
-    public void onAddWineryPressed() {
+    public void onSubmitWineryPressed() {
         String wineryName  = wineryNameTextField.getText();
         Winery newWinery  = new Winery(wineryName, "New Zealand", selectedLat, selectedLong);
         try {
@@ -174,20 +177,32 @@ public class MappingController implements Originator, Initializable {
             submitWineryErrorLabel.setVisible(true);
             submitWineryErrorLabel.setText(e.getMessage());
         }
+    }
 
-
-
+    public void onDeleteWineryPressed() {
+        log.info("Deleting winery");
+        wineryService.delete(new Position(selectedLat, selectedLong));
     }
 
     public void setSelectedLat(double selectedLat) {
-        this.selectedLat = selectedLat;
-        latitudeLabel.setText(String.valueOf(selectedLat));
+        deleteWineryButton.setDisable(true);
+        submitWineryButton.setDisable(false);
+        submitWineryButton.setText("Submit Winery");
+        wineryNameTextField.setText("");
+        this.selectedLat = new BigDecimal(selectedLat).setScale(6, RoundingMode.HALF_UP).doubleValue();
+        latitudeLabel.setText(String.valueOf(this.selectedLat));
 
     }
 
     public void setSelectedLong(double selectedLong) {
-        this.selectedLong = selectedLong;
-        longitudeLabel.setText(String.valueOf(selectedLong));
+        this.selectedLong = new BigDecimal(selectedLong).setScale(6, RoundingMode.HALF_UP).doubleValue();
+        longitudeLabel.setText(String.valueOf(this.selectedLong));
+    }
+
+    public void setWineryNameTextField(String wineryName) {
+        wineryNameTextField.setText(wineryName);
+        deleteWineryButton.setDisable(false);
+        submitWineryButton.setDisable(true);
     }
 
     @Override

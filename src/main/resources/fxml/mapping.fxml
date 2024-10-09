@@ -27,37 +27,45 @@
          <Font size="17.0" />
       </font></RadioButton>
    <Accordion layoutX="68.0" layoutY="171.0" />
-   <TitledPane expanded="false" layoutX="45.0" layoutY="175.0" prefHeight="234.0" prefWidth="391.0" text="Add New Winery">
-      <AnchorPane prefHeight="155.0" prefWidth="369.0">
+   <TitledPane expanded="false" layoutX="45.0" layoutY="175.0" prefHeight="234.0" prefWidth="391.0" text="Manage Winery">
+      <AnchorPane minHeight="225.0" prefHeight="228.0" prefWidth="389.0">
          <Text layoutX="11.0" layoutY="39.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Winery Name: ">
             <font>
                <Font size="17.0" />
             </font>
          </Text>
-         <Text layoutX="12.0" layoutY="96.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Winery Location: ">
+         <Text layoutX="12.0" layoutY="81.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Winery Location: ">
             <font>
                <Font size="17.0" />
             </font>
          </Text>
-         <Text layoutX="48.0" layoutY="120.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Latitude">
+         <Text layoutX="48.0" layoutY="105.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Latitude">
             <font>
                <Font size="15.0" />
             </font>
          </Text>
-         <Text layoutX="48.0" layoutY="140.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Longitude">
+         <Text layoutX="48.0" layoutY="125.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Longitude">
             <font>
                <Font size="15.0" />
             </font>
          </Text>
-         <Label fx:id="latitudeLabel" layoutX="126.0" layoutY="106.0" prefHeight="17.0" prefWidth="241.0" text="click on map to get a latitude" />
+         <Label fx:id="latitudeLabel" layoutX="126.0" layoutY="91.0" prefHeight="17.0" prefWidth="241.0" text="click on map to get a latitude" />
          <TextField fx:id="wineryNameTextField" layoutX="123.0" layoutY="21.0" prefHeight="26.0" prefWidth="233.0" />
-         <Label fx:id="longitudeLabel" layoutX="127.0" layoutY="126.0" prefHeight="17.0" prefWidth="241.0" text="click on map to get a longitude" />
-         <Button fx:id="addWineryButton" layoutX="12.0" layoutY="160.0" mnemonicParsing="false" onAction="#onAddWineryPressed" prefHeight="35.0" prefWidth="142.0" text="Submit Winery">
+         <Label fx:id="longitudeLabel" layoutX="127.0" layoutY="111.0" prefHeight="17.0" prefWidth="241.0" text="click on map to get a longitude" />
+         <Button fx:id="submitWineryButton" layoutX="12.0" layoutY="145.0" mnemonicParsing="false" onAction="#onSubmitWineryPressed" prefHeight="35.0" prefWidth="142.0" text="Submit Winery">
             <font>
                <Font size="17.0" />
             </font>
          </Button>
-         <Label fx:id="submitWineryErrorLabel" layoutX="164.0" layoutY="160.0" prefHeight="35.0" prefWidth="241.0" text="error adding wine to map" visible="false" wrapText="true" />
+         <Label fx:id="submitWineryErrorLabel" layoutX="13.0" layoutY="192.0" prefHeight="22.0" prefWidth="313.0" text="error adding wine to map" visible="false" wrapText="true">
+            <font>
+               <Font size="15.0" />
+            </font></Label>
+         <Button fx:id="deleteWineryButton" disable="true" layoutX="180.0" layoutY="145.0" mnemonicParsing="false" onAction="#onDeleteWineryPressed" prefHeight="35.0" prefWidth="142.0" text="Delete Winery">
+            <font>
+               <Font size="17.0" />
+            </font>
+         </Button>
       </AnchorPane>
    </TitledPane>
 </AnchorPane>

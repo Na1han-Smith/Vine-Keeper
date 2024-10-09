@@ -26,4 +26,19 @@ public class JavaScriptBridge {
             log.info("Unable to parse lat/lng: {}", latlng);
         }
     }
+
+    public void passMarkerInfo (String latlng){
+        JSONParser parser = new JSONParser();
+        try {
+            JSONObject marker_json = (JSONObject) parser.parse(latlng);
+            float lat = ((Double) marker_json.get("lat")).floatValue();
+            float lng = ((Double) marker_json.get("lng")).floatValue();
+            String name = ((String) marker_json.get("popupContent"));
+            mappingController.setSelectedLat(lat);
+            mappingController.setSelectedLong(lng);
+            mappingController.setWineryNameTextField(name);
+        } catch (ParseException e) {
+            log.info("Unable to parse lat/lng: {}", latlng);
+        }
+    }
 }
