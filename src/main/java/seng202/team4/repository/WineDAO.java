@@ -393,7 +393,7 @@ public class WineDAO implements DAOInterface<Wine>{
                 }
                 int score = rs.getInt("Score");
                 String taster = rs.getString("TName");
-                if (!tasters.contains(taster)) {
+                if (!tasters.contains(taster) && taster != null) {
                     scores.add(score);
                     tasters.add(taster);
                 }
@@ -499,31 +499,33 @@ public class WineDAO implements DAOInterface<Wine>{
             List<String> tasters = entry.getTasters();
             List<Integer> scores = entry.getScores();
 
-            if (tasters.size() == scores.size()) {
-                for (int i = 0; i < tasters.size(); i++) {
-                    int tasterID;
-                    stmtFindTaster.setString(1, tasters.get(i));
-                    ResultSet rsTaster = stmtFindTaster.executeQuery();
+            if (scores.size() != 0) {
+                if (tasters.size() == scores.size()) {
+                    for (int i = 0; i < tasters.size(); i++) {
+                        int tasterID;
+                        stmtFindTaster.setString(1, tasters.get(i));
+                        ResultSet rsTaster = stmtFindTaster.executeQuery();
 
-                    // Insert the taster into the Taster table
-                    stmtTaster.setString(1, tasters.get(i));
-                    stmtTaster.executeUpdate();
+                        // Insert the taster into the Taster table
+                        stmtTaster.setString(1, tasters.get(i));
+                        stmtTaster.executeUpdate();
 
-                    // Retrieve the generated tasterID key
-                    ResultSet tasterKeys = stmtTaster.getGeneratedKeys();
-                    if (tasterKeys.next()) {
-                        tasterID = tasterKeys.getInt(1);
+                        // Retrieve the generated tasterID key
+                        ResultSet tasterKeys = stmtTaster.getGeneratedKeys();
+                        if (tasterKeys.next()) {
+                            tasterID = tasterKeys.getInt(1);
 
-                    // Insert the wineID, score, and tasterID into the JudgedBy table
-                    stmtJudgedBy.setInt(1, wineID);
-                    stmtJudgedBy.setInt(2, scores.get(i));  // Match score with taster
-                    stmtJudgedBy.setInt(3, tasterID);
-                    stmtJudgedBy.executeUpdate();
+                            // Insert the wineID, score, and tasterID into the JudgedBy table
+                            stmtJudgedBy.setInt(1, wineID);
+                            stmtJudgedBy.setInt(2, scores.get(i));  // Match score with taster
+                            stmtJudgedBy.setInt(3, tasterID);
+                            stmtJudgedBy.executeUpdate();
+                        }
                     }
+                } else {
+                    // Handle the case where the lists are not the same size
+                    throw new SQLException("Mismatch between the number of tasters and scores");
                 }
-            } else {
-                // Handle the case where the lists are not the same size
-                throw new SQLException("Mismatch between the number of tasters and scores");
             }
 
             // Add to TastingNote
@@ -763,31 +765,33 @@ public class WineDAO implements DAOInterface<Wine>{
             List<String> tasters = entry.getTasters();
             List<Integer> scores = entry.getScores();
 
-            if (tasters.size() == scores.size()) {
-                for (int i = 0; i < tasters.size(); i++) {
-                    int tasterID;
-                    stmtFindTaster.setString(1, tasters.get(i));
-                    ResultSet rsTaster = stmtFindTaster.executeQuery();
+            if (scores.size() != 0) {
+                if (tasters.size() == scores.size()) {
+                    for (int i = 0; i < tasters.size(); i++) {
+                        int tasterID;
+                        stmtFindTaster.setString(1, tasters.get(i));
+                        ResultSet rsTaster = stmtFindTaster.executeQuery();
 
-                    // Insert the taster into the Taster table
-                    stmtTaster.setString(1, tasters.get(i));
-                    stmtTaster.executeUpdate();
+                        // Insert the taster into the Taster table
+                        stmtTaster.setString(1, tasters.get(i));
+                        stmtTaster.executeUpdate();
 
-                    // Retrieve the generated tasterID key
-                    ResultSet tasterKeys = stmtTaster.getGeneratedKeys();
-                    if (tasterKeys.next()) {
-                        tasterID = tasterKeys.getInt(1);
+                        // Retrieve the generated tasterID key
+                        ResultSet tasterKeys = stmtTaster.getGeneratedKeys();
+                        if (tasterKeys.next()) {
+                            tasterID = tasterKeys.getInt(1);
 
-                        // Insert the wineID, score, and tasterID into the JudgedBy table
-                        stmtJudgedBy.setInt(1, id);
-                        stmtJudgedBy.setInt(2, scores.get(i));  // Match score with taster
-                        stmtJudgedBy.setInt(3, tasterID);
-                        stmtJudgedBy.executeUpdate();
+                            // Insert the wineID, score, and tasterID into the JudgedBy table
+                            stmtJudgedBy.setInt(1, id);
+                            stmtJudgedBy.setInt(2, scores.get(i));  // Match score with taster
+                            stmtJudgedBy.setInt(3, tasterID);
+                            stmtJudgedBy.executeUpdate();
+                        }
                     }
+                } else {
+                    // Handle the case where the lists are not the same size
+                    throw new SQLException("Mismatch between the number of tasters and scores");
                 }
-            } else {
-                // Handle the case where the lists are not the same size
-                throw new SQLException("Mismatch between the number of tasters and scores");
             }
 
 
