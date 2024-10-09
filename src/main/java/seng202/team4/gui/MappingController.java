@@ -23,6 +23,7 @@ import seng202.team4.utils.*;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -206,9 +207,24 @@ public class MappingController implements Originator, Initializable {
      * It removes the selected winery marker from the map and the DB.
      * */
     public void onDeleteWineryPressed() {
-        log.info("Deleting winery");
-        javaScriptConnector.call("removeSelectedMarker", selectedWinery.getName());
-        wineryService.delete(selectedWinery.getName());
+        Alert deleteAlert = new Alert(Alert.AlertType.CONFIRMATION);
+        deleteAlert.setContentText("Are you sure you would like to delete this winery? This operation is permanent and cannot be undone.");
+        Optional<ButtonType> result = deleteAlert.showAndWait();
+
+        if (result.get() == ButtonType.OK) {
+            if (!wineryService.delete(selectedWinery.getName())) {
+                deleteAlert.setAlertType(Alert.AlertType.ERROR);
+                deleteAlert.setContentText("An error occurred trying to delete this item.");
+                deleteAlert.show();
+            } else {
+                log.info("Deleting winery");
+                wineryNameTextField.setText("");
+                latitudeLabel.setText("click on map to get a latitude");
+                latitudeLabel.setText("click on map to get a longitude");
+                javaScriptConnector.call("removeSelectedMarker", selectedWinery.getName());
+            }
+        }
+
     }
 
     /**

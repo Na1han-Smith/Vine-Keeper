@@ -27,7 +27,7 @@
          <Font size="17.0" />
       </font></RadioButton>
    <Accordion layoutX="68.0" layoutY="171.0" />
-   <TitledPane layoutX="45.0" layoutY="175.0" prefHeight="234.0" prefWidth="391.0" text="Manage Winery">
+   <TitledPane expanded="false" layoutX="45.0" layoutY="175.0" prefHeight="234.0" prefWidth="391.0" text="Manage Winery">
       <AnchorPane minHeight="225.0" prefHeight="228.0" prefWidth="389.0">
          <Text layoutX="11.0" layoutY="39.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Winery Name: ">
             <font>
