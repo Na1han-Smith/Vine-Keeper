@@ -127,7 +127,6 @@
         for (let i = 0; i < markers.length; i++) {
             const marker = markers[i];
             const popupContent = marker.getPopup() ? marker.getPopup().getContent() : '';
-            console.log(popupContent)
             if (popupContent === markerName) {
                 map.removeLayer(marker);
                 markers.splice(i, 1);
