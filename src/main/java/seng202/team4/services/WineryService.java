@@ -1,6 +1,5 @@
 package seng202.team4.services;
 
-import seng202.team4.models.Position;
 import seng202.team4.models.Winery;
 import seng202.team4.repository.WineryDAO;
 

@@ -1,5 +1,8 @@
 package seng202.team4.models;
 
+/**
+ * Model to contain latitude and longitude data
+ */
 public class Position {
     protected double latitude;
     protected double longitude;
@@ -15,13 +18,5 @@ public class Position {
 
     public double getLongitude() {
         return longitude;
-    }
-
-    @Override
-    public String toString() {
-        return "Position{" +
-                "latitude=" + latitude +
-                ", longitude=" + longitude +
-                '}';
     }
 }

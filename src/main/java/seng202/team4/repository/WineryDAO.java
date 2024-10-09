@@ -2,24 +2,29 @@ package seng202.team4.repository;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import seng202.team4.models.Location;
-import seng202.team4.models.Position;
 import seng202.team4.models.Winery;
 
-import javax.lang.model.element.Name;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
+/**
+ * An implementation of the DAOInterface designed to access and manipulate
+ * database information related to a Winery
+ * */
 public class WineryDAO implements DAOInterface<Winery, String>{
     private static final Logger log = LogManager.getLogger(LocationDAO.class);
     DatabaseManager manager = DatabaseManager.getInstance(false);
 
-
+    /**
+     * Retrieves a batch of wineries based on the specified country.
+     *
+     * @param parameters A list containing the country name.
+     * @return A list of wineries located in the specified country, or empty list if an error occurs.
+     */
     @Override
     public List<Winery> getBatch(List<String> parameters) {
         String selectStatement = "SELECT * FROM Wineries WHERE country=?";
@@ -39,9 +44,15 @@ public class WineryDAO implements DAOInterface<Winery, String>{
         } catch (SQLException e) {
             log.error("Error occurred while retrieving wineries " + e);
         }
-        return null;
+        return List.of();
     }
 
+    /**
+     * Retrieves a single winery based on its name.
+     *
+     * @param name The name of the winery to retrieve.
+     * @return The winery object if found, or null if not found or an error occurs.
+     */
     @Override
     public Winery getOne(String name) {
         String selectStatement = "SELECT * FROM Wineries WHERE country=?";
@@ -57,7 +68,12 @@ public class WineryDAO implements DAOInterface<Winery, String>{
         return null;
     }
 
-
+    /**
+     * Adds a new winery to the database.
+     *
+     * @param entry The winery object to add.
+     * @return True if the winery was added successfully, false otherwise.
+     */
     @Override
     public boolean add(Winery entry) {
         String sql = "INSERT INTO Wineries (Name, Country, Latitude, Longitude) VALUES (?, ?, ?, ?)";
@@ -76,6 +92,12 @@ public class WineryDAO implements DAOInterface<Winery, String>{
         return false;
     }
 
+    /**
+     * Deletes a winery from the database based on its name.
+     *
+     * @param name The name of the winery to delete.
+     * @return True if the winery was deleted successfully, false otherwise.
+     */
     @Override
     public boolean delete(String name) {
         String sql = "DELETE FROM Wineries WHERE Name=?";
@@ -90,7 +112,13 @@ public class WineryDAO implements DAOInterface<Winery, String>{
         }
         return false;
     }
-
+    /**
+     * NOT IMPLEMENTED. Only present as it is specified in the DAOInterface but
+     * not require for app functionality.
+     *
+     * @param name  The name of the winery to update.
+     * @param entry The winery object containing updated information.
+     */
     @Override
     public int update(String name, Winery entry) {
         return 0;

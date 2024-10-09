@@ -27,6 +27,10 @@
     let markersLayer;
     let heat;
     let markers = [];
+
+    /**
+     * This object can be returned to our java code, where we can call the functions we define inside it
+     */
     let jsConnector = {
         initMap: initMap,
         addWineryMarker: addWineryMarker,
@@ -36,6 +40,11 @@
         removeHeatMapLayer: removeHeatMapLayer,
         removeSelectedMarker: removeSelectedMarker
     };
+
+    /**
+     * creates and initialises the map, also defines on click event for both the whole map
+     * and a winery marker.
+     */
     function initMap() {
         var mapOptions = {
             center: [-44.0, 171.0],
@@ -53,27 +62,37 @@
         })
     }
 
+    /**
+     * Adds the layer where the heatmap data will be displayed.
+     */
     function addHeatMapLayer(){
         heat = L.heatLayer([]
             , {radius: 50}).addTo(map);
     }
 
+    /**
+     * Adds a marker to the heatmap layer where specified at the provided intensity
+     * @param lat latitude of the marker
+     * @param lng longitude of the marker
+     * @param intensity intensity of the marker
+     */
     function addHeatMapMarker(lat, lng, intensity){
         const hm = new L.LatLng(lat, lng, intensity);
         heat.addLatLng(hm)
     }
 
+    /**
+     * Adds a marker to the winery layer where specified
+     * @param title name of the winery
+     * @param lat latitude of the winery
+     * @param lng longitude of the winery
+     */
     function addWineryMarker(title, lat, lng) {
         const m = new L.Marker([lat, lng]);
         m.bindPopup(title).openPopup()
         m.on("click", (marker_event) => {
-            // Get the marker that was clicked
             const marker = marker_event.target;
-
-            // Get the marker's coordinates
             const latlng = marker.getLatLng();
-
-            // Get the pop-up content
             const popupContent = marker.getPopup() ? marker.getPopup().getContent() : '';
 
             // Pass lat, lng, and pop-up content to the JavaScript bridge
@@ -84,23 +103,35 @@
         m.addTo(markersLayer)
     }
 
+    /**
+     * removes all the markers from the winery layer
+     */
     function removeAllMarkers() {
         markersLayer.clearLayers();
+        markers = []
     }
+
+    /**
+     * remove the heatmap layer and its corresponding markers
+     */
     function removeHeatMapLayer() {
         map.removeLayer(heat)
     }
 
+    /**
+     * removes the winery marker current selected on the map
+     * based on its name
+     * @param markerName name of the currently selected winery
+     */
     function removeSelectedMarker(markerName) {
         for (let i = 0; i < markers.length; i++) {
             const marker = markers[i];
             const popupContent = marker.getPopup() ? marker.getPopup().getContent() : '';
             console.log(popupContent)
             if (popupContent === markerName) {
-                console.log("Marker Found:", markerName);
-                map.removeLayer(marker);      // Remove marker from the map
-                markers.splice(i, 1);         // Remove marker from the markers array
-                return;                       // Exit the function after removing the marker
+                map.removeLayer(marker);
+                markers.splice(i, 1);
+                return;
             }
         }
     }
