@@ -10,6 +10,9 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.control.skin.ComboBoxListViewSkin;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.text.Text;
 import kotlin.collections.UCollectionsKt;
@@ -137,6 +140,10 @@ public class TableViewController implements Initializable, Originator, Filters {
         searchButton.setDefaultButton(true);
         setupColumns();
         filterService.checkFilters();
+
+        preventSpaceAutoComplete(countryDropdown);
+        preventSpaceAutoComplete(regionDropdown);
+        preventSpaceAutoComplete(varietyDropdown);
     }
 
     /**
@@ -255,6 +262,15 @@ public class TableViewController implements Initializable, Originator, Filters {
     }
 
 
+    private void preventSpaceAutoComplete(ComboBox<String> comboBox) {
+        ComboBoxListViewSkin<String> comboBoxListViewSkin = new ComboBoxListViewSkin<>(comboBox);
+        comboBoxListViewSkin.getPopupContent().addEventFilter(KeyEvent.ANY, (event) -> {
+            if (event.getCode() == KeyCode.SPACE) {
+                event.consume();
+            }
+        });
+        comboBox.setSkin(comboBoxListViewSkin);
+    }
     /**
      * Configures filtered lists for editable dropdowns and sets up action events for updates.
      */
