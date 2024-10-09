@@ -6,6 +6,7 @@ import seng202.team4.models.Location;
 import seng202.team4.models.Position;
 import seng202.team4.models.Winery;
 
+import javax.lang.model.element.Name;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -14,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class WineryDAO implements DAOInterface<Winery, Position>{
+public class WineryDAO implements DAOInterface<Winery, String>{
     private static final Logger log = LogManager.getLogger(LocationDAO.class);
     DatabaseManager manager = DatabaseManager.getInstance(false);
 
@@ -42,14 +43,11 @@ public class WineryDAO implements DAOInterface<Winery, Position>{
     }
 
     @Override
-    public Winery getOne(Position id) {
+    public Winery getOne(String name) {
         String selectStatement = "SELECT * FROM Wineries WHERE country=?";
-        double latitude = id.getLatitude();
-        double longitude = id.getLongitude();
         try (Connection conn = manager.connect();
              PreparedStatement pstmt = conn.prepareStatement(selectStatement)) {
-            pstmt.setDouble(1, latitude);
-            pstmt.setDouble(2, longitude);
+            pstmt.setString(1, name);
             ResultSet rs = pstmt.executeQuery();
             if (rs.next()) {
                 return new Winery(rs.getString("Name"), rs.getString("Country"), rs.getDouble("Latitude"), rs.getDouble("Longitude"));            }
@@ -79,26 +77,22 @@ public class WineryDAO implements DAOInterface<Winery, Position>{
     }
 
     @Override
-    public boolean delete(Position id) {
-        String sql = "DELETE FROM Wineries WHERE Latitude=? AND Longitude=?";
-        double latitude = id.getLatitude();
-        double longitude = id.getLongitude();
+    public boolean delete(String name) {
+        String sql = "DELETE FROM Wineries WHERE Name=?";
 
         try (Connection conn = manager.connect();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setDouble(1, latitude);
-            pstmt.setDouble(2, longitude);
-            log.info(pstmt.toString());
+            pstmt.setString(1, name);
             int affectedRows = pstmt.executeUpdate();
             return affectedRows > 0;
         } catch (SQLException e) {
-            log.error("Error occurred while deleting location with ID {}", id, e);
+            log.error("Error occurred while deleting location with ID {}", name, e);
         }
         return false;
     }
 
     @Override
-    public int update(Position id, Winery entry) {
+    public int update(String name, Winery entry) {
         return 0;
     }
 }

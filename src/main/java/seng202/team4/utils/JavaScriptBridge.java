@@ -36,7 +36,7 @@ public class JavaScriptBridge {
             String name = ((String) marker_json.get("popupContent"));
             mappingController.setSelectedLat(lat);
             mappingController.setSelectedLong(lng);
-            mappingController.setWineryNameTextField(name);
+            mappingController.setMarkerClicked(name);
         } catch (ParseException e) {
             log.info("Unable to parse lat/lng: {}", latlng);
         }

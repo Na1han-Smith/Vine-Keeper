@@ -26,13 +26,15 @@
     let map;
     let markersLayer;
     let heat;
+    let markers = [];
     let jsConnector = {
         initMap: initMap,
         addWineryMarker: addWineryMarker,
         removeAllMarkers: removeAllMarkers,
         addHeatMapMarker: addHeatMapMarker,
         addHeatMapLayer: addHeatMapLayer,
-        removeHeatMapLayer: removeHeatMapLayer
+        removeHeatMapLayer: removeHeatMapLayer,
+        removeSelectedMarker: removeSelectedMarker
     };
     function initMap() {
         var mapOptions = {
@@ -78,7 +80,7 @@
             javaScriptBridge.passMarkerInfo(`{"lat": ${latlng.lat}, "lng": ${latlng.lng}, "popupContent": ${JSON.stringify(popupContent)}}`);
         });
 
-
+        markers.push(m)
         m.addTo(markersLayer)
     }
 
@@ -88,6 +90,22 @@
     function removeHeatMapLayer() {
         map.removeLayer(heat)
     }
+
+    function removeSelectedMarker(markerName) {
+        for (let i = 0; i < markers.length; i++) {
+            const marker = markers[i];
+            const popupContent = marker.getPopup() ? marker.getPopup().getContent() : '';
+            console.log(popupContent)
+            if (popupContent === markerName) {
+                console.log("Marker Found:", markerName);
+                map.removeLayer(marker);      // Remove marker from the map
+                markers.splice(i, 1);         // Remove marker from the markers array
+                return;                       // Exit the function after removing the marker
+            }
+        }
+    }
+
+
 
 </script>
 

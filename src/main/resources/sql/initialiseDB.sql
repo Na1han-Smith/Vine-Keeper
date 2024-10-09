@@ -54,5 +54,5 @@ CREATE TABLE IF NOT EXISTS "Wineries" (
                                           "Country"	TEXT NOT NULL,
                                           "Latitude"	FLOAT NOT NULL,
                                           "Longitude"	FLOAT NOT NULL,
-                                          PRIMARY KEY ("Latitude", "Longitude")
+                                          PRIMARY KEY ("Name")
 );

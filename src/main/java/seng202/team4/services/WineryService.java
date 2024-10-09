@@ -29,7 +29,7 @@ public class WineryService {
         return wineryDAO.add(entry);
     }
 
-    public boolean delete(Position entry){
+    public boolean delete(String entry){
         return wineryDAO.delete(entry);
     }
 }

@@ -57,6 +57,7 @@ public class MappingController implements Originator, Initializable {
     private List<Winery> wineries;
     private double selectedLat;
     private double selectedLong;
+    private Winery selectedWinery;
     List<HeatMapMarker> heatMapData = new ArrayList<>();
 
 
@@ -181,26 +182,28 @@ public class MappingController implements Originator, Initializable {
 
     public void onDeleteWineryPressed() {
         log.info("Deleting winery");
-        wineryService.delete(new Position(selectedLat, selectedLong));
+        javaScriptConnector.call("removeSelectedMarker", selectedWinery.getName());
+        wineryService.delete(selectedWinery.getName());
     }
 
     public void setSelectedLat(double selectedLat) {
+        this.selectedLat = selectedLat;
+
         deleteWineryButton.setDisable(true);
         submitWineryButton.setDisable(false);
-        submitWineryButton.setText("Submit Winery");
         wineryNameTextField.setText("");
-        this.selectedLat = new BigDecimal(selectedLat).setScale(6, RoundingMode.HALF_UP).doubleValue();
         latitudeLabel.setText(String.valueOf(this.selectedLat));
 
     }
 
     public void setSelectedLong(double selectedLong) {
-        this.selectedLong = new BigDecimal(selectedLong).setScale(6, RoundingMode.HALF_UP).doubleValue();
+        this.selectedLong = selectedLong;
         longitudeLabel.setText(String.valueOf(this.selectedLong));
     }
 
-    public void setWineryNameTextField(String wineryName) {
+    public void setMarkerClicked(String wineryName) {
         wineryNameTextField.setText(wineryName);
+        selectedWinery = new Winery(wineryName, "New Zealand", selectedLat, selectedLong);
         deleteWineryButton.setDisable(false);
         submitWineryButton.setDisable(true);
     }
