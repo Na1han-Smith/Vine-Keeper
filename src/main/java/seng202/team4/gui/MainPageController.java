@@ -22,6 +22,8 @@ import java.io.IOException;
 /**
  * Controller for the main window of VineKeeper
  * Injects fxml files into boarderPane
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class MainPageController {
     private static final Logger log = LogManager.getLogger(MainPageController.class);
@@ -80,17 +82,25 @@ public class MainPageController {
         optionsBar.setVisible(false);
     }
 
+    /**
+     * Retrieves the list of wines from getBatch().
+     * @return an ObservableList of Wine objects
+     */
     public ObservableList<Wine> getWines() {
         return wines;
     }
 
+    /**
+     * Sets the list of wines.
+     * @param wines as an OberservableList of Wine objects
+     */
     public void setWines(ObservableList<Wine> wines) {
         this.wines = wines;
     }
 
     /**
      * Loads and displays content in the center of the {@link BorderPane}.
-     * Optionally performs initialization on the controller if needed.
+     * Optionally performs initialisation on the controller if needed.
      * @param fxmlPath The path to the FXML file to load.
      * @param controllerClass The class type of the controller associated with the FXML file.
      * @param <T> The type of the controller.
@@ -127,6 +137,9 @@ public class MainPageController {
         }
     }
 
+    /**
+     * Restores the state of the controller from a given Memento object.
+     */
     public void restorePage(){
         Memento memento = History.getLastMemento();
         if (memento != null) {
@@ -140,6 +153,10 @@ public class MainPageController {
             backButton.setDisable(true);
         }
     }
+
+    /**
+     * Stores the current page state, allowing it to be restored later.
+     */
     public void savePage(){
         currentController.saveState();
     }
@@ -197,6 +214,10 @@ public class MainPageController {
         setMainDisplay("/fxml/wine_guide.fxml", WineGuideController.class);
     }
 
+    /**
+     * Handles the event when the "VineKeeper" logo is pressed in the header.
+     * Loads the main table view into the {@link BorderPane}.
+     */
     @FXML
     private void onVinekeeperPressed() {
         optionsBar.setVisible(false);

@@ -23,7 +23,7 @@ import java.util.StringJoiner;
  * about a specific Wine, providing controls for adding or removing the wine from the user's wishlist
  * and favourites, editing tasting notes, and displaying attributes like scores, tasters, and awards.
  *
- * @author amc525
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class IndividualWineController implements Originator {
     public ImageView starImage;

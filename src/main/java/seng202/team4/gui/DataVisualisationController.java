@@ -22,7 +22,7 @@ import java.util.*;
  * Controller for handling data visualisation in the GUI.
  * Provides functionality for displaying scatter charts and bar charts based on wine data.
  *
- * @author amc525
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class DataVisualisationController implements Initializable, Originator, Filters {
     private static final Log log = LogFactory.getLog(DataVisualisationController.class);

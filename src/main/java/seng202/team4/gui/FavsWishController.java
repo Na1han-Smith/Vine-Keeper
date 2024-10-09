@@ -26,7 +26,7 @@ import java.util.function.Function;
  * Handles the user interface components such as tables and buttons for
  * displaying a user's favorite or wishlist wines, along with statistical data.
  *
- * @author amc525
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class FavsWishController implements Originator {
     @FXML

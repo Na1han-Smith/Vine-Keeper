@@ -13,7 +13,7 @@ import javafx.scene.control.ComboBox;
  * This class implements a change listener for the text input in the ComboBox's editor,
  * dynamically filtering the available items in the dropdown list according to the current input.
  *
- * @author amc525
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class InputFilterController implements ChangeListener<String> {
 

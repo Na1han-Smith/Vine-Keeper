@@ -21,7 +21,7 @@ import java.util.*;
  * The AddEntryController class is responsible for managing the Add Wine Entry screen in the GUI.
  * This controller communicates with services to retrieve and store wine-related data.
  *
- * @author amc525
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class AddEntryController {
     @FXML
