@@ -1,6 +1,7 @@
 package seng202.team4.unittests.services;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import seng202.team4.services.AddEntryService;
@@ -21,10 +22,16 @@ public class AddEntryServiceTest {
     @CsvSource({
             "Outer Space",
             "Atlantis",
-            "@Narnia"
+            "@Narnia",
+            "' '"
     })
     public void testInvalidCountry(String country) {
         Assertions.assertFalse(AddEntryService.validCountry(country));
+    }
+
+    @Test
+    public void testInvalidCountry_NullCountry() {
+        Assertions.assertFalse(AddEntryService.validCountry(null));
     }
 
 
