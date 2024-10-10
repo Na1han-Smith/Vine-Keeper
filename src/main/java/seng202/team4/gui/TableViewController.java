@@ -192,6 +192,7 @@ public class TableViewController implements Initializable, Originator, Filters {
     @Override
     public void setRegionDisabled(boolean state) {
         regionDropdown.setDisable(state);
+        getRegionDropdown().setValue("");
     }
 
     @Override
@@ -244,7 +245,7 @@ public class TableViewController implements Initializable, Originator, Filters {
     @Override
     public void saveState(){
         try {
-            History.addMemento(new HomePageMemento(filterService.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex, wines));
+            History.addMemento(new HomePageMemento(filterService.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex, wines, sortByDropdown.getValue()));
         } catch (InvalidParameterException e){
             log.info("User entered at least 1 invalid parameter " + e.getMessage());
         }
@@ -266,9 +267,7 @@ public class TableViewController implements Initializable, Originator, Filters {
         if (!Objects.equals(parameters.get(0), null)) {
             searchField.setText(parameters.get(0));
         }
-        if (!Objects.equals(parameters.get(8), "null")) {
-            sortByDropdown.setValue(parameters.get(9));
-        }
+        sortByDropdown.setValue(homePageMemento.getSorting());
         if (Objects.equals(parameters.get(1), null)) {
             regionDropdown.setDisable(true);
         }

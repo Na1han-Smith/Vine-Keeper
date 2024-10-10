@@ -15,6 +15,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import seng202.team4.utils.History;
 
+import java.time.Year;
 import java.util.*;
 
 /**
@@ -314,8 +315,8 @@ public class AddEntryController {
             varietyComboBox.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
-        if (vintageComboBox.getValue() == null) {
-            submitResultLabel.setText("Please select a Wine Vintage."); // No wine vintage
+        if (vintageComboBox.getValue() == null || !(vintageComboBox.getValue().matches("^(19|20)\\d{2}$")) || Integer.parseInt(vintageComboBox.getValue().toString()) > Year.now().getValue()) {
+            submitResultLabel.setText("Please select a valid Wine Vintage e.g. YYYY."); // No wine vintage or invalid
             vintageComboBox.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }

@@ -108,15 +108,6 @@ public class WineService {
     }
 
     /**
-     * Sorts a list of wines based on a specified value.
-     * @param sortByValue The attribute by which to sort the wines.
-     * @return A list of sorted {@link Wine} objects.
-     */
-    public List<Wine> sortBy(String sortByValue) {
-        return wineDAO.sortBy(sortByValue);
-    }
-
-    /**
      * Retrieves the oldest vintage year in the database.
      * @return The oldest year as an integer.
      */
@@ -147,6 +138,7 @@ public class WineService {
      * @return The last ID as an integer.
      */
     public int getLastID() { return wineDAO.getLastID(); }
+
     public int getNumWinesFromRegion(String region){
         return wineDAO.getNumWinesFromRegion(region);
     }

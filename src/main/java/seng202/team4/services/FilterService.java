@@ -33,10 +33,15 @@ public class FilterService {
     private final WineService wineService;
     private static final Logger log = LogManager.getLogger(FilterService.class);
     private ChangeListener<String> countryListener;
+    private ChangeListener<Boolean> countryFocusListener;
     private ChangeListener<String> regionListener;
+    private ChangeListener<Boolean> regionFocusListener;
     private ChangeListener<String> varietyListener;
+    private ChangeListener<Boolean> varietyFocusListener;
     private ChangeListener<String> yearMinListener;
+    private ChangeListener<Boolean> yearMinFocusListener;
     private ChangeListener<String> yearMaxListener;
+    private ChangeListener<Boolean> yearMaxFocusListener;
 
     /**
      * Constructor for FilterService for setting up service instances
@@ -58,7 +63,7 @@ public class FilterService {
      */
     public List<String> collateParameters() throws InvalidParameterException {
         filters.setErrorLabelVisibility(false);
-        int expectedLength = 10;
+        int expectedLength = 8;
         List<String> parameters = new ArrayList<>(Collections.nCopies(expectedLength, null));
         Object country = filters.getCountryDropdown().getValue();
         Object region = filters.getRegionDropdown().getValue();
@@ -75,10 +80,6 @@ public class FilterService {
 
         try {
             if (filters instanceof TableViewController) {
-                Object sortOption = ((TableViewController) filters).getSortByDropdown().getValue();
-                if (sortOption != null && !Objects.equals(sortOption.toString(), "None")) {
-                    parameters.set(8, sortOption.toString());  // Index 8: sorting
-                }
                 if (!((TableViewController) filters).getSearchField().getText().isBlank()) {
                     parameters.set(0, ((TableViewController) filters).getSearchField().getText());  // Index 0: search bar
                 }
@@ -178,7 +179,7 @@ public class FilterService {
         UnaryOperator<TextFormatter.Change> yearFilter = change -> {
             String newText = change.getControlNewText();
             // Regular expression allows digits, optional decimal point, and up to two decimal places
-            if (newText.matches("^\\d*$")) {
+            if (newText.matches("^\\d{0,4}$")) {
                 return change; // Accept input if it matches the pattern
             }
             return null; // Reject invalid input
@@ -204,19 +205,8 @@ public class FilterService {
         FilteredList<String> filteredCountries = new FilteredList<String>(countriesList);
         filters.getCountryDropdown().getEditor().textProperty().addListener(new InputFilterController(filters.getCountryDropdown(), filteredCountries));
         filters.getCountryDropdown().setItems(filteredCountries);
-/*        filters.getCountryDropdown().setOnAction(event -> {
-            try {
-                tableViewService.validateCountry(filters.getCountryDropdown().getValue());
-                filters.setRegionDisabled(false);
-            } catch (InvalidParameterException e) {
-                filters.setRegionDisabled(true);
-            }
-            ObservableList<String> regions = FXCollections.observableArrayList(locationService.getRegions(filters.getCountryDropdown().getEditor().getText()));
-            Collections.sort(regions);
-            FilteredList<String> filteredRegions = new FilteredList<String>(regions);
-            filters.getRegionDropdown().getEditor().textProperty().addListener(new InputFilterController(filters.getRegionDropdown(), filteredRegions));
-            filters.getRegionDropdown().setItems(filteredRegions);
-        });*/
+
+
         ObservableList<String> wineVarieties = FXCollections.observableArrayList(wineService.getVarieties());
         Collections.sort(wineVarieties);
         FilteredList<String> filteredVarieties = new FilteredList<String>(wineVarieties);
@@ -240,53 +230,104 @@ public class FilterService {
      * Country also resets the Region and remaining filters so validation passes.
      */
     public void checkFilters() {
-        countryListener = (observable, oldValue, newValue) -> {
+        //Country Listener
+        filters.getCountryDropdown().getSelectionModel().selectedItemProperty().addListener(countryListener = (observable, oldValue, newValue) -> {
             if (newValue == null || newValue.isEmpty()) {
-                filters.getCountryDropdown().setValue("");
+                filters.getCountryDropdown().setValue(""); // Reset to empty
             } else {
-                setRegionFilter();
+                setRegionFilter(); // Update related filter if needed
+                ((TableViewController) filters).onFilterChange(); // Trigger search when an item is selected
             }
-            ((TableViewController) filters).onFilterChange();  // Notify controller to check parameters and execute search if necessary
-        };
-        filters.getCountryDropdown().getSelectionModel().selectedItemProperty().addListener(countryListener);
+        });
 
-        //filters.getCountryDropdown().setOnAction(event -> {setRegionFilter(); filters.executeSearch();});
-
-
-        regionListener = (observable, oldValue, newValue) -> {
-            if (newValue != null && !newValue.isEmpty()) {
-                filters.executeSearch();
+        // Country Dropdown - Focus Listener (Trigger Search when focus is lost)
+        filters.getCountryDropdown().getEditor().focusedProperty().addListener(countryFocusListener = (observable, wasFocused, isFocused) -> {
+            if (!isFocused) {
+                String currentText = filters.getCountryDropdown().getEditor().getText();
+                if (currentText == null || currentText.isEmpty()) {
+                    filters.getCountryDropdown().setValue(""); // Set value to null to ensure no item is selected
+                }
+                ((TableViewController) filters).onFilterChange();
             }
-        };
-        filters.getRegionDropdown().getSelectionModel().selectedItemProperty().addListener(regionListener);
-        //filters.getRegionDropdown().setOnAction(event -> {filters.executeSearch();});
-
-
-        varietyListener = (observable, oldValue, newValue) -> {
-            if (newValue != null && !newValue.isEmpty()) {
-                filters.executeSearch();
+        });
+        filters.getRegionDropdown().getSelectionModel().selectedItemProperty().addListener(regionListener = (observable, oldValue, newValue) -> {
+            if (newValue == null || newValue.isEmpty()) {
+                filters.getRegionDropdown().setValue(""); // Reset to empty
+            } else {
+                ((TableViewController) filters).onFilterChange(); // Trigger search when an item is selected
             }
-        };
-        filters.getVarietyDropdown().getSelectionModel().selectedItemProperty().addListener(varietyListener);
-        //filters.getVarietyDropdown().setOnAction(event -> {filters.executeSearch();});
+        });
 
-
-        yearMinListener = (observable, oldValue, newValue) -> {
-            if (newValue != null && !newValue.isEmpty()) {
-                filters.executeSearch();
+        // Region Dropdown - Focus Listener (Trigger Search when focus is lost)
+        filters.getRegionDropdown().getEditor().focusedProperty().addListener(regionFocusListener = (observable, wasFocused, isFocused) -> {
+            if (!isFocused) {
+                String currentText = filters.getRegionDropdown().getEditor().getText();
+                if (currentText == null || currentText.isEmpty()) {
+                    filters.getRegionDropdown().setValue(""); // Set value to null to ensure no item is selected
+                }
+                ((TableViewController) filters).onFilterChange();
             }
-        };
-        filters.getYearMinDropdown().getSelectionModel().selectedItemProperty().addListener(yearMinListener);
-        //filters.getYearMinDropdown().setOnAction(event -> {filters.executeSearch();});
+        });
 
-
-        yearMaxListener = (observable, oldValue, newValue) -> {
-            if (newValue != null && !newValue.isEmpty()) {
-                filters.executeSearch();
+        // Variety Listener
+        filters.getVarietyDropdown().getSelectionModel().selectedItemProperty().addListener(varietyListener = (observable, oldValue, newValue) -> {
+            if (newValue == null || newValue.isEmpty()) {
+                filters.getVarietyDropdown().setValue(""); // Reset to empty
+            } else {
+                ((TableViewController) filters).onFilterChange(); // Trigger search when an item is selected
             }
-        };
-        filters.getYearMaxDropdown().getSelectionModel().selectedItemProperty().addListener(yearMaxListener);
-        //filters.getYearMaxDropdown().setOnAction(event -> {filters.executeSearch();});
+        });
+
+        // Variety Dropdown - Focus Listener (Trigger Search when focus is lost)
+        filters.getVarietyDropdown().getEditor().focusedProperty().addListener(varietyFocusListener = (observable, wasFocused, isFocused) -> {
+            if (!isFocused) {
+                String currentText = filters.getVarietyDropdown().getEditor().getText();
+                if (currentText == null || currentText.isEmpty()) {
+                    filters.getVarietyDropdown().setValue(""); // Set value to null to ensure no item is selected
+                }
+                ((TableViewController) filters).onFilterChange();
+            }
+        });
+
+        // Year Minimum Listener
+        filters.getYearMinDropdown().getSelectionModel().selectedItemProperty().addListener(yearMinListener = (observable, oldValue, newValue) -> {
+            if (newValue == null || newValue.isEmpty()) {
+                filters.getYearMinDropdown().setValue(""); // Reset to empty
+            } else {
+                ((TableViewController) filters).onFilterChange();  // Centralized change handling
+            }
+        });
+
+        // Year Minimum Dropdown - Focus Listener (Trigger Search when focus is lost)
+        filters.getYearMinDropdown().getEditor().focusedProperty().addListener(yearMinFocusListener = (observable, wasFocused, isFocused) -> {
+            if (!isFocused) {
+                String currentText = filters.getYearMinDropdown().getEditor().getText();
+                if (currentText == null || currentText.isEmpty()) {
+                    filters.getYearMinDropdown().setValue(""); // Set value to null to ensure no item is selected
+                }
+                ((TableViewController) filters).onFilterChange();
+            }
+        });
+
+        // Year Maximum Listener
+        filters.getYearMaxDropdown().getSelectionModel().selectedItemProperty().addListener(yearMaxListener = (observable, oldValue, newValue) -> {
+            if (newValue == null || newValue.isEmpty()) {
+                filters.getYearMaxDropdown().setValue(""); // Reset to empty
+            } else {
+                ((TableViewController) filters).onFilterChange();  // Centralized change handling
+            }
+        });
+
+        // Year Maximum Dropdown - Focus Listener (Trigger Search when focus is lost)
+        filters.getYearMaxDropdown().getEditor().focusedProperty().addListener(yearMaxFocusListener = (observable, wasFocused, isFocused) -> {
+            if (!isFocused) {
+                String currentText = filters.getYearMaxDropdown().getEditor().getText();
+                if (currentText == null || currentText.isEmpty()) {
+                    filters.getYearMaxDropdown().setValue(""); // Set value to null to ensure no item is selected
+                }
+                ((TableViewController) filters).onFilterChange();
+            }
+        });
     }
 
     /**
@@ -315,22 +356,26 @@ public class FilterService {
      */
     public void resetFilters() {
         filters.setRegionDisabled(true);
-        filters.getPriceMinField().setText("");
-        filters.getPriceMaxField().setText("");
-        filters.getRegionDropdown().setValue("");
-        filters.getVarietyDropdown().setValue("");
-        filters.getYearMinDropdown().setValue("");
-        filters.getYearMaxDropdown().setValue("");
-        filters.getCountryDropdown().setValue("");
+        filters.getPriceMinField().setText(null);
+        filters.getPriceMaxField().setText(null);
+        filters.getRegionDropdown().setValue(null);
+        filters.getVarietyDropdown().setValue(null);
+        filters.getYearMinDropdown().setValue(null);
+        filters.getYearMaxDropdown().setValue(null);
+        filters.getCountryDropdown().setValue(null);
     }
 
     public void detachFilterListeners() {
         filters.getCountryDropdown().getSelectionModel().selectedItemProperty().removeListener(countryListener);
+        filters.getCountryDropdown().getEditor().focusedProperty().removeListener(countryFocusListener);
         filters.getRegionDropdown().getSelectionModel().selectedItemProperty().removeListener(regionListener);
+        filters.getRegionDropdown().getEditor().focusedProperty().removeListener(regionFocusListener);
         filters.getVarietyDropdown().getSelectionModel().selectedItemProperty().removeListener(varietyListener);
+        filters.getVarietyDropdown().getEditor().focusedProperty().removeListener(varietyFocusListener);
         filters.getYearMinDropdown().getSelectionModel().selectedItemProperty().removeListener(yearMinListener);
+        filters.getYearMinDropdown().getEditor().focusedProperty().removeListener(yearMinFocusListener);
         filters.getYearMaxDropdown().getSelectionModel().selectedItemProperty().removeListener(yearMaxListener);
+        filters.getYearMaxDropdown().getEditor().focusedProperty().removeListener(yearMaxFocusListener);
     }
-
 }
 

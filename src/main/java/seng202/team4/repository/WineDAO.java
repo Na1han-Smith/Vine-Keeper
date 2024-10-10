@@ -23,7 +23,7 @@ public class WineDAO implements DAOInterface<Wine, Integer>{
     /**
      * Gets a batch of results based on a search function. Builds query dynamically.
      * Called by TableViewController
-     * @param parameters List of form [searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
+     * @param parameters List of form [searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax]
      * @return list of wines which match ALL search conditions entered by filters and search bar.
      */
     @Override
@@ -54,7 +54,7 @@ public class WineDAO implements DAOInterface<Wine, Integer>{
     /**
      * Gets a batch of results based on a search function. Builds query dynamically.
      * Called by TableViewController
-     * @param parameters List of form [searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
+     * @param parameters List of form [searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax]
      * @return list of wines which match ALL search conditions entered by filters and search bar.
      */
     public HashMap<String, Integer> getGraphBatch(List<String> parameters, List<String> graphAxis) {
@@ -152,7 +152,7 @@ public class WineDAO implements DAOInterface<Wine, Integer>{
      */
     private void setPreparedStatementParameters(PreparedStatement stmt, List<String> parameters, List<String> searchWords) throws SQLException {
         List<String> fields = new ArrayList<>(
-                Arrays.asList("name", "variety", "vintage", "price", "country", "region", "winery", "description", "award", "score", "tname"));
+                Arrays.asList("name", "variety", "country", "region", "winery", "description"));
 
         int paramIndex = 1;
 
@@ -271,7 +271,7 @@ public class WineDAO implements DAOInterface<Wine, Integer>{
 
     /**
      * Takes a list of filter and search parameters and returns a list of words entered into the search bar by the user
-     * @param parameters List of form [batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
+     * @param parameters List of form [searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax]
      * @return List of space-separated words from the search bar, to be used by getBatch() to search database.
      */
     private List<String> getSearchWords(List<String> parameters) {
@@ -291,7 +291,7 @@ public class WineDAO implements DAOInterface<Wine, Integer>{
     @NotNull
     private String getQuery(List<String> parameters, List<String> searchWords) {
         List<String> fields = new ArrayList<>(
-                Arrays.asList("name", "variety", "vintage", "price", "country", "region", "winery", "description", "award", "score", "tname"));
+                Arrays.asList("name", "variety", "country", "region", "winery", "description"));
         String query;
         // Adding WHERE condition allows us to add statements accordingly
         query = "SELECT *";
@@ -894,35 +894,6 @@ public class WineDAO implements DAOInterface<Wine, Integer>{
         return null;
     }
 
-    /**
-     * Sorts by the given parameter from dropdown ("None", "Vintage", "Price", "Score").
-     * Called by WineService's sortBy method from TableViewController's onSortBySelected method.
-     * Table rows in the GUI are then refreshed with the sorted list within TableViewController.
-     * @param sortByValue Given parameter from dropdown
-     * @return list of Wine objects in sorted order.
-     */
-    public List<Wine> sortBy(String sortByValue) {
-        String sortQuery = """
-                SELECT * FROM WineTable 
-                INNER JOIN Location ON WineTable.LocID = Location.LocID 
-                LEFT JOIN WineAwards ON WineTable.id = WineAwards.Wine_ID 
-                LEFT JOIN JudgedBy ON WineTable.id = JudgedBy.WineID 
-                LEFT JOIN Taster ON JudgedBy.Taster_ID = Taster.Taster_ID 
-                LEFT JOIN TastingNote ON WineTable.id = TastingNote.Wine_ID
-                """;
-        if (!Objects.equals(sortByValue, "None")) {
-            sortQuery += "ORDER BY " + sortByValue;
-        }
-        sortQuery += " LIMIT " + limitAmount;
-        try (Connection conn = manager.connect()){
-            PreparedStatement stmt = conn.prepareStatement(sortQuery);
-            ResultSet rs = stmt.executeQuery();
-            return getWinesFromResultSet(rs);
-        } catch (SQLException e) {
-            log.error("An error occurred trying to sort from dropdown ", e);
-            return null;
-        }
-    }
 
     /**
      * Retrieves a list of Wine objects that are either favourited or wishlisted based on the specified parameter.
