@@ -171,6 +171,7 @@ public class TableViewController implements Initializable, Originator, Filters {
     @Override
     public void setRegionDisabled(boolean state) {
         regionDropdown.setDisable(state);
+        getRegionDropdown().setValue("");
     }
 
     @Override
