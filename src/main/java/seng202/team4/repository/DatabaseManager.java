@@ -72,7 +72,7 @@ public class DatabaseManager {
      * @throws SQLException if exception
      * @return a Connection object if successful, null otherwise.
      */
-        public Connection connect() throws SQLException {
+    public Connection connect() throws SQLException {
         return DriverManager.getConnection(url);
     }
 

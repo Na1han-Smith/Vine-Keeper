@@ -119,7 +119,6 @@ public class CSVColumnMatchController {
         } else {
             logger.severe("No header fields found to set items for.");
         }
-
     }
 
     /**
@@ -166,18 +165,12 @@ public class CSVColumnMatchController {
      */
     public List<Wine> createWineEntries() {
         List<Wine> wines = new ArrayList<>();
-
         try (Connection conn = manager.connect()) {
             BufferedReader reader = new BufferedReader(new FileReader(csvFile));
-
             String currentLine;
-
             reader.readLine();
-
             while ((currentLine = reader.readLine()) != null) {
                 List<String> dataList = List.of(currentLine.split(","));
-                System.out.println("Data list: " + dataList);
-
                 if (nameCol != -1) {
                     name = dataList.get(nameCol);
                 }
@@ -213,7 +206,6 @@ public class CSVColumnMatchController {
                 if (tasterCol != -1) {
                     taster = dataList.get(tasterCol);
                 }
-
                 int id = wineService.getLastID() + 1;
                 Wine wine = new Wine(id,
                             name,
@@ -255,9 +247,12 @@ public class CSVColumnMatchController {
         }
     }
 
+    /**
+     * Retrieves the user's selections from the dropdowns and records the selected column names and their indices.
+     */
     private void getDropdownSelections() {
         int i = 0;
-        for (ComboBox<String> dropdown : dropdowns) {
+        for (ComboBox<String> dropdown: dropdowns) {
             String selection = dropdown.getSelectionModel().getSelectedItem();
             if (selection == null) {
                 colNamePerDBAttribute.add("");
@@ -273,10 +268,13 @@ public class CSVColumnMatchController {
         }
     }
 
+    /**
+     * Matches the columns selected by the user with database attributes and adds the corresponding {@code Wine} entries to the database.
+     */
     public void addToDatabase() {
         matchColsWithAttributes();
         List<Wine> wines = createWineEntries();
-        for (Wine wine : wines) {
+        for (Wine wine: wines) {
             wineService.add(wine);
         }
     }
@@ -286,7 +284,7 @@ public class CSVColumnMatchController {
     }
 
     public void onCancelPressed() {
-
+        //not yet implemented
     }
 
     public List<String> getHeaderFields() {

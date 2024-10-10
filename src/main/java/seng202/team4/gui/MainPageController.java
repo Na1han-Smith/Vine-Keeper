@@ -72,8 +72,6 @@ public class MainPageController {
     private ObservableList<Wine> currentWines;
     private List<String> parameters;
 
-
-
     /**
      * Initialises the main window to the table view
      * @param stage stage to load
@@ -87,18 +85,10 @@ public class MainPageController {
         optionsBar.setVisible(false);
     }
 
-    /**
-     * Retrieves the list of wines from getBatch().
-     * @return an ObservableList of Wine objects
-     */
     public ObservableList<Wine> getWines() {
         return wines;
     }
 
-    /**
-     * Sets the list of wines.
-     * @param wines as an OberservableList of Wine objects
-     */
     public void setWines(ObservableList<Wine> wines) {
         this.wines = wines;
     }
@@ -106,6 +96,7 @@ public class MainPageController {
     public void setCurrentWines(ObservableList<Wine> wines) {
         this.currentWines = wines;
     }
+
     public ObservableList<Wine> getCurrentWinesWines() {
         return currentWines;
     }
@@ -113,6 +104,7 @@ public class MainPageController {
     public void setParameters(List<String> parameters) {
         this.parameters = parameters;
     }
+
     public List<String> getParameters() {
         return parameters;
     }
@@ -216,6 +208,77 @@ public class MainPageController {
         outerPagePane.setCenter(originalCenter);
         headerBar.setVisible(true);
     }
+
+    /**
+     * Handles the event when the "Favourites" is pressed in the menubar.
+     * Loads the Favourites page into the {@link BorderPane}.
+     */
+    public void launchFavourites() {
+        optionsBar.setVisible(false);
+        isFavourites = true;
+        savePage();
+        stage.setTitle("VineKeeper - Your Favourites");
+        setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
+    }
+
+    /**
+     * Handles the event when the "Wishlist" is pressed in the menubar.
+     * Loads the Wishlist page into the {@link BorderPane}.
+     */
+    public void launchWishlist() {
+        optionsBar.setVisible(false);
+        isFavourites = false;
+        savePage();
+        stage.setTitle("VineKeeper - Your Wishlist");
+        setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
+    }
+
+    /**
+     * Handles the event when the "VineKeeper" logo is pressed in the header, or "Home" in the sidebar.
+     * Loads the main table view into the {@link BorderPane}.
+     */
+    public void launchTableView() {
+        optionsBar.setVisible(false);
+        if (!(currentController instanceof TableViewController)) {
+            savePage();
+        }
+        stage.setTitle("VineKeeper - Home");
+        setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
+    }
+
+    @FXML
+    private void onFavouritesIconPressed() {
+        launchFavourites();
+    }
+
+    @FXML
+    private void onFavouritesPressed() {
+        launchFavourites();
+    }
+
+    @FXML
+    private void onWishlistIconPressed() {
+        launchWishlist();
+    }
+
+    @FXML
+    private void onWishlistPressed() {
+        launchWishlist();
+    }
+
+    @FXML
+    private void onHomePressed() {
+        launchTableView();
+    }
+
+    @FXML
+    private void onTastingNotesPressed() {
+        optionsBar.setVisible(false);
+        savePage();
+        stage.setTitle("VineKeeper - Tasting Notes");
+        setMainDisplay("/fxml/tasting_notes.fxml", TastingNotesController.class);
+    }
+
     @FXML
     private void onBackButtonPressed() {
         restorePage();
@@ -233,70 +296,9 @@ public class MainPageController {
         setMainDisplay("/fxml/wine_guide.fxml", WineGuideController.class);
     }
 
-    /**
-     * Handles the event when the "VineKeeper" logo is pressed in the header.
-     * Loads the main table view into the {@link BorderPane}.
-     */
     @FXML
     private void onVinekeeperPressed() {
-        optionsBar.setVisible(false);
-        if (!(currentController instanceof TableViewController)) {
-            savePage();
-        }
-        stage.setTitle("VineKeeper - Home");
-        setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
-    }
-
-    @FXML
-    private void onFavouritesIconPressed() {
-        optionsBar.setVisible(false);
-        isFavourites = true;
-        savePage();
-        stage.setTitle("VineKeeper - Your Favourites");
-        setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
-    }
-
-    @FXML
-    private void onWishlistIconPressed() {
-        optionsBar.setVisible(false);
-        isFavourites = false;
-        savePage();
-        stage.setTitle("VineKeeper - Your Wishlist");
-        setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
-    }
-
-    @FXML
-    private void onHomePressed() {
-        optionsBar.setVisible(false);
-        savePage();
-        stage.setTitle("VineKeeper - Home");
-        setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
-    }
-
-    @FXML
-    private void onTastingNotesPressed() {
-        optionsBar.setVisible(false);
-        savePage();
-        stage.setTitle("VineKeeper - Tasting Notes");
-        setMainDisplay("/fxml/tasting_notes.fxml", TastingNotesController.class);
-    }
-
-    @FXML
-    private void onFavouritesPressed() {
-        optionsBar.setVisible(false);
-        isFavourites = true;
-        savePage();
-        stage.setTitle("VineKeeper - View Favourites");
-        setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
-    }
-
-    @FXML
-    private void onWishlistPressed() {
-        optionsBar.setVisible(false);
-        isFavourites = false;
-        savePage();
-        stage.setTitle("VineKeeper - View Wishlist");
-        setMainDisplay("/fxml/favourites_wishlist.fxml", FavsWishController.class);
+        launchTableView();
     }
 
     @FXML

@@ -220,6 +220,13 @@ public class AddEntryController {
         if (wine.getDescription() != null) {
             descriptionTextArea.setText(wine.getDescription());
         }
+        populateAccolades();
+    }
+
+    /**
+     * Populates the input fields with the existing wine tasters, scores, and awards for updating.
+     */
+    private void populateAccolades() {
         List<String> tastersList = wine.getTasters();
         for (int i = 0; i < tastersList.size(); i++) {
             if (tastersList.get(i) != null) {
@@ -248,7 +255,6 @@ public class AddEntryController {
             }
         }
     }
-
     /**
      * Handles the action event for clicking on the logo in the header.
      * This method resets the main page and then displays the table view.

@@ -171,7 +171,7 @@ public class DataVisualisationController implements Initializable, Originator, F
             try {
                 List<String> parameters = filterService.collateParameters();
                 distributionData = wineService.getAverageBatch(parameters, axisFields);
-                initializeBarChart();
+                initialiseBarChart();
 
             } catch (InvalidParameterException e) {
                 log.error("Error occurred when searching", e);
@@ -198,7 +198,7 @@ public class DataVisualisationController implements Initializable, Originator, F
         Set<String> uniqueCategories = new HashSet<>();
 
         // Populate the ScatterChart
-        for (Wine wine : mainPageController.getWines()) {
+        for (Wine wine: mainPageController.getWines()) {
             if (uniqueCategories.size() >= 10) {
                 break; // Stop processing if the limit is reached
             }
@@ -314,11 +314,11 @@ public class DataVisualisationController implements Initializable, Originator, F
     }
 
     /**
-     * Initializes and configures a BarChart for displaying wine distribution data.
+     * Initialises and configures a BarChart for displaying wine distribution data.
      * Clears any existing data from the BarChart and sets various display options,
      * processes the provided distribution data, maintains consistent bar width.
      */
-    public void initializeBarChart() {
+    public void initialiseBarChart() {
         barChart.getData().clear();
         barChart.setLegendVisible(false);
         barChart.setCategoryGap(10);
@@ -337,7 +337,7 @@ public class DataVisualisationController implements Initializable, Originator, F
         ObservableList<XYChart.Data<String, Number>> dataPoints = FXCollections.observableArrayList();
 
         // Iterate through HashMap of averages
-        for (Map.Entry<String, Integer> entry : distributionData.entrySet()) {
+        for (Map.Entry<String, Integer> entry: distributionData.entrySet()) {
             if (wineCount >= maxWinesToPlot) {
                 break;
             }
@@ -376,7 +376,6 @@ public class DataVisualisationController implements Initializable, Originator, F
     public void saveState() {
         try {
             History.addMemento(new GraphingMemento(filterService.collateParameters(), "/fxml/data_visulisation.fxml", DataVisualisationController.class));
-
         } catch (InvalidParameterException e){
             log.info("User entered at least 1 invalid parameter " + e.getMessage());
         }
@@ -445,7 +444,6 @@ public class DataVisualisationController implements Initializable, Originator, F
     public TextField getPriceMaxField() {
         return priceMaxField;
     }
-
 
     @Override
     public Label getErrorLabel() {

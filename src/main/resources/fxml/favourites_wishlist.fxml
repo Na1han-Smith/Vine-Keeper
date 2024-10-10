@@ -59,14 +59,14 @@
          </GridPane.margin>
          <TableView fx:id="mainTableView" maxWidth="770.0" prefHeight="370.0" prefWidth="704.0">
             <columns>
-               <TableColumn fx:id="NameCol" editable="false" prefWidth="122" text="Name" />
-               <TableColumn fx:id="WineryCol" editable="false" prefWidth="81" text="Winery" />
-               <TableColumn fx:id="VarietyCol" editable="false" prefWidth="100" text="Variety" />
-               <TableColumn fx:id="VintageCol" editable="false" prefWidth="81" text="Vintage" />
-               <TableColumn fx:id="CountryCol" editable="false" prefWidth="108.0" text="Country" />
-               <TableColumn fx:id="RegionCol" editable="false" prefWidth="109.0" text="Region" />
-               <TableColumn fx:id="PriceCol" editable="false" prefWidth="68.0" text="Price" />
-               <TableColumn fx:id="ScoreCol" editable="false" maxWidth="4800.0" prefWidth="100.0" text="Score" />
+               <TableColumn fx:id="nameCol" editable="false" prefWidth="122" text="Name" />
+               <TableColumn fx:id="wineryCol" editable="false" prefWidth="81" text="Winery" />
+               <TableColumn fx:id="varietyCol" editable="false" prefWidth="100" text="Variety" />
+               <TableColumn fx:id="vintageCol" editable="false" prefWidth="81" text="Vintage" />
+               <TableColumn fx:id="countryCol" editable="false" prefWidth="108.0" text="Country" />
+               <TableColumn fx:id="regionCol" editable="false" prefWidth="109.0" text="Region" />
+               <TableColumn fx:id="priceCol" editable="false" prefWidth="68.0" text="Price" />
+               <TableColumn fx:id="scoreCol" editable="false" maxWidth="4800.0" prefWidth="100.0" text="Score" />
             </columns>
             <VBox.margin>
                <Insets top="54.0" />
