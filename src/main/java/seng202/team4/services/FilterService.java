@@ -250,6 +250,8 @@ public class FilterService {
                 ((TableViewController) filters).onFilterChange();
             }
         });
+
+        //Region Listener
         filters.getRegionDropdown().getSelectionModel().selectedItemProperty().addListener(regionListener = (observable, oldValue, newValue) -> {
             if (newValue == null || newValue.isEmpty()) {
                 filters.getRegionDropdown().setValue(""); // Reset to empty

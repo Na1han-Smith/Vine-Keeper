@@ -370,6 +370,10 @@ public class AddEntryController {
                     submitResultLabel.setText("A wine entry with the same name, variety, vintage, winery and country exists. Please enter a unique wine.");
                 }
             }
+            ObservableList<Wine> wines = FXCollections.observableArrayList();
+            List<String> parameters = new ArrayList<>(Collections.nCopies(8, null));
+            wines.setAll((wineService.getBatch(parameters)));
+            mainPageController.setWines(wines);
         }
     }
 

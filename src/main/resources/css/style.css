@@ -31,9 +31,6 @@ Off white: #f7f3f3
     -fx-text-fill: #793c33;
 }
 
-.text {
-    -fx-font-family: "Montserrat";
-}
 
 #favouritesIconButton, #wishlistIconButton, #menuButton {
     -fx-background-color: none;
