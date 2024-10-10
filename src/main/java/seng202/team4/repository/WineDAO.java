@@ -11,7 +11,9 @@ import java.util.*;
 
 /**
  * An implementation of the DAOInterface designed to access and manipulate database information related to a Wine
- * */
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
+ */
 public class WineDAO implements DAOInterface<Wine, Integer>{
     private static final Logger log = LogManager.getLogger(WineDAO.class);
     private final LocationDAO locationDAO = new LocationDAO();
@@ -71,6 +73,13 @@ public class WineDAO implements DAOInterface<Wine, Integer>{
         return null;
     }
 
+    /**
+     * Constructs an SQL query to compute averages of selected wine attributes,
+     * applying filters for country, region, variety, vintage, and price range.
+     * @param parameters List of filter parameters to apply to the query (e.g., country, region, etc.).
+     * @param graphAxis  List specifying the X and Y axes for aggregation (e.g., X: vintage, Y: price).
+     * @return The dynamically constructed SQL query string.
+     */
     private String getQueryAverages(List<String> parameters, List<String> graphAxis) {
         String axisX = graphAxis.get(0);
         String axisY = graphAxis.get(1);
@@ -113,6 +122,12 @@ public class WineDAO implements DAOInterface<Wine, Integer>{
         return query;
     }
 
+    /**
+     * Processes a ResultSet and maps the results into a HashMap of X-axis values
+     * and their corresponding average Y-axis values.
+     * @param rs The ResultSet returned by executing an SQL query.
+     * @return A HashMap where keys are X-axis values, and values are the corresponding Y-axis averages.
+     */
     private HashMap<String, Integer> getDataMap(ResultSet rs){
         HashMap<String, Integer> graphData = new HashMap<>();
         try (Connection conn = manager.connect()) {
@@ -128,10 +143,16 @@ public class WineDAO implements DAOInterface<Wine, Integer>{
         return null;
     }
 
+    /**
+     * Sets the parameters for a prepared SQL statement using the provided filtering values.
+     * @param stmt The PreparedStatement to set the parameters for.
+     * @param parameters The list of parameters for filtering (e.g., country, region, variety, etc.).
+     * @param searchWords A list of search terms for querying text fields (e.g., name, variety).
+     * @throws SQLException If an error occurs while setting the statement parameters.
+     */
     private void setPreparedStatementParameters(PreparedStatement stmt, List<String> parameters, List<String> searchWords) throws SQLException {
         List<String> fields = new ArrayList<>(
                 Arrays.asList("name", "variety", "vintage", "price", "country", "region", "winery", "description", "award", "score", "tname"));
-
 
         int paramIndex = 1;
 
@@ -169,9 +190,9 @@ public class WineDAO implements DAOInterface<Wine, Integer>{
     }
 
     /**
-     *
-     * @param rs ResultSet containing results of the query called from getBatch()
-     * @return List of Wine objects created from tuples returned by the query
+     * Converts the ResultSet from a SQL query into a List of Wine objects.
+     * @param rs The ResultSet containing the results of a SQL query.
+     * @return A List of Wine objects representing the wines in the ResultSet.
      */
     private List<Wine> getWinesFromResultSet(ResultSet rs) {
         List<Wine> wines = new ArrayList<>();
@@ -267,7 +288,6 @@ public class WineDAO implements DAOInterface<Wine, Integer>{
      * @param parameters A list of String words entered by user in the search bar.
      * @return string of SQL query which will search each attribute of table for each word in search string.
      */
-
     @NotNull
     private String getQuery(List<String> parameters, List<String> searchWords) {
         List<String> fields = new ArrayList<>(
@@ -642,11 +662,8 @@ public class WineDAO implements DAOInterface<Wine, Integer>{
     }
 
     /**
-     * Updates a wine record in the database along with its
-     * awards, tasting notes, location and a tasters' and scores pair.
-     * Updates `WineTable`, `WineAwards`, `TastingNotes`, `Taster`, and `Judged_By` tables for a given WineID
-     * with the provided information from the given `Wine` object.
-     *
+     * Updates a wine record in the database along with its awards, tasting notes, location and a tasters' and
+     * scores pair. Updates tables for a given WineID with the provided information from the given `Wine` object.
      * @param id The ID of the wine record to update.
      * @param entry The `Wine` object containing the new details.
      * @return 0 if the update was successful; 1 if an error occurred.
@@ -806,6 +823,13 @@ public class WineDAO implements DAOInterface<Wine, Integer>{
             return 1; // Return 1 for error
         }
     }
+
+    /**
+     * Retrieves the number of wines from a specified region.
+     * This method counts how many wine entries exist in the database where the region matches the given parameter.
+     * @param region the region to filter wines by.
+     * @return the number of wines from the specified region.
+     */
     public int getNumWinesFromRegion(String region){
         int numWines = 0;
         String selectStatement = "SELECT COUNT(*) AS num_wines " +
@@ -829,12 +853,8 @@ public class WineDAO implements DAOInterface<Wine, Integer>{
 
     /**
      * Retrieves a list of unique attributes from the `WineTable` based on the specified parameter.
-     *
-     * @param <T>        The type of the returned list elements (e.g., String for "Variety",
-     *                   Double for "Price", Integer for "Vintage").
-     * @param parameters A string that specifies the attribute to query ("Variety",
-     *                   "Price", or "Vintage").
-     * @return A list of unique attributes of type <T>, or `null` if an error occurs.
+     * @param parameters A string that specifies the attribute to query ("Variety", "Price", or "Vintage").
+     * @return A list of unique attributes of type T, or `null` if an error occurs.
      * @throws ClassCastException If a type mismatch occurs while casting the result.
      */
     public <T> List<T> getUniqueAttributes(String parameters) {

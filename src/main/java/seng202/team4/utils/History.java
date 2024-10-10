@@ -2,7 +2,9 @@ package seng202.team4.utils;
 import java.util.LinkedList;
 /**
  * Static class that manages a linked list containing momentos up to a max length.
- * */
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
+ */
 public class History {
     private static final LinkedList<Memento> historyList = new LinkedList<>();
     private static final int maxSize = 8;

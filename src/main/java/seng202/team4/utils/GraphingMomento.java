@@ -6,7 +6,9 @@ import java.util.List;
 /**
  * A concrete implementation of the momento interface that includes further info about the state
  * of the page, the parameters used for the last search before the page was changed.
- * */
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
+ */
 public class GraphingMomento implements Memento {
     private final List<String> searchParameters;
     private final String fxmlPath;

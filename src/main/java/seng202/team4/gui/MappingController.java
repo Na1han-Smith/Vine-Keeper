@@ -80,10 +80,10 @@ public class MappingController implements Originator, Initializable {
         mapOptions.selectedToggleProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == wineryRadioButton){
                 displayWineries();
-                submitWineryButton.setDisable(false);
+                submitWineryButton.setVisible(true);
             } else {
                 displayHeatMap();
-                submitWineryButton.setDisable(true);
+                submitWineryButton.setVisible(false);
             }
         });
         initMap();
@@ -233,9 +233,9 @@ public class MappingController implements Originator, Initializable {
      */
     public void setSelectedLat(double selectedLat) {
         this.selectedLat = selectedLat;
-
-        deleteWineryButton.setDisable(true);
-        submitWineryButton.setDisable(false);
+        if (wineryRadioButton.isSelected())
+        deleteWineryButton.setVisible(false);
+        submitWineryButton.setVisible(true);
         wineryNameTextField.setText("");
         latitudeLabel.setText(String.valueOf(this.selectedLat));
 
@@ -256,9 +256,10 @@ public class MappingController implements Originator, Initializable {
      */
     public void setMarkerClicked(String wineryName) {
         wineryNameTextField.setText(wineryName);
+        wineryNameTextField.setEditable(false);
         selectedWinery = new Winery(wineryName, "New Zealand", selectedLat, selectedLong);
-        deleteWineryButton.setDisable(false);
-        submitWineryButton.setDisable(true);
+        deleteWineryButton.setVisible(true);
+        submitWineryButton.setVisible(false);
     }
 
     /**
