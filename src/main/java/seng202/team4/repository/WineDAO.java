@@ -30,8 +30,6 @@ public class WineDAO implements DAOInterface<Wine>{
         String query;
         query = getQuery(parameters, searchWords);  // Get query for table filter and searching
         List<Wine> wines;
-        System.out.println(query);
-        System.out.println(parameters);
         // Prepare and execute query statement for search bar parameters
         try (Connection conn = manager.connect();
             PreparedStatement stmt = conn.prepareStatement(query)) {
