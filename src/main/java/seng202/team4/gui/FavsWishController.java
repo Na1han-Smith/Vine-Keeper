@@ -30,7 +30,7 @@ import java.util.function.Function;
  */
 public class FavsWishController implements Originator {
     @FXML
-    public Spinner<String> dataSelector;
+    public ComboBox<String> dataSelector;
     @FXML
     private Text numFavsWishLabel;
     @FXML
@@ -102,11 +102,10 @@ public class FavsWishController implements Originator {
      * Runs createPieCharts() if a spinner input is detected
      */
     public void initializeGraphing() {
-        // Setup spinner
+        // Setup combo box for selecting category
         ObservableList<String> items = FXCollections.observableArrayList("Variety", "Country", "Vintage");
-        SpinnerValueFactory<String> valueFactory = new SpinnerValueFactory.ListSpinnerValueFactory<>(items);
-        dataSelector.setValueFactory(valueFactory);
-        dataSelector.getValueFactory().setValue(items.getFirst());
+        dataSelector.setItems(items);
+        dataSelector.setValue(items.getFirst());
 
         // Setup data to graph
         varieties = getStatistics(Wine::getVariety);
@@ -114,7 +113,7 @@ public class FavsWishController implements Originator {
         vintage = getStatistics(wine -> String.valueOf(wine.getVintage()));
         createPieCharts(varieties);  // Initialize graph to varieties
 
-        // Create spinner listener
+        // Create combo box listener
         dataSelector.valueProperty().addListener((observable, oldValue, newValue) -> {
             switch (newValue) {
                 case "Variety":
@@ -190,7 +189,6 @@ public class FavsWishController implements Originator {
         ObservableList<Wine> addWines = FXCollections.observableArrayList(wines);
         mainTableView.setItems(addWines);
     }
-
 
     /**
      * Configures the columns of the table view to display wine properties.
