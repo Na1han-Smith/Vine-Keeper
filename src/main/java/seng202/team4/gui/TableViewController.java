@@ -525,12 +525,4 @@ public class TableViewController implements Initializable, Originator, Filters {
         }
         batchNumber -= 1;
     }
-
-    /**
-     * method called by button 'Visualise', and launches the graph tab
-     */
-    @FXML
-    public void graphResults(ActionEvent actionEvent) {
-        mainPageController.setMainDisplay("/fxml/data_visualisation.fxml", DataVisualisationController.class);
-    }
 }

@@ -6,6 +6,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.chart.*;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
 import javafx.scene.shape.Circle;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -20,6 +21,10 @@ import java.util.stream.Collectors;
 
 public class DataVisualisationController implements Initializable, Originator, Filters {
     private static final Log log = LogFactory.getLog(DataVisualisationController.class);
+    @FXML
+    public TextField inputPage;
+    @FXML
+    public Label totalPageLabel;
     @FXML
     private ScatterChart<String, Number> scatterChart;
     @FXML
@@ -36,8 +41,6 @@ public class DataVisualisationController implements Initializable, Originator, F
     private Tab pickerTab;
     @FXML
     private TabPane tabPane;
-    @FXML
-    private Label pagesLabel;
     @FXML
     private BarChart<String, Number> barChart;
     @FXML
@@ -73,6 +76,7 @@ public class DataVisualisationController implements Initializable, Originator, F
     private int endIndexAvg;
     private int currentIndex;
     private int endIndex;
+    int lastPageNumber;
     Map<String, Map<String, List<Wine>>> wineCategories;
 
     /**
@@ -186,7 +190,59 @@ public class DataVisualisationController implements Initializable, Originator, F
         currentIndex = 0;
         endIndexAvg = distributionData.size() - 1;
         endIndex = wineCategories.size() - 1;
+        inputPage.setOnKeyPressed(event -> {
+            // Check if the Enter key is pressed
+            if (event.getCode() == KeyCode.ENTER) {
+                handlePageInput();
+            }
+        });
         updatePageNumbers();
+    }
+
+    public void handlePageInput() {
+        String inputText = inputPage.getText();
+        // Check if the input is a valid integer
+        if (isInteger(inputText)) {
+            int newPage = Integer.parseInt(inputText);
+            if (newPage <= 0) {
+                newPage = 1;
+            } else if (newPage > lastPageNumber) {
+                newPage = lastPageNumber;
+            }
+            inputPage.setText(String.valueOf(newPage));
+            updateCurrentIndex(newPage);
+            updatePageNumbers();
+            updateGraphs();
+        }
+    }
+
+    public void updateGraphs() {
+        if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
+            initializeScatterChart();
+        } else if (tabPane.getSelectionModel().getSelectedItem() == distributionTab) {
+            initializeBarChart();
+        }
+    }
+
+    private boolean isInteger(String input) {
+        try {
+            Integer.parseInt(input);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+
+    public void updateCurrentIndex(int newPage) {
+        // Calculate currentIndex based on which tab is selected
+        if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
+            // If in pickerTab, calculate currentIndex based on 10 items per page
+            currentIndex = (newPage - 1) * 10;  // Subtract 1 to get zero-based index
+        } else if (tabPane.getSelectionModel().getSelectedItem() == distributionTab) {
+            // If in distributionTab, calculate currentIndex based on 15 items per page
+            currentIndexAvg = (newPage - 1) * 15;  // Subtract 1 for zero-based index
+        }
     }
 
     public void updatePageNumbers() {
@@ -194,16 +250,17 @@ public class DataVisualisationController implements Initializable, Originator, F
         String lastPage = "";
         if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
             int currentPageNumber = (currentIndex / 10) + 1;
-            int lastPageNumber = (endIndex / 10) + 1;
+            lastPageNumber = (endIndex / 10) + 1;
             currentPage = Integer.toString(currentPageNumber);
             lastPage = Integer.toString(lastPageNumber);
         } else if (tabPane.getSelectionModel().getSelectedItem() == distributionTab) {
             int currentPageNumber = (currentIndexAvg / 15) + 1;
-            int lastPageNumber = (endIndexAvg / 15) + 1;
+            lastPageNumber = (endIndexAvg / 15) + 1;
             currentPage = Integer.toString(currentPageNumber);
             lastPage = Integer.toString(lastPageNumber);
         }
-        pagesLabel.setText("page " + currentPage + " /" + lastPage);
+        inputPage.setText(currentPage);
+        totalPageLabel.setText(" /" + lastPage);
     }
 
     public void getWineCategories() {
