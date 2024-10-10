@@ -1,6 +1,5 @@
 package seng202.team4.unittests.repository;
 
-import io.cucumber.java.bs.A;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -8,13 +7,8 @@ import org.junit.jupiter.api.Test;
 import seng202.team4.models.Location;
 import seng202.team4.repository.DatabaseManager;
 import seng202.team4.repository.LocationDAO;
-import seng202.team4.services.LocationService;
-
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.junit.Assert.*;
 
 public class LocationTest {
 

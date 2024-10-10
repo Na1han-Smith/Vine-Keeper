@@ -12,6 +12,8 @@ import seng202.team4.gui.MainPageController;
 
 /**
  * The main application window for the JavaFX application.
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class MainWindow extends Application {
     private static final Logger log = LogManager.getLogger(MainWindow.class);

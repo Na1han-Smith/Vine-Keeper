@@ -3,13 +3,9 @@ package seng202.team4.gui;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import org.apache.logging.log4j.message.ParameterizedMessage;
-import seng202.team4.exceptions.InvalidParameterException;
 import seng202.team4.models.Wine;
-import seng202.team4.repository.DatabaseManager;
 import seng202.team4.repository.WineDAO;
 import seng202.team4.services.WineService;
 import seng202.team4.services.AddEntryService;
@@ -21,6 +17,12 @@ import seng202.team4.utils.History;
 
 import java.util.*;
 
+/**
+ * The AddEntryController class is responsible for managing the Add Wine Entry screen in the GUI.
+ * This controller communicates with services to retrieve and store wine-related data.
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
+ */
 public class AddEntryController {
     @FXML
     private Label headerLabel;
@@ -79,8 +81,22 @@ public class AddEntryController {
     private List<TextField> scores;
     private List<TextField> tasters;
     private List<TextField> awards;
+    /**
+     * A list of awards associated with the wine.
+     * This list holds the names of awards that the wine has received.
+     */
     public List<String> awardsList = new ArrayList<>();
+
+    /**
+     * A list of tasters who have evaluated the wine.
+     * This list contains the names of individuals or organisations who have tasted and reviewed the wine.
+     */
     public List<String> tastersList = new ArrayList<>();
+
+    /**
+     * A list of scores given by tasters for the wine.
+     * This list holds the scores assigned to the wine by tasters, on a scale 0-100.
+     */
     public List<Integer> scoresList = new ArrayList<>();
     private MainPageController mainPageController;
     private LocationService locationService;
@@ -98,7 +114,7 @@ public class AddEntryController {
     }
 
     /**
-     * Initializes the setup screen by setting text fields and populating the table view.
+     * Initializes the add entry screen by setting text fields and dropdowns with filtered searchable lists.
      */
     public void initialize() {
         locationService = new LocationService();
@@ -166,6 +182,10 @@ public class AddEntryController {
 
     }
 
+    /**
+     * Sets wine data for editing based on the provided wine ID.
+     * @param id the ID of the wine to be edited
+     */
     public void setWine(int id) {
         this.wineID = id;
         if (wineID != -1) {
@@ -176,6 +196,9 @@ public class AddEntryController {
         }
     }
 
+    /**
+     * Populates the input fields with the existing wine data for updating.
+     */
     private void populateFields() {
         headerLabel.setText("Update Wine Entry");
         wineryTextField.setText(wine.getWinery());
@@ -227,8 +250,8 @@ public class AddEntryController {
     }
 
     /**
-     * Handles the action event to stop the Add Entry process and return to the main table view.
-     * This method resets the main page and then displays the table view.*
+     * Handles the action event for clicking on the logo in the header.
+     * This method resets the main page and then displays the table view.
      */
     @FXML
     private void onLogoClicked() {
@@ -242,8 +265,8 @@ public class AddEntryController {
     }
 
     /**
-     * Handles the action event to stop the Add Entry process and return to the last visited page using momento.
-     * This method resets the main page and then displays the table view.*
+     * Handles the action event to of clicking back to return to the last visited page using momento.
+     * This method resets the main page and then displays the table view.
      */
     @FXML
     private void onBackClicked() {
@@ -257,11 +280,9 @@ public class AddEntryController {
     }
 
     /**
-     * This method validates user input for the wine entry form, checking for errors in fields
-     * such as wine name, winery name, price, variety, vintage, region, country, and scores.
-     * It applies visual error indicators (red borders) to fields with invalid data and displays
-     * corresponding error messages. If no errors are found, the method creates a new
-     * Wine object and attempts to add it to the wine service.
+     * Validates user input for the wine entry form.
+     * It also checks that scores and tasters are entered correctly and paired. If validation succeeds,
+     * a new or updated wine entry is created and entered into the database, launching individual wine page.
      */
     @FXML
     private void addEntry() {
@@ -308,13 +329,13 @@ public class AddEntryController {
             countryMenuButton.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
-        if (wineNameTextField.getText().isBlank() || wineNameTextField.getText().length() < 3 || wineNameTextField.getText().length() > 150) {
+        if (wineNameTextField.getText().isBlank() || wineNameTextField.getText().length() < 1 || wineNameTextField.getText().length() > 150) {
             // Error in Wine name
             submitResultLabel.setText("Wine name must be between 3 and 150 characters. Special characters are not allowed.");
             wineNameTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
-        if (wineryTextField.getText().isBlank() || wineryTextField.getText().length() < 3 || wineryTextField.getText().length() > 150) {
+        if (wineryTextField.getText().isBlank() || wineryTextField.getText().length() < 1 || wineryTextField.getText().length() > 150) {
             // Error in Winery name
             submitResultLabel.setText("Winery name must be between 3 and 150 characters. Special characters are not allowed.");
             wineryTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
@@ -352,10 +373,8 @@ public class AddEntryController {
     }
 
     /**
-     * This method removes any inline styles that may have been applied to the input fields
-     * (e.g., text fields, combo boxes, buttons) to indicate validation errors. It also clears
-     * the result label's text and iterates over the first five entries in the awards, tasters,
-     * and scores lists to reset their styles.
+     * Resets any error styles applied to the form fields and clears any error messages.
+     * This is used before revalidating the form to ensure no previous errors persist.
      */
     private void resetErrors() {
         priceTextField.setStyle("");
@@ -374,10 +393,8 @@ public class AddEntryController {
     }
 
     /**
-     * Creates a new Wine object by collecting and parsing user input from various fields and lists.
-     * This method iterates through award, taster, and score inputs, adds valid entries to their
-     * respective lists, and then constructs a Wine object using the collected data.
-     * @return the created wine object
+     * Creates a new Wine object based on the user input
+     * @return the newly created Wine object
      */
     private Wine createWine() {
         for (int i = 0; i < 5; i++) {
@@ -412,7 +429,10 @@ public class AddEntryController {
                 0,
                 0);
     }
-
+    /**
+     * Creates a new Wine object based on a user updating an existing wine
+     * @return the newly created Wine object
+     */
     private Wine updateWine() {
         for (int i = 0; i < 5; i++) {
             if (!awards.get(i).getText().isEmpty()) {
@@ -445,7 +465,6 @@ public class AddEntryController {
                 wine.getWishlisted(),
                 wine.getFavourited());
     }
-
 
     // Reset text fields to empty strings.
     @FXML

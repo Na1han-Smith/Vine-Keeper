@@ -5,6 +5,9 @@ import java.util.List;
  * Interface for the Data Access Objects where the generic T is
  * the type of the DTO it is associated with and S is the type
  * of the key
+ * @param <T> the type of the entity that this DAO will manage
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public interface DAOInterface<T, S> {
 
@@ -16,6 +19,7 @@ public interface DAOInterface<T, S> {
     List<T> getBatch(List<String> parameters);
     /**
      * Gets a single object of type T from the database by id
+     * @param id of Wine entry used
      * @return Object of type T that has id given
      */
     T getOne(S id);
@@ -28,11 +32,14 @@ public interface DAOInterface<T, S> {
     /**
      * Removes a single object of type T from the database by id
      * @param id id of the entry to be removed from the database
+     * @return boolean if entry was deleted successfully or not
      */
     boolean delete (S id);
     /**
-     * Updates a single object of type T from the database by id
-     * @param id id of the entry to be removed from the database
+     * Updates a single object of type T in the database by its identifier.
+     * @param id The identifier of the entry to be updated.
+     * @param entry The updated entry of type T that will replace the existing entry.
+     * @return An integer indicating the result of the update operation.
      */
     int update(S id, T entry);
 }
