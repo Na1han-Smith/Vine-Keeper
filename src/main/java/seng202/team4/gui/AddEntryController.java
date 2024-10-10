@@ -81,8 +81,22 @@ public class AddEntryController {
     private List<TextField> scores;
     private List<TextField> tasters;
     private List<TextField> awards;
+    /**
+     * A list of awards associated with the wine.
+     * This list holds the names of awards that the wine has received.
+     */
     public List<String> awardsList = new ArrayList<>();
+
+    /**
+     * A list of tasters who have evaluated the wine.
+     * This list contains the names of individuals or organisations who have tasted and reviewed the wine.
+     */
     public List<String> tastersList = new ArrayList<>();
+
+    /**
+     * A list of scores given by tasters for the wine.
+     * This list holds the scores assigned to the wine by tasters, on a scale 0-100.
+     */
     public List<Integer> scoresList = new ArrayList<>();
     private MainPageController mainPageController;
     private LocationService locationService;

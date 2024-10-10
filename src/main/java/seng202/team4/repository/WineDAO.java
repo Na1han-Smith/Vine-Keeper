@@ -824,11 +824,9 @@ public class WineDAO implements DAOInterface<Wine>{
 
     /**
      * Retrieves a list of unique attributes from the `WineTable` based on the specified parameter.
-     * @param <T>        The type of the returned list elements (e.g., String for "Variety",
-     *                   Double for "Price", Integer for "Vintage").
      * @param parameters A string that specifies the attribute to query ("Variety",
      *                   "Price", or "Vintage").
-     * @return A list of unique attributes of type <T>, or `null` if an error occurs.
+     * @return A list of unique attributes of type T, or `null` if an error occurs.
      * @throws ClassCastException If a type mismatch occurs while casting the result.
      */
     public <T> List<T> getUniqueAttributes(String parameters) {

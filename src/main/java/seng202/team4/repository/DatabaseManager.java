@@ -68,6 +68,7 @@ public class DatabaseManager {
 
     /**
      * Establishes a connection to the database.
+     * @throws SQLException if exception
      * @return a Connection object if successful, null otherwise.
      */
         public Connection connect() throws SQLException {
