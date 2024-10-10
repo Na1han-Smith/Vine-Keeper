@@ -181,22 +181,22 @@
             </GridPane.margin>
          </GridPane>
          <Label fx:id="errorLabel" prefHeight="51.0" prefWidth="170.0" text="Error Text" textFill="#ff4c4c" visible="false" wrapText="true" />
-         <ComboBox fx:id="categorySelector" focusTraversable="false" prefWidth="120.0" promptText="X axis..." GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
+         <ComboBox fx:id="categorySelector" focusTraversable="false" prefWidth="150.0" promptText="select  X axis" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
             <GridPane.margin>
                <Insets />
             </GridPane.margin>
          </ComboBox>
-         <ComboBox fx:id="numericSelector" focusTraversable="false" prefWidth="120.0" promptText="Y axis..." GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
+         <ComboBox fx:id="numericSelector" focusTraversable="false" prefWidth="150.0" promptText="select  Y axis" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
             <GridPane.margin>
                <Insets top="60.0" />
             </GridPane.margin>
          </ComboBox>
-         <Button mnemonicParsing="false" onAction="#onGetPreviousPressed" prefWidth="94.0" text="&lt; Previous" GridPane.columnIndex="2" GridPane.halignment="LEFT" GridPane.valignment="BOTTOM">
+         <Button fx:id="previousButton" mnemonicParsing="false" onAction="#onGetPreviousPressed" prefWidth="94.0" text="&lt; Previous" GridPane.columnIndex="2" GridPane.halignment="LEFT" GridPane.valignment="BOTTOM">
             <GridPane.margin>
                <Insets bottom="75.0" left="14.0" />
             </GridPane.margin>
          </Button>
-         <Button mnemonicParsing="false" onAction="#onGetNextPressed" prefHeight="12.0" prefWidth="94.0" text="Next &gt;" GridPane.columnIndex="2" GridPane.halignment="RIGHT" GridPane.valignment="BOTTOM">
+         <Button fx:id="nextButton" mnemonicParsing="false" onAction="#onGetNextPressed" prefHeight="12.0" prefWidth="94.0" text="Next &gt;" GridPane.columnIndex="2" GridPane.halignment="RIGHT" GridPane.valignment="BOTTOM">
             <GridPane.margin>
                <Insets bottom="75.0" right="14.0" />
             </GridPane.margin>

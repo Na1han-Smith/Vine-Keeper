@@ -9,6 +9,7 @@ import javafx.scene.control.*;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
+import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import org.apache.commons.logging.Log;
@@ -67,6 +68,10 @@ public class DataVisualisationController implements Initializable, Originator, F
     private TextField priceMaxField;
     @FXML
     private Label errorLabel;
+    @FXML
+    private Button previousButton;
+    @FXML
+    private Button nextButton;
     private ObservableList<Wine> wines;
     private int batchNumber = 0;
     private boolean isNewSearch = false;
@@ -100,6 +105,7 @@ public class DataVisualisationController implements Initializable, Originator, F
         filterService.checkFilters();
         distributionData = new HashMap<>();
         wineCategories = new HashMap<>();
+        previousButton.setDisable(true);
         setupAxisSelectors();
     }
 
@@ -112,6 +118,11 @@ public class DataVisualisationController implements Initializable, Originator, F
         wines = mainPageController.getWines();
     }
 
+    /**
+     * Sets up the axis selectors for the data visualization by initializing
+     * the ComboBoxes with available options and adding action events for user
+     * interaction.
+     */
     public void setupAxisSelectors() {
         // setup observable list of options
         numericOptions = FXCollections.observableArrayList("Score", "Price");
@@ -128,6 +139,10 @@ public class DataVisualisationController implements Initializable, Originator, F
         });
     }
 
+    /**
+     * Alters the options available in the category selector based on the currently
+     * selected country in the country dropdown.
+     */
     public void alterCategoryOptions() {
         // Treat null value of countryDropdown as "Any Country"
         String country = countryDropdown.getValue() == null ? "Any Country" : countryDropdown.getValue();
@@ -148,12 +163,18 @@ public class DataVisualisationController implements Initializable, Originator, F
         }
     }
 
+    /**
+     * method called from filter service, alter categories before executing graphs
+     */
     @Override
     public void executeSearch() {
         alterCategoryOptions();
         executeGraphs();
     }
 
+    /**
+     * runs the executions of getting data, graphing data and initialize age setup
+     */
     public void executeGraphs() {
         if ((categorySelector.getValue() != null) && (numericSelector.getValue() != null)) {
             executeBatch();
@@ -167,6 +188,9 @@ public class DataVisualisationController implements Initializable, Originator, F
         }
     }
 
+    /**
+     * gets a list of wines from using getBatch and then runs getWineCategory to create map
+     */
     public void executeBatch() {
         try {
             List<String> parameters = filterService.collateParameters();
@@ -264,6 +288,18 @@ public class DataVisualisationController implements Initializable, Originator, F
         }
         inputPage.setText(currentPage);
         totalPageLabel.setText(" /" + lastPage);
+
+        // Disable or enable next previous buttons
+        if (currentPage.equals(lastPage)) {
+            nextButton.setDisable(true);
+        } else {
+            nextButton.setDisable(false);
+        }
+        if ((Integer.parseInt(currentPage)) == 1) {
+            previousButton.setDisable(true);
+        } else {
+            previousButton.setDisable(false);
+        }
     }
 
     public void getWineCategories() {
@@ -312,6 +348,7 @@ public class DataVisualisationController implements Initializable, Originator, F
                         XYChart.Data<String, Number> data = getStringNumberData(wine, category);
                         series.getData().add(data);
                         Circle circleNode = new Circle(2);
+                        circleNode.setFill(Color.web("#793c33"));
                         data.setNode(circleNode);
                     }
                 }
@@ -454,7 +491,14 @@ public class DataVisualisationController implements Initializable, Originator, F
         xAxis.setCategories(categories);
         XYChart.Series<String, Number> series = new XYChart.Series<>(dataPoints);
         barChart.getData().add(series);
+        setBarColours();
         barChart.layout();
+    }
+
+    public void setBarColours() {
+        for (int i = 0; i < 12; i++) {
+            barChart.lookupAll(".default-color"+ i +".chart-bar").forEach(node -> node.setStyle("-fx-bar-fill: #e6cdc4;"));
+        }
     }
 
     @Override

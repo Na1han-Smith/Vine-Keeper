@@ -155,14 +155,14 @@
          </AnchorPane>
          <TableView fx:id="mainTableView" prefHeight="370.0" prefWidth="800.0">
             <columns>
-               <TableColumn fx:id="NameCol" editable="false" prefWidth="122" text="Name" />
-               <TableColumn fx:id="WineryCol" editable="false" prefWidth="81" text="Winery" />
-               <TableColumn fx:id="VarietyCol" editable="false" prefWidth="100" text="Variety" />
-               <TableColumn fx:id="VintageCol" editable="false" prefWidth="81" text="Vintage" />
-               <TableColumn fx:id="CountryCol" editable="false" prefWidth="140" text="Country" />
-               <TableColumn fx:id="RegionCol" editable="false" prefWidth="113.0" text="Region" />
-               <TableColumn fx:id="PriceCol" editable="false" prefWidth="72.0" text="Price" />
-               <TableColumn fx:id="ScoreCol" editable="false" prefWidth="101.0" text="Score" />
+               <TableColumn fx:id="NameCol" editable="false" prefWidth="267.0" text="Name" />
+               <TableColumn fx:id="WineryCol" editable="false" prefWidth="97.0" text="Winery" />
+               <TableColumn fx:id="VarietyCol" editable="false" prefWidth="100.0" text="Variety" />
+               <TableColumn fx:id="VintageCol" editable="false" prefWidth="68.0" text="Vintage" />
+               <TableColumn fx:id="CountryCol" editable="false" prefWidth="86.0" text="Country" />
+               <TableColumn fx:id="RegionCol" editable="false" prefWidth="70.0" text="Region" />
+               <TableColumn fx:id="PriceCol" editable="false" prefWidth="54.0" text="Price" />
+               <TableColumn fx:id="ScoreCol" editable="false" prefWidth="46.0" text="Score" />
             </columns>
             <VBox.margin>
                <Insets />
