@@ -3,23 +3,11 @@ package seng202.team4.gui;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Alert;
+import javafx.scene.control.*;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
 import seng202.team4.models.Wine;
 import seng202.team4.repository.DatabaseManager;
-import seng202.team4.models.Wine;
-import seng202.team4.repository.DatabaseManager;
-import javafx.scene.image.Image;
-import javafx.scene.layout.AnchorPane;
-import javafx.stage.Stage;
-import seng202.team4.exceptions.InvalidParameterException;
-import seng202.team4.services.LocationService;
-import seng202.team4.services.TableViewService;
 import seng202.team4.services.WineService;
 
 import java.io.BufferedReader;
@@ -30,6 +18,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -247,16 +236,24 @@ public class CSVColumnMatchController {
         return wines;
     }
 
-    public void createWineEntry() {
-
-    }
-
     /**
      * When the Confirm button is pressed, this method records the column numbers of the CSV file in a list
      * indexed by database attribute. Column information is recorded for logging.
      * Requests user confirmation before adding data to database.
      */
     public void onConfirmPressed() {
+        getDropdownSelections();
+        Alert confirmImport = new Alert(Alert.AlertType.CONFIRMATION, "Import " + colNumPerDBAttribute.size() + " columns into application from " + dropdowns.size() + " columns in CSV?");
+
+        Optional<ButtonType> result = confirmImport.showAndWait();
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            addToDatabase();
+            Alert winesAddedAlert = new Alert(Alert.AlertType.INFORMATION, "Wines successfully extracted from CSV file.");
+            winesAddedAlert.show();
+        }
+    }
+
+    private void getDropdownSelections() {
         int i = 0;
         for (ComboBox<String> dropdown : dropdowns) {
             String selection = dropdown.getSelectionModel().getSelectedItem();
@@ -272,18 +269,45 @@ public class CSVColumnMatchController {
             }
             i++;
         }
-        Alert confirmImport = new Alert(Alert.AlertType.CONFIRMATION, "Import " + colNumPerDBAttribute.size() + " columns into application from " + dropdowns.size() + " columns in CSV?");
-        confirmImport.show();
+    }
+
+    public void addToDatabase() {
         matchColsWithAttributes();
         List<Wine> wines = createWineEntries();
         for (Wine wine : wines) {
             wineService.add(wine);
         }
-        Alert winesAddedAlert = new Alert(Alert.AlertType.INFORMATION, "Wines successfully extracted from CSV file.");
-        winesAddedAlert.show();
+    }
+
+    public void setColNumPerDBAttribute(List<Integer> colNumPerDBAttribute) {
+        this.colNumPerDBAttribute = colNumPerDBAttribute;
     }
 
     public void onCancelPressed() {
 
+    }
+
+    public List<String> getHeaderFields() {
+        return headerFields;
+    }
+
+    public void setHeaderFields(List<String> headerFields) {
+        this.headerFields = headerFields;
+    }
+
+    public File getCsvFile() {
+        return csvFile;
+    }
+
+    public void setCsvFile(File csvFile) {
+        this.csvFile = csvFile;
+    }
+
+    public WineService getWineService() {
+        return wineService;
+    }
+
+    public void setWineService(WineService wineService) {
+        this.wineService = wineService;
     }
 }

@@ -1,12 +1,14 @@
 Feature: ImportCSV
 
   Scenario: AT_7
-    Given The user is on the table view page
-    When The user presses the "Upload Source" button
-    Then A file window opens for the user to select a CSV file
-
-
-  Scenario: AT_7
-    Given The user has selected a CSV file
-    When The user selects the columns form the CSV file they want to import into the corresponding database attributes and press "Confirm"
+    Given The user selects a CSV file named "Decanter23NZ.csv"
+    When User selects "Wine Name" into "Name" dropdown
+    And User selects "Producer" into "Winery" dropdown
+    And User selects "Colour" into "Variety" dropdown
+    And User selects "Vintage" into "Vintage" dropdown
+    And User selects "Country" into "Country" dropdown
+    And User selects "Region" into "Region" dropdown
+    And User selects "Score" into "Score" dropdown
+    And User confirms the selection
     Then The valid rows are imported into the specified columns and the user is notified of the import's success
+

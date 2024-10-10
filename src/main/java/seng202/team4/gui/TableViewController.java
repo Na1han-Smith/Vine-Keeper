@@ -1,6 +1,5 @@
 package seng202.team4.gui;
 
-import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -23,9 +22,6 @@ import javafx.scene.layout.BorderPane;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.scene.text.Text;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-import kotlin.collections.UCollectionsKt;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import seng202.team4.exceptions.InvalidParameterException;
@@ -44,8 +40,6 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.*;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 /**
  * Controller for the table view of wines in the VineKeeper application.
@@ -329,10 +323,6 @@ public class TableViewController implements Initializable, Originator, Filters {
         if (sorted) {
             sortBy(sortByDropdown.getValue());
         }
-/*        if (wines.isEmpty()) {
-            mainTableView.setItems(FXCollections.observableArrayList());
-            return;
-        }*/
 
         List<Wine> sublist = wines.subList(startIndex, endIndex);
         ObservableList<Wine> observableSublist = FXCollections.observableArrayList(sublist);
@@ -435,23 +425,6 @@ public class TableViewController implements Initializable, Originator, Filters {
 
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/csv_column_select.fxml"));
             AnchorPane root = loader.load();
-            String line1 = reader.readLine();
-            // Get first line
-            if (line1 != null) {
-                line1Data = line1.split(",");
-            }
-
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/csv_column_select.fxml"));
-            AnchorPane root = loader.load();
-
-            Stage popupStage = new Stage();
-
-            CSVColumnMatchController columnMatchController = loader.getController();
-            columnMatchController.init(headerFields, file, wineService);
-
-            CSVColumnMatchController columnMatchController = new CSVColumnMatchController();
-            columnMatchController.setHeaderFields(headerFields);
-            columnMatchController.start(new Stage(), headerFields);
 
             Stage popupStage = new Stage();
 
@@ -468,7 +441,7 @@ public class TableViewController implements Initializable, Originator, Filters {
 
 
         } catch (IOException ex) {
-            Logger.getLogger(TableViewController.class.getName()).log(Level.SEVERE, "Error processing CSV file", ex);
+            log.warn("Error processing CSV file", ex);
         }
     }
 
@@ -491,8 +464,7 @@ public class TableViewController implements Initializable, Originator, Filters {
         sorted = false;
         sortByDropdown.setValue("None");
         filterService.resetFilters();
-        //countryDropdown.setValue("Any Country");
-        //regionDropdown.setDisable(true);
+
         executeSearch();
 
         filterService.checkFilters();
