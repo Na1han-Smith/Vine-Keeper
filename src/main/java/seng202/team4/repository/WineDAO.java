@@ -824,6 +824,12 @@ public class WineDAO implements DAOInterface<Wine, Integer>{
         }
     }
 
+    /**
+     * Retrieves the number of wines from a specified region.
+     * This method counts how many wine entries exist in the database where the region matches the given parameter.
+     * @param region the region to filter wines by.
+     * @return the number of wines from the specified region.
+     */
     public int getNumWinesFromRegion(String region){
         int numWines = 0;
         String selectStatement = "SELECT COUNT(*) AS num_wines " +
@@ -847,8 +853,7 @@ public class WineDAO implements DAOInterface<Wine, Integer>{
 
     /**
      * Retrieves a list of unique attributes from the `WineTable` based on the specified parameter.
-     * @param parameters A string that specifies the attribute to query ("Variety",
-     *                   "Price", or "Vintage").
+     * @param parameters A string that specifies the attribute to query ("Variety", "Price", or "Vintage").
      * @return A list of unique attributes of type T, or `null` if an error occurs.
      * @throws ClassCastException If a type mismatch occurs while casting the result.
      */

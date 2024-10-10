@@ -272,7 +272,12 @@ public class TableViewController implements Initializable, Originator, Filters {
 
     }
 
-
+    /**
+     * Prevents the ComboBox from auto-completing when the space key is pressed.
+     * This method applies a custom skin to the ComboBox, which filters out the space key event
+     * to avoid triggering auto-complete when the user presses the space key.
+     * @param comboBox the ComboBox to apply the space key prevention behavior to.
+     */
     private void preventSpaceAutoComplete(ComboBox<String> comboBox) {
         ComboBoxListViewSkin<String> comboBoxListViewSkin = new ComboBoxListViewSkin<>(comboBox);
         comboBoxListViewSkin.getPopupContent().addEventFilter(KeyEvent.ANY, (event) -> {
@@ -282,6 +287,7 @@ public class TableViewController implements Initializable, Originator, Filters {
         });
         comboBox.setSkin(comboBoxListViewSkin);
     }
+
     /**
      * Configures filtered lists for editable dropdowns and sets up action events for updates.
      */
@@ -567,8 +573,9 @@ public class TableViewController implements Initializable, Originator, Filters {
         if (wines.size() == 0) {
             totalWinesPages = 1;
         } else
-            totalWinesPages = (int) Math.ceil(wines.size()/pageSize);
+            totalWinesPages = (int) Math.ceil(wines.size() / pageSize);
         endButton.setText(String.valueOf(totalWinesPages));
+    }
 
 
     /**
@@ -595,6 +602,12 @@ public class TableViewController implements Initializable, Originator, Filters {
         }
     }
 
+    /**
+     * Method to handle changes in the filter selection.
+     * It checks if the filter parameters have changed from the previous state, and if so,
+     * it triggers a search based on the new parameters.
+     * @throws InvalidParameterException if any filter parameters are invalid.
+     */
     public void onFilterChange() {
         try {
             List<String> currentParameters = filterService.collateParameters();
