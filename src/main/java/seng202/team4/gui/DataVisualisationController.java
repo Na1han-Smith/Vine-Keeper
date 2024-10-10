@@ -6,8 +6,11 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.chart.*;
 import javafx.scene.control.*;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.shape.Circle;
+import javafx.scene.text.Font;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import seng202.team4.exceptions.InvalidParameterException;
@@ -17,6 +20,7 @@ import seng202.team4.utils.*;
 import javafx.scene.chart.XYChart;
 import java.net.URL;
 import java.util.*;
+import java.util.List;
 import java.util.stream.Collectors;
 
 public class DataVisualisationController implements Initializable, Originator, Filters {
@@ -76,7 +80,8 @@ public class DataVisualisationController implements Initializable, Originator, F
     private int endIndexAvg;
     private int currentIndex;
     private int endIndex;
-    int lastPageNumber;
+    private int lastPageNumber;
+    private final int NUM_CATEGORIES = 10;
     Map<String, Map<String, List<Wine>>> wineCategories;
 
     /**
@@ -109,7 +114,7 @@ public class DataVisualisationController implements Initializable, Originator, F
 
     public void setupAxisSelectors() {
         // setup observable list of options
-        numericOptions = FXCollections.observableArrayList("Score", "Price", "Vintage");
+        numericOptions = FXCollections.observableArrayList("Score", "Price");
         categoryOptions = FXCollections.observableArrayList("Country", "Region", "Variety", "Winery");
         // Add the options to the ComboBoxes
         numericSelector.setItems(numericOptions);
@@ -117,7 +122,7 @@ public class DataVisualisationController implements Initializable, Originator, F
         // Add actionEvents to ComboBoxes
         numericSelector.setOnAction(event -> executeGraphs());
         categorySelector.setOnAction(event -> executeGraphs());
-        // Give tab pane and action event to setup graphs on tab change
+        // Give tab pane and action event to set up graphs on tab change
         tabPane.getSelectionModel().selectedItemProperty().addListener((observable, oldTab, newTab) -> {
             executeGraphs();
         });
@@ -237,11 +242,9 @@ public class DataVisualisationController implements Initializable, Originator, F
     public void updateCurrentIndex(int newPage) {
         // Calculate currentIndex based on which tab is selected
         if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
-            // If in pickerTab, calculate currentIndex based on 10 items per page
-            currentIndex = (newPage - 1) * 10;  // Subtract 1 to get zero-based index
+            currentIndex = (newPage - 1) * NUM_CATEGORIES;
         } else if (tabPane.getSelectionModel().getSelectedItem() == distributionTab) {
-            // If in distributionTab, calculate currentIndex based on 15 items per page
-            currentIndexAvg = (newPage - 1) * 15;  // Subtract 1 for zero-based index
+            currentIndexAvg = (newPage - 1) * NUM_CATEGORIES;
         }
     }
 
@@ -249,13 +252,13 @@ public class DataVisualisationController implements Initializable, Originator, F
         String currentPage = "";
         String lastPage = "";
         if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
-            int currentPageNumber = (currentIndex / 10) + 1;
-            lastPageNumber = (endIndex / 10) + 1;
+            int currentPageNumber = (currentIndex / NUM_CATEGORIES) + 1;
+            lastPageNumber = (endIndex / NUM_CATEGORIES) + 1;
             currentPage = Integer.toString(currentPageNumber);
             lastPage = Integer.toString(lastPageNumber);
         } else if (tabPane.getSelectionModel().getSelectedItem() == distributionTab) {
-            int currentPageNumber = (currentIndexAvg / 15) + 1;
-            lastPageNumber = (endIndexAvg / 15) + 1;
+            int currentPageNumber = (currentIndexAvg / NUM_CATEGORIES) + 1;
+            lastPageNumber = (endIndexAvg / NUM_CATEGORIES) + 1;
             currentPage = Integer.toString(currentPageNumber);
             lastPage = Integer.toString(lastPageNumber);
         }
@@ -264,13 +267,9 @@ public class DataVisualisationController implements Initializable, Originator, F
     }
 
     public void getWineCategories() {
-        // Clear previous categories
         wineCategories.clear();
-
-        // Group wines by category and store one wine per category
         for (Wine wine : wines) {
-            String category = getString(wine);  // Get the category string from the wine
-
+            String category = getString(wine);
             // If this category does not already have a wine, store this one
             wineCategories.computeIfAbsent(category, k -> new HashMap<>())
                     .computeIfAbsent("single", k -> new ArrayList<>()).add(wine);
@@ -290,13 +289,13 @@ public class DataVisualisationController implements Initializable, Originator, F
         pickerLabelY.setLabel(numericSelector.getValue());
         CategoryAxis xAxis = (CategoryAxis) scatterChart.getXAxis();
         xAxis.getCategories().clear();
+        xAxis.setTickLabelFont(new Font("Arial", 8));
         XYChart.Series<String, Number> series = new XYChart.Series<>();
-        int maxCategoriesToPlot = 10;
         int categoryCount = 0;
         List<Map.Entry<String, Map<String, List<Wine>>>> entryList = new ArrayList<>(wineCategories.entrySet());
 
         // Iterate starting from currentIndex, up to maxCategoriesToPlot or end of the list
-        for (int i = currentIndex; i < entryList.size() && categoryCount < maxCategoriesToPlot; i++) {
+        for (int i = currentIndex; i < entryList.size() && categoryCount < NUM_CATEGORIES; i++) {
             Map.Entry<String, Map<String, List<Wine>>> entry = entryList.get(i);
             String category = entry.getKey();
             Map<String, List<Wine>> clusters = entry.getValue();
@@ -321,7 +320,7 @@ public class DataVisualisationController implements Initializable, Originator, F
         }
         // Extract the current categories being plotted
         List<String> categoriesToPlot = entryList.subList(currentIndex,
-                        Math.min(currentIndex + maxCategoriesToPlot, entryList.size()))
+                        Math.min(currentIndex + NUM_CATEGORIES, entryList.size()))
                 .stream()
                 .map(Map.Entry::getKey)
                 .collect(Collectors.toList());
@@ -368,38 +367,36 @@ public class DataVisualisationController implements Initializable, Originator, F
         } else if (Objects.equals(numericSelector.getValue(), "Vintage")) {
             numericData = wine.getVintage();
         }
-        // Create data point for ScatterChart with the category and numeric data
         return new XYChart.Data<>(category, numericData);
     }
 
 
     public void onGetPreviousPressed() {
         if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
-            if (currentIndex >= 10) {
-                currentIndex -= 10;
+            if (currentIndex >= NUM_CATEGORIES) {
+                currentIndex -= NUM_CATEGORIES;
                 initializeScatterChart();
                 updatePageNumbers();
             }
         } else if (tabPane.getSelectionModel().getSelectedItem() == distributionTab) {
-            if (currentIndexAvg >= 15) {
-                currentIndexAvg -= 15;
+            if (currentIndexAvg >= NUM_CATEGORIES) {
+                currentIndexAvg -= NUM_CATEGORIES;
                 initializeBarChart();
                 updatePageNumbers();
             }
         }
-
     }
 
     public void onGetNextPressed() {
         if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
-            if (currentIndex + 10 <= endIndex) {
-                currentIndex += 10;
+            if (currentIndex + NUM_CATEGORIES <= endIndex) {
+                currentIndex += NUM_CATEGORIES;
                 initializeScatterChart();
                 updatePageNumbers();
             }
         } else if (tabPane.getSelectionModel().getSelectedItem() == distributionTab) {
-            if (currentIndexAvg + 15 <= endIndexAvg) {
-                currentIndexAvg += 15;
+            if (currentIndexAvg + NUM_CATEGORIES <= endIndexAvg) {
+                currentIndexAvg += NUM_CATEGORIES;
                 initializeBarChart();
                 updatePageNumbers();
             }
@@ -423,9 +420,9 @@ public class DataVisualisationController implements Initializable, Originator, F
         distributionLabelY.setLabel(numericSelector.getValue());
         CategoryAxis xAxis = (CategoryAxis) barChart.getXAxis();
         xAxis.getCategories().clear();
-
-        // Currently set to allow maximum of 15 categories to graph
-        int maxWinesToPlot = 15;
+        xAxis.setAutoRanging(false);
+        xAxis.setTickLength(10);
+        xAxis.setTickLabelFont(new Font("Arial", 8));
         int wineCount = 0;
 
         // Create an ObservableList for categories and data points
@@ -434,22 +431,22 @@ public class DataVisualisationController implements Initializable, Originator, F
         List<Map.Entry<String, Integer>> entryList = new ArrayList<>(distributionData.entrySet());
 
         // Iterate starting from currentIndex, up to maxWinesToPlot entries or end of list
-        for (int i = currentIndexAvg; i < entryList.size() && wineCount < maxWinesToPlot; i++) {
+        for (int i = currentIndexAvg; i < entryList.size() && wineCount < NUM_CATEGORIES; i++) {
             Map.Entry<String, Integer> entry = entryList.get(i);
             String category = entry.getKey();
             Integer value = entry.getValue();
             // Set the category and corresponding value
-            categories.add(category); // Add new category
-            dataPoints.add(new XYChart.Data<>(category, value)); // Add actual data point
+            categories.add(category);
+            dataPoints.add(new XYChart.Data<>(category, value));
             wineCount++;
         }
 
         // Fill up to maxWinesToPlot with blank categories to keep bar width consistent
         int blankCounter = 1;
-        while (wineCount < maxWinesToPlot) {
+        while (wineCount < NUM_CATEGORIES) {
             String blankCategory = " ".repeat(blankCounter++); // Generate blank categories
             categories.add(blankCategory);
-            dataPoints.add(new XYChart.Data<>(blankCategory, 0)); // Add placeholder data point
+            dataPoints.add(new XYChart.Data<>(blankCategory, 0));
             wineCount++;
         }
 
@@ -457,7 +454,7 @@ public class DataVisualisationController implements Initializable, Originator, F
         xAxis.setCategories(categories);
         XYChart.Series<String, Number> series = new XYChart.Series<>(dataPoints);
         barChart.getData().add(series);
-        barChart.layout();  // Force layout to ensure categories and data are updated
+        barChart.layout();
     }
 
     @Override

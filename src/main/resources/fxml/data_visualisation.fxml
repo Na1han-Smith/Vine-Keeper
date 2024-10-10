@@ -47,7 +47,7 @@
             <Tab fx:id="distributionTab" text="Distributions">
                <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="473.0" prefWidth="903.0">
                   <children>
-                     <BarChart fx:id="barChart" layoutY="15.0" prefHeight="460.0" prefWidth="752.0" title="My Search Results...">
+                     <BarChart fx:id="barChart" layoutY="15.0" prefHeight="460.0" prefWidth="735.0" title="My Search Results...">
                        <xAxis>
                          <CategoryAxis fx:id="distributionLabelX" label="X axis" side="BOTTOM" />
                        </xAxis>
@@ -62,7 +62,7 @@
               <content>
                 <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
                      <children>
-                        <ScatterChart fx:id="scatterChart" layoutY="15.0" prefHeight="460.0" prefWidth="752.0" title="My Search Results...">
+                        <ScatterChart fx:id="scatterChart" layoutY="15.0" prefHeight="460.0" prefWidth="735.0" title="My Search Results...">
                            <xAxis>
                               <CategoryAxis fx:id="pickerLabelX" label="X axis" side="BOTTOM" />
                            </xAxis>
@@ -214,12 +214,12 @@
                <Insets bottom="40.0" />
             </GridPane.margin>
          </TextField>
-         <Label fx:id="totalPageLabel" text="/ 99" GridPane.columnIndex="2" GridPane.halignment="RIGHT" GridPane.valignment="BOTTOM">
+         <Label fx:id="totalPageLabel" prefWidth="47.0" text="/ 99" GridPane.columnIndex="2" GridPane.halignment="RIGHT" GridPane.valignment="BOTTOM">
             <font>
                <Font size="14.0" />
             </font>
             <GridPane.margin>
-               <Insets bottom="45.0" right="63.0" />
+               <Insets bottom="45.0" right="45.0" />
             </GridPane.margin>
          </Label>
          <Button mnemonicParsing="false" onAction="#onResetFilters" prefHeight="30.0" prefWidth="150.0" text="Reset Filters" GridPane.halignment="CENTER" GridPane.valignment="BOTTOM">
