@@ -1,5 +1,7 @@
 package seng202.team4.gui;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -13,10 +15,7 @@ import seng202.team4.models.Wine;
 import seng202.team4.services.WineService;
 import seng202.team4.utils.*;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.StringJoiner;
+import java.util.*;
 
 /**
  * The IndividualWineController class manages the UI interactions for viewing detailed information
@@ -230,6 +229,10 @@ public class IndividualWineController implements Originator {
                 deleteAlert.setContentText("An error occurred trying to delete this item.");
                 deleteAlert.show();
             } else {
+                ObservableList<Wine> wines = FXCollections.observableArrayList();
+                List<String> parameters = new ArrayList<>(Collections.nCopies(8, null));
+                wines.setAll((wineService.getBatch(parameters)));
+                mainPageController.setWines(wines);
                 mainPageController.restorePage();
             }
         }
