@@ -27,6 +27,7 @@
     let markersLayer;
     let heat;
     let markers = [];
+    let newWinery;
 
     /**
      * This object can be returned to our java code, where we can call the functions we define inside it
@@ -50,6 +51,7 @@
             center: [-44.0, 171.0],
             zoom: 6
         }
+        markers.push(newWinery)
         map = new L.map('map', mapOptions);
         markersLayer = L.layerGroup().addTo(map);
         new L.TileLayer('https://tile.csse.canterbury.ac.nz/hot/{z}/{x}/{y}.png', { // UCs tilemap server
@@ -57,9 +59,18 @@
         }).addTo(map)
 
         map.on("click", (map_event) => {
+            if (newWinery) {
+                map.removeLayer(newWinery); // Remove the old marker
+            }
+
             const latlng = map.mouseEventToLatLng(map_event.originalEvent);
-            javaScriptBridge.setTargetLatLong(`{"lat": ${latlng.lat}, "lng": ${latlng.lng}}`)
-        })
+            newWinery = new L.Marker(latlng, {opacity: 0.5});
+            newWinery.bindPopup("Winery will be placed here").openPopup();
+            newWinery.addTo(markersLayer);
+
+            javaScriptBridge.setTargetLatLong(`{"lat": ${latlng.lat}, "lng": ${latlng.lng}}`);
+        });
+
     }
 
     /**
