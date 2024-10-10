@@ -246,7 +246,7 @@ public class FavsWishController implements Originator {
      */
     @Override
     public void saveState() {
-        History.addMemento(new FavWishMomento(isFavourites,"/fxml/favourites_wishlist.fxml", FavsWishController.class));
+        History.addMemento(new FavWishMemento(isFavourites,"/fxml/favourites_wishlist.fxml", FavsWishController.class));
     }
 
     /**
@@ -255,8 +255,8 @@ public class FavsWishController implements Originator {
      */
     @Override
     public void restoreState(Memento memento) {
-        FavWishMomento favWishMomento = (FavWishMomento) memento;
-        isFavourites = favWishMomento.getIsFavourites();
+        FavWishMemento favWishMemento = (FavWishMemento) memento;
+        isFavourites = favWishMemento.getIsFavourites();
         setUpPage();
     }
 }
