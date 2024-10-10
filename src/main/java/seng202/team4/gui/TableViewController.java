@@ -220,7 +220,7 @@ public class TableViewController implements Initializable, Originator, Filters {
 
     @Override
     public void saveState(){
-        History.addMemento(new HomePageMemento(filterService.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex, wines));
+        History.addMemento(new HomePageMemento(filterService.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex, wines, sortByDropdown.getValue()));
     }
 
     @Override
@@ -235,9 +235,10 @@ public class TableViewController implements Initializable, Originator, Filters {
         if (!Objects.equals(parameters.get(0), null)) {
             searchField.setText(parameters.get(0));
         }
-        if (!Objects.equals(parameters.get(8), "null")) {
+        /*if (!Objects.equals(parameters.get(8), "null")) {
             sortByDropdown.setValue(parameters.get(9));
-        }
+        }*/
+        sortByDropdown.setValue(homePageMemento.getSorting());
         if (Objects.equals(parameters.get(1), null)) {
             regionDropdown.setDisable(true);
         }

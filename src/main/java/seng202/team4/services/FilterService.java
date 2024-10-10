@@ -48,8 +48,9 @@ public class FilterService {
      */
     public List<String> collateParameters() throws InvalidParameterException {
         filters.setErrorLabelVisibility(false);
-        int expectedLength = 10;
+        int expectedLength = 8;
         List<String> parameters = new ArrayList<>(Collections.nCopies(expectedLength, null));
+        System.out.println(parameters);
         Object country = filters.getCountryDropdown().getValue();
         Object region = filters.getRegionDropdown().getValue();
         Object variety = filters.getVarietyDropdown().getValue();
@@ -66,9 +67,9 @@ public class FilterService {
         try {
             if (filters instanceof TableViewController) {
                 Object sortOption = ((TableViewController) filters).getSortByDropdown().getValue();
-                if (sortOption != null && !Objects.equals(sortOption.toString(), "None")) {
+/*                if (sortOption != null && !Objects.equals(sortOption.toString(), "None")) {
                     parameters.set(8, sortOption.toString());  // Index 8: sorting
-                }
+                }*/
                 if (!((TableViewController) filters).getSearchField().getText().isBlank()) {
                     parameters.set(0, ((TableViewController) filters).getSearchField().getText());  // Index 0: search bar
                 }

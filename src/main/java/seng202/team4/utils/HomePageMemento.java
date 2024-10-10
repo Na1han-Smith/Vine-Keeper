@@ -15,13 +15,15 @@ public class HomePageMemento implements Memento {
     private final Class<TableViewController> controller;
     private final int startIndex;
     private final List<Wine> wines;
+    private String sorting;
 
-    public HomePageMemento(List<String> searchParameters, String fxmlPath, Class<TableViewController> controller, int startIndex, List<Wine> wines) {
+    public HomePageMemento(List<String> searchParameters, String fxmlPath, Class<TableViewController> controller, int startIndex, List<Wine> wines, String sorting) {
         this.searchParameters = searchParameters;
         this.fxmlPath = fxmlPath;
         this.controller = controller;
         this.startIndex = startIndex;
         this.wines = wines;
+        this.sorting = sorting;
     }
 
     public List<String> getSearchParameters() {
@@ -30,6 +32,9 @@ public class HomePageMemento implements Memento {
     @Override
     public String getFxmlPath() {
         return fxmlPath;
+    }
+    public String getSorting() {
+        return sorting;
     }
     @Override
     public Class<TableViewController> getController() {
