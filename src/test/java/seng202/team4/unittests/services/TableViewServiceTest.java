@@ -26,12 +26,9 @@ public class TableViewServiceTest {
     private TableViewService tableViewService;
     private LocationService mockLocationService;
     private WineService mockWineService;
+    private int currentYear;
 
-    /**
-     * Provides setup for each unit test.
-     * Mocks LocationService and WineServices and passes these into tableViewService via dependency injection.
-     * Mocks methods within these services.
-     */
+
     @BeforeEach
     public void setUp() {
         // Mock the LocationService
@@ -40,12 +37,11 @@ public class TableViewServiceTest {
 
         // Use dependency injection to pass the mock into TableViewService
         tableViewService = new TableViewService(mockLocationService, mockWineService);
+
+        currentYear = LocalDate.now().getYear();
     }
 
-    /**
-     * Tests validateCountry() method in TableViewService with a valid country.
-     * @throws InvalidParameterException if the valid country is not accepted.
-     */
+
     @Test
     public void testValidateCountry_ValidCountry() throws InvalidParameterException {
         ArrayList<String> countries = new ArrayList<>(List.of("New Zealand", "Australia", "USA"));
@@ -56,9 +52,7 @@ public class TableViewServiceTest {
         assertEquals(validCountry, tableViewService.validateCountry(validCountry));
     }
 
-    /**
-     * Tests validateCountry() method with an invalid country to ensure an InvalidParameterException is thrown.
-     */
+
     @Test
     public void testValidateCountry_InvalidCountry() {
         ArrayList<String> countries = new ArrayList<>(List.of("New Zealand", "Australia", "USA"));
@@ -72,9 +66,7 @@ public class TableViewServiceTest {
         assertEquals("Please enter a valid country or select one from the dropdown.", exception.getMessage());
     }
 
-    /**
-     * Tests validateCountry() method with a null parameter to ensure no exception is thrown.
-     */
+
     @Test
     public void testValidateCountry_NullCountry() {
         ArrayList<String> countries = new ArrayList<>(List.of("New Zealand", "Australia", "USA"));
@@ -93,10 +85,7 @@ public class TableViewServiceTest {
         assertNull(tableViewService.validateCountry(""));
     }
 
-    /**
-     * Tests validateRegion() method of TableViewService with a region in the list of existing regions.
-     * Asserts the method returns the region it was passed.
-     */
+
     @Test
     public void testValidateRegion_ValidRegion() {
         ArrayList<String> regions = new ArrayList<>((List.of("Auckland", "Wellington", "Canterbury")));
@@ -108,10 +97,7 @@ public class TableViewServiceTest {
         assertEquals(validRegion, tableViewService.validateRegion(validRegion, country));
     }
 
-    /**
-     * Tests validateRegion with an invalid region which is not in the list of regions for New Zealand.
-     * Asserts an InvalidParameterException is thrown with the expected error message.
-     */
+
     @Test
     public void testValidateRegion_InvalidRegion() {
         ArrayList<String> regions = new ArrayList<>((List.of("Auckland", "Wellington", "Canterbury")));
@@ -126,9 +112,7 @@ public class TableViewServiceTest {
         assertEquals("Please enter a valid region or select one from the dropdown.", exception.getMessage());
     }
 
-    /**
-     * Tests that the validateRegion method returns null when given a null or blank region.
-     */
+
     @Test
     public void testValidateRegion_NullRegion() throws InvalidParameterException {
         ArrayList<String> regions = new ArrayList<>((List.of("Auckland", "Wellington", "Canterbury")));
@@ -161,10 +145,7 @@ public class TableViewServiceTest {
         assertEquals(2, validPrices.size(), "Expected two valid prices to be returned");
     }
 
-    /**
-     * Tests validatePriceRange method in TableViewService with a valid minimum and maximum price.
-     * Asserts that the first string in the returned list equals the min, and the second string is the max.
-     */
+
     @Test
     public void testValidatePriceRange_ValidRange() {
         String min = "10.0";
@@ -176,10 +157,7 @@ public class TableViewServiceTest {
         assertEquals(max, validPrices.get(1));
     }
 
-    /**
-     * Tests validatePriceRange with an invalid range where the maximum is less than the minimum.
-     * Asserts an InvalidParameterException is raised with the expected error message.
-     */
+
     @Test
     public void testValidatePriceRange_MaxLessThanMin() {
         String min = "20.0";
@@ -189,10 +167,7 @@ public class TableViewServiceTest {
         assertEquals("Maximum price should be greater than or equal to the minimum price.", exception.getMessage());
     }
 
-    /**
-     * Tests validatePriceRange where we are given a minimum and no maximum.
-     * Asserts that the first string returned is the minimum, and the second string is the maximum price in database.
-     */
+
     @Test
     public void testValidatePriceRange_OnlyMinPrice() throws InvalidParameterException {
         //Mock getPriceMinMax method of wineService
@@ -205,10 +180,7 @@ public class TableViewServiceTest {
         assertEquals(min, validPrices.getFirst());
     }
 
-    /**
-     * Tests validatePriceRange where we are given a maximum and no minimum.
-     * Asserts that the first string returned is the minimum in database, and the second string is the maximum.
-     */
+
     @Test
     public void testValidatePriceRange_OnlyMaxPrice() {
         //Mock getPriceMinMax method of wineService
@@ -221,10 +193,7 @@ public class TableViewServiceTest {
         assertEquals(max, validPrices.get(1));
     }
 
-    /**
-     * Tests validatePriceRange with the min and max both entered as blank strings.
-     * Asserts that the returned list, which normally contains a min and max, is empty.
-     */
+
     @Test
     public void testValidatePriceRange_BothPricesBlank() throws InvalidParameterException{
         //Mock getPriceMinMax method of wineService
@@ -239,8 +208,8 @@ public class TableViewServiceTest {
     @ParameterizedTest
     @CsvSource({
             "2005, 2018",   // Both values are valid
-            "'', 2018",      // One value is empty
-            "2007, ''"      // One value is empty
+            "'', 2018",      // Min value is empty
+            "2007, ''"      // Max value is empty
     })
     public void testValidateYearRange_ValidYearsReturn2Values(String min, String max) throws InvalidParameterException {
         //Mock getOldestYear method of wineService
@@ -251,10 +220,7 @@ public class TableViewServiceTest {
         assertEquals(2, validYears.size(), "Expected two valid prices to be returned");
     }
 
-    /**
-     * Tests validateYearRange using a valid minimum and maximum year string.
-     * Asserts that the first string in the returned list is the minimum, and the second string is the maximum.
-     */
+
     @Test
     public void testValidateYearRange_BothValid() {
         String testMinYear = "2005";
@@ -264,15 +230,33 @@ public class TableViewServiceTest {
         assertEquals(testMaxYear, validYears.get(1));
     }
 
-    /**
-     * Tests validateYearRange, passing in a valid maximum year and an empty string for the minimum year.
-     * Asserts the first string in list is the oldest year in the database, and the second string is the maximum year.
-     */
     @Test
-    public void testValidateYearRange_NoMin() {
+    public void testValidateYearRange_MinGreaterThanCurrent() {
+        String testMinYear = "2023";
+        String testMaxYear = "2030";
+        Throwable exception = assertThrows(InvalidParameterException.class, () ->
+                tableViewService.validateYearRange(testMinYear, testMaxYear));
+
+        String exceptionMessage = "Years cannot be greater than the current year: " + currentYear;
+        assertTrue(exception.getMessage().contains(exceptionMessage));
+    }
+
+    @Test
+    public void testValidateYearRange_MaxAndMinGreaterThanCurrent() {
+        String testMinYear = "2025";
+        String testMaxYear = "2030";
+        Throwable exception = assertThrows(InvalidParameterException.class, () ->
+                tableViewService.validateYearRange(testMinYear, testMaxYear));
+
+        String exceptionMessage = "Years cannot be greater than the current year: " + currentYear;
+        assertTrue(exception.getMessage().contains(exceptionMessage));
+    }
+
+
+    @Test
+    public void testValidateYearRange_BlankMinValidMax() {
         //Mock getOldestYear method of wineService
-        int oldestYear = 1999;
-        when(mockWineService.getOldestYear()).thenReturn(oldestYear);
+        when(mockWineService.getOldestYear()).thenReturn(1999);
 
         String testMaxYear = "2018";
         List<String> validYearsNoMin = tableViewService.validateYearRange("", testMaxYear);
@@ -280,22 +264,48 @@ public class TableViewServiceTest {
         assertEquals(testMaxYear, validYearsNoMin.get(1));
     }
 
-    /**
-     * Tests validateYearRange, passing in a valid minimum year and an empty string for the maximum year.
-     * Asserts the first string in list is the minimum year, and the second string is the current year.
-     */
     @Test
-    public void testValidateYearRange_NoMax() {
+    public void testValidateYearRange_NullMinValidMax() {
+        //Mock getOldestYear method of wineService
+        when(mockWineService.getOldestYear()).thenReturn(1999);
+
+        String testMaxYear = "2018";
+        List<String> validYearsNoMin = tableViewService.validateYearRange(null, testMaxYear);
+
+        assertEquals(testMaxYear, validYearsNoMin.get(1));
+    }
+
+    @Test
+    public void testValidateYearRange_NoMinInvalidMax() {
+        //Mock getOldestYear method of wineService
+        when(mockWineService.getOldestYear()).thenReturn(1999);
+
+        String testMaxYear = "2030";
+        Throwable exception = assertThrows(InvalidParameterException.class, () ->
+                tableViewService.validateYearRange("", testMaxYear));
+
+        String exceptionMessage = "Maximum year cannot be greater than the current year: " + currentYear;
+        assertTrue(exception.getMessage().contains(exceptionMessage));
+    }
+
+
+    @Test
+    public void testValidateYearRange_BlankMax() {
         String testMinYear = "2005";
         List<String> validYearsNoMax = tableViewService.validateYearRange(testMinYear, "");
         assertEquals(testMinYear, validYearsNoMax.get(0));
         assertEquals(Integer.toString(LocalDate.now().getYear()), validYearsNoMax.get(1));
     }
 
-    /**
-     * Tests validateYearRange, passing in a range where the given minimum is greater than the current year.
-     * Asserts that an InvalidParameterException is thrown with the correct message.
-     */
+    @Test
+    public void testValidateYearRange_NullMax() {
+        String testMinYear = "2005";
+        List<String> validYearsNoMax = tableViewService.validateYearRange(testMinYear, null);
+        assertEquals(testMinYear, validYearsNoMax.get(0));
+        assertEquals(Integer.toString(LocalDate.now().getYear()), validYearsNoMax.get(1));
+    }
+
+
     @Test
     public void testValidateYearRange_MinAfterNow() {
         String invalidMinYear = Integer.toString(LocalDate.now().getYear()+1);
@@ -306,10 +316,7 @@ public class TableViewServiceTest {
         assertTrue(exception.getMessage().contains(exceptionMessage));
     }
 
-    /**
-     * Tests validateYearRange, passing in a range where the given minimum is greater than the given maximum.
-     * Asserts that an InvalidParameterException is thrown with the correct message.
-     */
+
     @Test
     public void testValidateYearRange_MinAfterMax() {
         String minYear = "2011";
@@ -319,10 +326,6 @@ public class TableViewServiceTest {
         assertTrue(exception.getMessage().contains(exceptionMessage));
     }
 
-    /**
-     * Tests validateYearRange, passing blank strings for minimum and maximum year.
-     * Asserts that the returned list, which normally contains a min and max, is empty.
-     */
     @Test
     public void testValidateYearRange_BothBlank() {
         //Mock getOldestYear method of wineService
@@ -333,10 +336,7 @@ public class TableViewServiceTest {
         assertEquals(0, validYearsBothBlank.size());
     }
 
-    /**
-     * Tests validateVariety with a variety that is in the database.
-     * Asserts that the return string is the variety given.
-     */
+
     @Test
     public void testValidateVariety_Valid() {
         //Mock getVarieties method of wineService
@@ -348,10 +348,7 @@ public class TableViewServiceTest {
         assertEquals(testVariety, returnedResult);
     }
 
-    /**
-     * Tests validateVariety with a variety that is not in the database.
-     * Asserts that an InvalidParameterException is raised with the expected message.
-     */
+
     @Test
     public void testValidateVariety_Invalid() {
         //Mock getVarieties method of wineService
