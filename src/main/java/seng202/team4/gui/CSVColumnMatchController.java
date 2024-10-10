@@ -25,6 +25,8 @@ import java.util.logging.Logger;
 /**
  * Controller class for the popup window which allows users to select the column names from the CSV they wish to import.
  * Used by processCSV() in TableViewController.java.
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 
 public class CSVColumnMatchController {

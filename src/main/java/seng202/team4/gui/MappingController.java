@@ -273,7 +273,7 @@ public class MappingController implements Originator, Initializable {
     /**
      * Restores the state of the MappingController from a given memento.
      * No specific action other than standard initialization required for
-     * restoring this page so implementation omitted .
+     * restoring this page so implementation omitted.
      * @param memento the memento containing the state information
      */
     @Override

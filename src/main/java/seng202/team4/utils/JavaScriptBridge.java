@@ -12,6 +12,8 @@ import seng202.team4.gui.MappingController;
  * to a java mapping controller.
  * <p>
  * Note -  all methods in this class are designed to be called from a javascript program
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class JavaScriptBridge {
     private final MappingController mappingController;

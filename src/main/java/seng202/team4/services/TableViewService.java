@@ -3,6 +3,7 @@ package seng202.team4.services;
 import seng202.team4.exceptions.InvalidParameterException;
 
 import java.time.LocalDate;
+import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -15,6 +16,7 @@ import java.util.Objects;
 public class TableViewService {
     private final LocationService locationService;
     private final WineService wineService;
+    public int currentYear = Year.now().getValue();
 
     /**
      * Constructs a new TableViewService with the specified LocationService. Dependancy injection used
@@ -103,11 +105,9 @@ public class TableViewService {
      */
     public List<String> validatePriceRange(String priceMin, String priceMax) throws InvalidParameterException {
         List<String> validPrices = new ArrayList<>();
-
         if (priceMin != null && !priceMin.isBlank() && priceMax != null && !priceMax.isBlank()) {
             double min = Double.parseDouble(priceMin);
             double max = Double.parseDouble(priceMax);
-
             if (max >= min) {
                 validPrices.add(priceMin);
                 validPrices.add(priceMax);
@@ -139,51 +139,60 @@ public class TableViewService {
      */
     public List<String> validateYearRange(Object yearMin, Object yearMax) throws InvalidParameterException {
         List<String> validYears = new ArrayList<>();
-
-        int currentYear = LocalDate.now().getYear();
-
         String minString = (yearMin != null) ? yearMin.toString() : null;
         String maxString = (yearMax != null) ? yearMax.toString() : null;
-
         if (minString != null && !minString.isBlank() && maxString != null && !maxString.isBlank()) {
             try {
                 int min = Integer.parseInt(minString);
                 int max = Integer.parseInt(maxString);
-
                 if (max < min) {
                     throw new InvalidParameterException("Maximum year should be greater than or equal to the minimum year.");
                 }
-
                 if (min > currentYear || max > currentYear) {
                     throw new InvalidParameterException("Years cannot be greater than the current year: " + currentYear);
                 }
-
                 validYears.add(minString);
                 validYears.add(maxString);
-
+                return validYears;
             } catch (NumberFormatException e) {
                 throw new InvalidParameterException("Year values must be valid integers.");
             }
         } else {
-            if (minString != null && !minString.isBlank()) {
-                int min = Integer.parseInt(minString);
-                if (min > currentYear) {
-                    throw new InvalidParameterException("Minimum year cannot be greater than the current year: " + currentYear);
-                }
-                validYears.add(minString);
-                validYears.add(Integer.toString(currentYear));
-            }
-            if (maxString != null && !maxString.isBlank()) {
-                int minYear = wineService.getOldestYear();
-                int max = Integer.parseInt(maxString);
-                if (max > currentYear) {
-                    throw new InvalidParameterException("Maximum year cannot be greater than the current year: " + currentYear);
-                }
-                validYears.add(String.valueOf(minYear));
-                validYears.add(maxString);
-            }
+            return partialYearRange(minString, maxString);
         }
+    }
 
+    /**
+     * Generates a list of valid years within a specified range, using the provided minimum and maximum year strings.
+     * The method ensures that the given year strings are valid, and handles cases where the provided years are
+     * greater than the current year, or less than the oldest available year.
+     * @param minString the minimum year as a string, may be null or blank
+     * @param maxString the maximum year as a string, may be null or blank
+     * @return the updated list of valid years, including the provided year range
+     * @throws InvalidParameterException if the minimum or maximum year is greater than the current year
+     */
+    private List<String> partialYearRange(String minString, String maxString) throws InvalidParameterException {
+        List<String> validYears = new ArrayList<>();
+        if (minString != null && !minString.isBlank()) {
+            int min = Integer.parseInt(minString);
+            if (min > currentYear) {
+                throw new InvalidParameterException("Minimum year cannot be greater than the current year: " + currentYear);
+            }
+            validYears.add(minString);
+            validYears.add(Integer.toString(currentYear));
+        }
+        if (maxString != null && !maxString.isBlank()) {
+            int minYear = wineService.getOldestYear();
+            int max = Integer.parseInt(maxString);
+            if (max > currentYear) {
+                throw new InvalidParameterException("Maximum year cannot be greater than the current year: " + currentYear);
+            }
+            validYears.add(String.valueOf(minYear));
+            validYears.add(maxString);
+        }
         return validYears;
     }
+
 }
+
+
