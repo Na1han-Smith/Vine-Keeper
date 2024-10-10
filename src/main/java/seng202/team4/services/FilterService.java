@@ -226,53 +226,61 @@ public class FilterService {
      * Country also resets the Region and remaining filters so validation passes.
      */
     public void checkFilters() {
+        //Country Listener
         countryListener = (observable, oldValue, newValue) -> {
             if (newValue == null || newValue.isEmpty()) {
                 filters.getCountryDropdown().setValue("");
-            } else {
+/*                ArrayList<String> databseCountries = locationService.getCountries();
+                ArrayList<String> countries = new ArrayList<>();
+                countries.add("Any Country");
+                countries.addAll(databseCountries);
+                ObservableList<String> countriesList = FXCollections.observableArrayList(countries);
+                FilteredList<String> filteredCountries = new FilteredList<String>(countriesList);
+                filters.getCountryDropdown().getEditor().textProperty().addListener(new InputFilterController(filters.getCountryDropdown(), filteredCountries));
+                filters.getCountryDropdown().setItems(filteredCountries);*/
+           } else {
                 setRegionFilter();
             }
             ((TableViewController) filters).onFilterChange();  // Notify controller to check parameters and execute search if necessary
         };
         filters.getCountryDropdown().getSelectionModel().selectedItemProperty().addListener(countryListener);
 
-        //filters.getCountryDropdown().setOnAction(event -> {setRegionFilter(); filters.executeSearch();});
-
-
+        //Region Listener
         regionListener = (observable, oldValue, newValue) -> {
-            if (newValue != null && !newValue.isEmpty()) {
-                filters.executeSearch();
+            if (newValue == null || newValue.isEmpty()) {
+                filters.getRegionDropdown().setValue("");
             }
+            ((TableViewController) filters).onFilterChange();
         };
         filters.getRegionDropdown().getSelectionModel().selectedItemProperty().addListener(regionListener);
-        //filters.getRegionDropdown().setOnAction(event -> {filters.executeSearch();});
 
-
+        //Variety Listener
         varietyListener = (observable, oldValue, newValue) -> {
-            if (newValue != null && !newValue.isEmpty()) {
-                filters.executeSearch();
+            if (newValue == null || newValue.isEmpty()) {
+                filters.getVarietyDropdown().setValue("");
             }
+            ((TableViewController) filters).onFilterChange();
         };
         filters.getVarietyDropdown().getSelectionModel().selectedItemProperty().addListener(varietyListener);
-        //filters.getVarietyDropdown().setOnAction(event -> {filters.executeSearch();});
 
-
+        //Year Minimum Listener
         yearMinListener = (observable, oldValue, newValue) -> {
-            if (newValue != null && !newValue.isEmpty()) {
-                filters.executeSearch();
+            if (newValue == null || newValue.isEmpty()) {
+                filters.getYearMinDropdown().setValue(""); // Reset to empty
             }
+            ((TableViewController) filters).onFilterChange();  // Centralized change handling
         };
         filters.getYearMinDropdown().getSelectionModel().selectedItemProperty().addListener(yearMinListener);
-        //filters.getYearMinDropdown().setOnAction(event -> {filters.executeSearch();});
 
-
+        //Year Maximum Listener
         yearMaxListener = (observable, oldValue, newValue) -> {
-            if (newValue != null && !newValue.isEmpty()) {
-                filters.executeSearch();
+            if (newValue == null || newValue.isEmpty()) {
+                filters.getYearMaxDropdown().setValue(""); // Reset to empty
             }
+            ((TableViewController) filters).onFilterChange();  // Centralized change handling
         };
         filters.getYearMaxDropdown().getSelectionModel().selectedItemProperty().addListener(yearMaxListener);
-        //filters.getYearMaxDropdown().setOnAction(event -> {filters.executeSearch();});
+
     }
 
     /**
