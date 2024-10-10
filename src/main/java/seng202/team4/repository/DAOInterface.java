@@ -3,6 +3,8 @@ package seng202.team4.repository;
 import java.util.List;
 /**
  * Interface for the Data Access Objects
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public interface DAOInterface<T> {
 

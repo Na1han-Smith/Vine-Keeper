@@ -7,6 +7,8 @@ import java.util.List;
 
 /**
  * Service class for handling DAO for accessing Locations and attributes from the database.
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class LocationService {
     private final LocationDAO locationDAO;
@@ -20,14 +22,30 @@ public class LocationService {
         locationDAO = new LocationDAO();
     }
 
+    /**
+     * Adds a new location to the database.
+     * @param location The location to add.
+     * @return {@code true} if the location was added successfully, {@code false} otherwise.
+     */
     public boolean add(Location location) {
         return locationDAO.add(location);
     }
 
+    /**
+     * Updates an existing location in the database.
+     * @param id The ID of the location to update.
+     * @param location The updated location data.
+     * @return The number of rows affected by the update.
+     */
     public int update(int id, Location location) {
         return locationDAO.update(id, location);
     }
 
+    /**
+     * Retrieves a location by its ID.
+     * @param id The ID of the location to retrieve.
+     * @return The {@link Location} object associated with the specified ID, or {@code null} if not found.
+     */
     public Location getOne(int id) {
         return locationDAO.getOne(id);
     }

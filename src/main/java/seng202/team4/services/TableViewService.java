@@ -4,12 +4,13 @@ import seng202.team4.exceptions.InvalidParameterException;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
 /**
  * Service class for handling validation related to country, region, variety, year and price range.
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class TableViewService {
     private final LocationService locationService;
@@ -18,7 +19,6 @@ public class TableViewService {
     /**
      * Constructs a new TableViewService with the specified LocationService. Dependancy injection used
      * for mocking in tests.
-     *
      * @param locationService the LocationService used for fetching country and region data
      */
     public TableViewService(LocationService locationService, WineService wineService) {
@@ -31,7 +31,6 @@ public class TableViewService {
      * Validates if the given country is a valid country based on the list of countries
      * provided by the LocationService.
      * Used by TableViewController to validate search and filter criteria.
-     *
      * @param country the country to validate
      * @return the valid country as a string
      * @throws InvalidParameterException if the country is invalid
@@ -54,7 +53,6 @@ public class TableViewService {
      * Validates if the given region is a valid region within the specified country based on the
      * list of regions provided by the LocationService.
      * Used by TableViewController to validate search and filter criteria.
-     *
      * @param region the region to validate
      * @param country the country to validate the region within
      * @return the valid region as a string, or null if the region is blank or null
@@ -78,7 +76,6 @@ public class TableViewService {
      * Validates if the given variety is a valid variety based on the list of variety
      * provided by the WineDAO service.
      * Used by TableViewController to validate search and filter criteria.
-     *
      * @param variety the variety to validate
      * @return the valid variety as a string
      * @throws InvalidParameterException if the variety is invalid
@@ -99,7 +96,6 @@ public class TableViewService {
      * where the first is the min price and the second max price. If one of min or max is omitted then retrieves this from database.
      * Throws an InvalidParameterException if the maximum
      * price is less than the minimum price when both are provided.
-     *
      * @param priceMin the minimum price as a string
      * @param priceMax the maximum price as a string
      * @return {@code List<String>} representing valid prices
@@ -136,7 +132,6 @@ public class TableViewService {
      * where the first is the min year and the second max year. If one of min or max is omitted then retrieves this from database.
      * Throws an InvalidParameterException if the maximum
      * year is less than the minimum year when both are provided.
-     *
      * @param yearMin the minimum price as a string
      * @param yearMax the maximum price as a string
      * @return {@code List<String>} representing valid year range

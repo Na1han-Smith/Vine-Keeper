@@ -14,13 +14,19 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.UnaryOperator;
 
+/**
+ * The FilterService class manages filtering logic for a wine search application.
+ * It provides methods to collect, validate, and restore filter parameters based on user input.
+ * The service integrates with various controller classes that implement the Filters interface.
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
+ */
 public class FilterService {
 
     private final Filters filters;  // set to either TableViewController or DataVisualisationController instance
     private final TableViewService tableViewService;
     private final LocationService locationService;
     private final WineService wineService;
-
 
     /**
      * Constructor for FilterService for setting up service instances
@@ -100,6 +106,11 @@ public class FilterService {
         return parameters;
     }
 
+    /**
+     * Restores the filter settings from a given list of parameters.
+     * @param parameters A list of parameters to restore, in the form
+     *                  [searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax].
+     */
     public void restoreFilters(List<String> parameters) {
     if (!Objects.equals(parameters.get(1), "null")){
         filters.getCountryDropdown().setValue(parameters.get(1));
@@ -193,7 +204,6 @@ public class FilterService {
         FilteredList<String> filteredYearMin = new FilteredList<String>(years);
         filters.getYearMinDropdown().getEditor().textProperty().addListener(new InputFilterController(filters.getYearMinDropdown(), filteredYearMin));
         filters.getYearMinDropdown().setItems(filteredYearMin);
-
     }
 
     /**

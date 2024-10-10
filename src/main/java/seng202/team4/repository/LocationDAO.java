@@ -12,6 +12,8 @@ import java.util.Objects;
 /**
  * An implementation of the DAOInterface designed to access and
  * manipulate database information related to a country region pair.
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class LocationDAO implements DAOInterface<Location> {
     private static final Logger log = LogManager.getLogger(LocationDAO.class);
@@ -19,9 +21,8 @@ public class LocationDAO implements DAOInterface<Location> {
 
     /**
      * Returns either all the countries in the Location table or all the regions from a certain country
-     * @param parameters List of strings where the first entry decides whether all the countries are returned or the
-     * regions for a country are returned. If country is what is being asked for then the second
-     * parameter is the country being searched for.
+     * @param parameters A list of strings where the first entry is "Country" for fetching all countries, or the name
+     * of a specific country to retrieve its regions. The second parameter is the country name (if applicable).
      * @return A list of country region pairs
      */
     @Override

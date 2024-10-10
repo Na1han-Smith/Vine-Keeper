@@ -452,7 +452,6 @@ public class AddEntryController {
                 wine.getFavourited());
     }
 
-
     // Reset text fields to empty strings.
     @FXML
     private void wineryClicked() {
