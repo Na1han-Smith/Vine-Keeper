@@ -19,6 +19,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import seng202.team4.utils.History;
 
+import java.time.Year;
 import java.util.*;
 
 public class AddEntryController {
@@ -293,8 +294,8 @@ public class AddEntryController {
             varietyComboBox.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
-        if (vintageComboBox.getValue() == null) {
-            submitResultLabel.setText("Please select a Wine Vintage."); // No wine vintage
+        if (vintageComboBox.getValue() == null || !(vintageComboBox.getValue().matches("^(19|20)\\d{2}$")) || Integer.parseInt(vintageComboBox.getValue().toString()) > Year.now().getValue()) {
+            submitResultLabel.setText("Please select a valid Wine Vintage e.g. YYYY."); // No wine vintage or invalid
             vintageComboBox.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
@@ -308,13 +309,13 @@ public class AddEntryController {
             countryMenuButton.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
-        if (wineNameTextField.getText().isBlank() || wineNameTextField.getText().length() < 3 || wineNameTextField.getText().length() > 150) {
+        if (wineNameTextField.getText().isBlank() || wineNameTextField.getText().length() < 1 || wineNameTextField.getText().length() > 150) {
             // Error in Wine name
             submitResultLabel.setText("Wine name must be between 3 and 150 characters. Special characters are not allowed.");
             wineNameTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
-        if (wineryTextField.getText().isBlank() || wineryTextField.getText().length() < 3 || wineryTextField.getText().length() > 150) {
+        if (wineryTextField.getText().isBlank() || wineryTextField.getText().length() < 1 || wineryTextField.getText().length() > 150) {
             // Error in Winery name
             submitResultLabel.setText("Winery name must be between 3 and 150 characters. Special characters are not allowed.");
             wineryTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour

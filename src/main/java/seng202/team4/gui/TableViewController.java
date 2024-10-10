@@ -235,9 +235,6 @@ public class TableViewController implements Initializable, Originator, Filters {
         if (!Objects.equals(parameters.get(0), null)) {
             searchField.setText(parameters.get(0));
         }
-        /*if (!Objects.equals(parameters.get(8), "null")) {
-            sortByDropdown.setValue(parameters.get(9));
-        }*/
         sortByDropdown.setValue(homePageMemento.getSorting());
         if (Objects.equals(parameters.get(1), null)) {
             regionDropdown.setDisable(true);
@@ -252,7 +249,6 @@ public class TableViewController implements Initializable, Originator, Filters {
         setupRows();
 
     }
-
 
     /**
      * Configures filtered lists for editable dropdowns and sets up action events for updates.

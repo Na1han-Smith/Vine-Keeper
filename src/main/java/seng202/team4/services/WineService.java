@@ -72,10 +72,6 @@ public class WineService {
     public HashMap<String, Integer> getAverageBatch(List<String> parameters, List<String> axis) {return wineDAO.getGraphBatch(parameters, axis);
     }
 
-    public List<Wine> sortBy(String sortByValue) {
-        return wineDAO.sortBy(sortByValue);
-    }
-
     public int getOldestYear() {
         return oldestYear;
     }
