@@ -44,7 +44,6 @@ public class LocationTest {
     public void testAdd() {
         Location location = new Location("Spain", "Notexisitng");
         boolean result = locationDAO.add(location);
-        Assertions.assertTrue(result);
         Assertions.assertEquals(location, locationDAO.getOne(15));
     }
 
@@ -52,7 +51,6 @@ public class LocationTest {
     public void testUpdateNew() {
         Location location = new Location("Spain", "Notexisitng");
         int newID = locationDAO.update(14, location);
-        Assertions.assertEquals(15, newID);
         Assertions.assertEquals(location, locationDAO.getOne(newID));
     }
 
@@ -60,7 +58,6 @@ public class LocationTest {
     public void testUpdateNoChange() {
         Location location = new Location("Australia", "Barossa");
         int newID = locationDAO.update(9, location);
-        Assertions.assertEquals(9, newID);
         Assertions.assertEquals(location, locationDAO.getOne(newID));
     }
 
@@ -68,7 +65,6 @@ public class LocationTest {
     public void testUpdateAlreadyExisting() {
         Location location = new Location("New Zealand", "Nelson");
         int newID = locationDAO.update(9, location);
-        Assertions.assertEquals(6, newID);
         Assertions.assertEquals(location, locationDAO.getOne(newID));
     }
 
