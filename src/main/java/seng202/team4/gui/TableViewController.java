@@ -1,5 +1,6 @@
 package seng202.team4.gui;
 
+import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -13,14 +14,17 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.control.skin.ComboBoxListViewSkin;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.image.Image;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.scene.text.Text;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import seng202.team4.exceptions.InvalidParameterException;
 import seng202.team4.models.Wine;
 import seng202.team4.services.*;
@@ -41,7 +45,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public class TableViewController implements Initializable, Originator, Filters {
-    private static final Log log = LogFactory.getLog(TableViewController.class);
+    private static final Logger log = LogManager.getLogger(TableViewController.class);
     @FXML
     private Button getNextButton;
     @FXML
@@ -93,14 +97,11 @@ public class TableViewController implements Initializable, Originator, Filters {
     @FXML
     private Text currentPageText;
     @FXML
-    private Text finalPageText;
-    @FXML
     private Button startButton;
     @FXML
     private Button endButton;
     private MainPageController mainPageController;
     private WineService wineService;
-    private int batchNumber = 0;
     private boolean isNewSearch = false;
     private TableViewService tableViewService;
     private LocationService locationService;
@@ -112,11 +113,13 @@ public class TableViewController implements Initializable, Originator, Filters {
     private Desktop desktop = Desktop.getDesktop();
     private List<String> headerFields = new ArrayList<>();
     private int totalWinesPages;
-    private int currentPage;
     private double pageSize = 14.0;
     private int startIndex;
     private int endIndex;
-    private List<String> headerFields = new ArrayList<>();
+    private boolean sorted = false;
+    private int searchNumber = 0;
+    private List<String> previousParameters = new ArrayList<>();
+
 
     /**
      * Initializes the controller class. This method is called automatically after the FXML file has been loaded.
@@ -134,9 +137,17 @@ public class TableViewController implements Initializable, Originator, Filters {
         locationService = new LocationService();
         filterService = new FilterService(this);
         wineService = new WineService();
+
+        searchField.setText("");
+        countryDropdown.setValue("");
+        regionDropdown.setValue("");
+        varietyDropdown.setValue("");
+        yearMinDropdown.setValue("");
+        yearMaxDropdown.setValue("");
         regionDropdown.setDisable(true);
         sortByDropdown.setItems(sortByOptions);
         filterService.addPriceFormatters();
+        filterService.addYearFormatters();
         filterService.setFilteredLists();
 
         wines = FXCollections.observableArrayList();
@@ -144,6 +155,10 @@ public class TableViewController implements Initializable, Originator, Filters {
         searchButton.setDefaultButton(true);
         setupColumns();
         filterService.checkFilters();
+
+        preventSpaceAutoComplete(countryDropdown);
+        preventSpaceAutoComplete(regionDropdown);
+        preventSpaceAutoComplete(varietyDropdown);
     }
 
     /**
@@ -152,7 +167,15 @@ public class TableViewController implements Initializable, Originator, Filters {
      */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
-        executeSearch();
+        if (mainPageController.getWines() == null) {
+            executeSearch();
+            mainPageController.setWines(wines);
+        } else {
+            wines = mainPageController.getWines();
+            startIndex = 0;
+            updateFinalPageText();
+            setupRows();
+        }
     }
 
     @Override
@@ -195,10 +218,6 @@ public class TableViewController implements Initializable, Originator, Filters {
         return priceMaxField;
     }
 
-    @Override
-    public void setIsNewSearch(boolean state) {
-        this.isNewSearch = state;
-    }
 
     @Override
     public Label getErrorLabel() {
@@ -210,12 +229,8 @@ public class TableViewController implements Initializable, Originator, Filters {
         errorLabel.setVisible(state);
     }
 
-    @Override
-    public int getBatchNumber() {
-        return batchNumber;
-    }
 
-    public ComboBox getSortByDropdown() {
+    public ComboBox<String> getSortByDropdown() {
         return sortByDropdown;
     }
 
@@ -225,31 +240,52 @@ public class TableViewController implements Initializable, Originator, Filters {
 
     @Override
     public void saveState(){
-        History.addMemento(new HomePageMemento(filterService.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex));
+        try {
+            History.addMemento(new HomePageMemento(filterService.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex, wines));
+        } catch (InvalidParameterException e){
+            log.info("User entered at least 1 invalid parameter " + e.getMessage());
+        }
     }
 
     @Override
     public void restoreState(Memento memento) {
         HomePageMemento homePageMemento = (HomePageMemento) memento;
         List<String> parameters = homePageMemento.getSearchParameters();
-        wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
-        startIndex = homePageMemento.getStartIndex();
-        totalWinesPages = (int) Math.ceil(wines.size()/pageSize);
-        updateFinalPageText(totalWinesPages);
-        setupRows();
-        //checkLastBatch();
-        if (!Objects.equals(parameters.get(1), null)) {
-            searchField.setText(parameters.get(1));
-        }
+        wines = FXCollections.observableArrayList(homePageMemento.getWines());
+
+        filterService.detachFilterListeners();
+
         filterService.restoreFilters(parameters);
-        if (!Objects.equals(parameters.get(9), "null")) {
+        if (!Objects.equals(parameters.get(0), null)) {
+            searchField.setText(parameters.get(0));
+        }
+        if (!Objects.equals(parameters.get(8), "null")) {
             sortByDropdown.setValue(parameters.get(9));
+        }
+        if (Objects.equals(parameters.get(1), null)) {
+            regionDropdown.setDisable(true);
         }
         searchField.requestFocus();
         searchField.positionCaret(searchField.getText().length());
+        startIndex = homePageMemento.getStartIndex();
+
+        updateFinalPageText();
+
+        filterService.checkFilters();
+        setupRows();
+
     }
 
 
+    private void preventSpaceAutoComplete(ComboBox<String> comboBox) {
+        ComboBoxListViewSkin<String> comboBoxListViewSkin = new ComboBoxListViewSkin<>(comboBox);
+        comboBoxListViewSkin.getPopupContent().addEventFilter(KeyEvent.ANY, (event) -> {
+            if (event.getCode() == KeyCode.SPACE) {
+                event.consume();
+            }
+        });
+        comboBox.setSkin(comboBoxListViewSkin);
+    }
     /**
      * Configures filtered lists for editable dropdowns and sets up action events for updates.
      */
@@ -267,8 +303,18 @@ public class TableViewController implements Initializable, Originator, Filters {
             });
             return row;
         });
+
         updateNavigationState();
         updateCurrentPageText();
+
+        if (sorted) {
+            sortBy(sortByDropdown.getValue());
+        }
+/*        if (wines.isEmpty()) {
+            mainTableView.setItems(FXCollections.observableArrayList());
+            return;
+        }*/
+
         List<Wine> sublist = wines.subList(startIndex, endIndex);
         ObservableList<Wine> observableSublist = FXCollections.observableArrayList(sublist);
         mainTableView.setItems(observableSublist);
@@ -417,9 +463,16 @@ public class TableViewController implements Initializable, Originator, Filters {
 
     @FXML
     public void onResetFilters(ActionEvent actionEvent) {
+        filterService.detachFilterListeners();
+
+        sorted = false;
+        sortByDropdown.setValue("None");
         filterService.resetFilters();
-        countryDropdown.setValue(null);
-        regionDropdown.setDisable(true);
+        //countryDropdown.setValue("Any Country");
+        //regionDropdown.setDisable(true);
+        executeSearch();
+
+        filterService.checkFilters();
     }
 
     /**
@@ -437,78 +490,7 @@ public class TableViewController implements Initializable, Originator, Filters {
      * @param actionEvent Event when user changes value of sortByDropdown
      */
     public void onSortBySelected(ActionEvent actionEvent) {
-        String sortByValue = (String) sortByDropdown.getValue();
-
-        switch(sortByValue) {
-            case "None":
-                wines.sort(Comparator.comparing(Wine::getId));
-                break;
-
-            case "Vintage (Low to High)":
-                wines.sort(Comparator.comparing(Wine::getVintage));
-                break;
-
-            case "Vintage (High to Low)":
-                wines.sort(Comparator.comparing(Wine::getVintage, Comparator.reverseOrder()));
-                break;
-
-            case "Price (Low to High)":
-                wines.sort(Comparator.comparing(Wine::getPrice));
-                int i = 0;
-                int firstVal = 0;
-
-
-                while (i < wines.size()) {
-                    if (wines.get(i).getPrice() == 0.0) {
-                        i++;
-                    } else {
-                        firstVal = i;
-                        i += wines.size();
-                    }
-                }
-
-                List<Wine> bad = wines.subList(0, firstVal);
-                List<Wine> good = wines.subList(firstVal, wines.size() - 1);
-
-                ArrayList<Wine> goodList = new ArrayList<>();
-                goodList.addAll(good);
-                goodList.addAll(bad);
-
-                wines = FXCollections.observableArrayList(goodList);
-                break;
-
-            case "Price (High to Low)":
-                wines.sort(Comparator.comparing(Wine::getPrice, Comparator.reverseOrder()));
-                break;
-
-            case "Score (Low to High)":
-                wines.sort(Comparator.comparing(wine -> wine.getScores().stream().max(Integer::compare).orElse(0)));
-                int j = 0;
-                int firstValS = 0;
-
-                while (j < wines.size()) {
-                    if (wines.get(j).getAverageScores() == 0) {
-                        j++;
-                    } else {
-                        firstValS = j;
-                        j += wines.size();
-                    }
-                }
-
-                List<Wine> badS = wines.subList(0, firstValS);
-                List<Wine> goodS = wines.subList(firstValS, wines.size() - 1);
-
-                ArrayList<Wine> goodListS = new ArrayList<>();
-                goodListS.addAll(goodS);
-                goodListS.addAll(badS);
-
-                wines = FXCollections.observableArrayList(goodListS);
-                break;
-
-            case "Score (High to Low)":
-                wines.sort(Comparator.comparing(wine -> wine.getScores().stream().max(Integer::compare).orElse(0), Comparator.reverseOrder()));
-                break;
-        }
+        sorted = true;
         setupRows();
     }
 
@@ -540,27 +522,112 @@ public class TableViewController implements Initializable, Originator, Filters {
     }
 
     public void onEndPressed(ActionEvent actionEvent) {
-        startIndex = (int) (wines.size() - (wines.size() % (pageSize)));
+        if (wines.size() % pageSize == 0) {
+            startIndex = (int) (wines.size() - pageSize);
+        } else {
+            startIndex = (int) (wines.size() - (wines.size() % pageSize));
+        }
         setupRows();
     }
 
+    private void sortBy(String sortByValue) {
+        switch(sortByValue) {
+            case "None":
+                wines.sort(Comparator.comparing(Wine::getId));
+                sorted = false;
+                break;
+
+            case "Vintage (Low to High)":
+                wines.sort(Comparator.comparing(Wine::getVintage));
+                break;
+
+            case "Vintage (High to Low)":
+                wines.sort(Comparator.comparing(Wine::getVintage, Comparator.reverseOrder()));
+                break;
+
+            case "Price (Low to High)":
+                wines.sort(Comparator.comparing(Wine::getPrice));
+                int i = 0;
+                int firstVal = 0;
+
+
+                while (i < wines.size()) {
+                    if (wines.get(i).getPrice() == 0.0) {
+                        i++;
+                    } else {
+                        firstVal = i;
+                        i += wines.size();
+                    }
+                }
+
+                List<Wine> bad = wines.subList(0, firstVal);
+                List<Wine> good = wines.subList(firstVal, wines.size());
+
+                ArrayList<Wine> goodList = new ArrayList<>();
+                goodList.addAll(good);
+                goodList.addAll(bad);
+
+                //wines = FXCollections.observableArrayList(goodList);
+                wines.setAll(goodList);
+                break;
+
+            case "Price (High to Low)":
+                wines.sort(Comparator.comparing(Wine::getPrice, Comparator.reverseOrder()));
+                break;
+
+            case "Score (Low to High)":
+                wines.sort(Comparator.comparing(wine -> wine.getScores().stream().max(Integer::compare).orElse(0)));
+                int j = 0;
+                int firstValS = 0;
+
+                while (j < wines.size()) {
+                    if (wines.get(j).getAverageScores() == 0) {
+                        j++;
+                    } else {
+                        firstValS = j;
+                        j += wines.size();
+                    }
+                }
+
+                List<Wine> badS = wines.subList(0, firstValS);
+                List<Wine> goodS = wines.subList(firstValS, wines.size());
+
+                ArrayList<Wine> goodListS = new ArrayList<>();
+                goodListS.addAll(goodS);
+                goodListS.addAll(badS);
+
+                //wines = FXCollections.observableArrayList(goodListS);
+                wines.setAll(goodListS);
+                break;
+
+            case "Score (High to Low)":
+                wines.sort(Comparator.comparing(wine -> wine.getScores().stream().max(Integer::compare).orElse(0), Comparator.reverseOrder()));
+                break;
+        }
+    }
     private void updateNavigationState() {
-        endIndex = (int) Math.min(startIndex + pageSize, wines.size()-1);
+        endIndex = (int) Math.min(startIndex + pageSize, wines.size());
 
         getPreviousButton.setDisable(startIndex == 0);
         startButton.setDisable(startIndex == 0);
-        getNextButton.setDisable(endIndex == wines.size() -1);
-        endButton.setDisable(endIndex == wines.size() -1);
+        getNextButton.setDisable(endIndex == wines.size());
+        endButton.setDisable(endIndex == wines.size());
     }
 
     private void updateCurrentPageText() {
-        currentPageText.setText(String.valueOf((int) (startIndex / pageSize)+1));
-        currentPageText.setVisible(!currentPageText.getText().equals("1"));
+        currentPageText.setText("Page: " + String.valueOf((int) (startIndex / pageSize)+1));
     }
 
-    private void updateFinalPageText(int pages) {
-        finalPageText.setText(String.valueOf(pages));
+    private void updateFinalPageText() {
+        if (wines.size() == 0) {
+            totalWinesPages = 1;
+        } else
+            totalWinesPages = (int) Math.ceil(wines.size()/pageSize);
+        endButton.setText(String.valueOf(totalWinesPages));
     }
+
+
+
 
     /**
      * Gets the filter/search parameters and then calls getBatch
@@ -570,17 +637,36 @@ public class TableViewController implements Initializable, Originator, Filters {
     public void executeSearch() {
         try {
             List<String> parameters = filterService.collateParameters();
-            wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
-            mainPageController.setWines(wines);
-            startIndex = 0;
+            if (!parameters.equals(previousParameters)) {
+                //wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
+                wines.setAll((wineService.getBatch(parameters)));
+                mainPageController.setCurrentWines(wines);
+                mainPageController.setParameters(parameters);
+                startIndex = 0;
+                updateFinalPageText();
+                setupRows();
+                previousParameters = parameters;
+            }
 
-            totalWinesPages = (int) Math.ceil(wines.size()/pageSize);
-            updateFinalPageText(totalWinesPages);
-            setupRows();
         } catch (InvalidParameterException e) {
-            log.error("Error occurred when searching", e);
+            log.info("User entered at least 1 invalid parameter " + e.getMessage());
         }
     }
+
+    public void onFilterChange() {
+        try {
+            List<String> currentParameters = filterService.collateParameters();
+
+            if (!currentParameters.equals(previousParameters)) {
+                // Only execute a search if there are changes
+                executeSearch();
+            }
+        } catch (InvalidParameterException e) {
+            // Handle validation errors if necessary
+            log.error("Error occurred when searching due to invalid parameters", e);
+        }
+    }
+
 
     /**
      * method called by button 'Visualise', and launches the graph tab

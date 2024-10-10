@@ -2,6 +2,7 @@ package seng202.team4.repository;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.sqlite.SQLiteException;
 
 import java.io.*;
 import java.sql.*;
@@ -116,7 +117,6 @@ public class DatabaseManager {
         try (Connection conn = connect();
              BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(script), 65536)) {
             conn.setAutoCommit(false);
-
             try (Statement statement = conn.createStatement()) {
                 while ((line = bufferedReader.readLine()) != null) {
                     line = line.trim();
@@ -130,19 +130,26 @@ public class DatabaseManager {
                         exeStatement.setLength(0);
 
                         if (statementsExecuted == batchSize) {
-                            statement.executeBatch();
-                            conn.commit();
+                            try {
+                                statement.executeBatch();
+                                conn.commit();
+                            } catch (SQLiteException e) {
+                                log.error("Error executing batch, rolling back", e);
+                                conn.rollback();
+                            }
                             statementsExecuted = 0;
                         }
                     }
                 }
                 if (statementsExecuted > 0) {
-                    statement.executeBatch();
-                    conn.commit();
+                    try {
+                        statement.executeBatch();
+                        conn.commit();
+                    } catch (SQLiteException e) {
+                        log.error("Error executing final batch, rolling back", e);
+                        conn.rollback();
+                    }
                 }
-            } catch (SQLException e) {
-                log.error("Error executing the SQL statement {}", exeStatement, e);
-                conn.rollback();
             }
         } catch (SQLException e) {
             log.error("Error connecting to database when running script", e);

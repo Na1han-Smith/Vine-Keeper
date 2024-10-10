@@ -121,12 +121,14 @@ public class AddEntryController {
                 regionMenuButton.setDisable(false);
                 submitResultLabel.setText("");
                 ObservableList<String> regionsInCountry = FXCollections.observableArrayList(locationService.getRegions(((String) countryMenuButton.getValue()).strip())); // will do region DAO for regions in country from database
+                FXCollections.sort(regionsInCountry);
                 FilteredList<String> filteredRegions = new FilteredList<>(regionsInCountry);
                 regionMenuButton.getEditor().textProperty().addListener(new InputFilterController(regionMenuButton, filteredRegions));
                 regionMenuButton.setItems(filteredRegions);
             } else {
                 regionMenuButton.setDisable(true);
             }
+
         });
 
         // populate vintages dropdown combo box, make it searchable and filtered
@@ -137,6 +139,7 @@ public class AddEntryController {
 
         // populate varieties dropdown combo box, make it searchable and filtered
         ObservableList<String> varieties = FXCollections.observableArrayList(wineService.getVarieties()); // will do variety DAO from database
+        FXCollections.sort(varieties);
         FilteredList<String> filteredVarieties = new FilteredList<>(varieties);
         varietyComboBox.getEditor().textProperty().addListener(new InputFilterController(varietyComboBox, filteredVarieties));
         varietyComboBox.setItems(filteredVarieties);
@@ -179,6 +182,7 @@ public class AddEntryController {
         wineNameTextField.setText(wine.getName());
         countryMenuButton.setValue(wine.getCountry());
         ObservableList<String> regionsInCountry = FXCollections.observableArrayList(locationService.getRegions(((String) countryMenuButton.getValue()).strip())); // will do region DAO for regions in country from database
+        FXCollections.sort(regionsInCountry);
         FilteredList<String> filteredRegions = new FilteredList<>(regionsInCountry);
         regionMenuButton.getEditor().textProperty().addListener(new InputFilterController(regionMenuButton, filteredRegions));
         regionMenuButton.setItems(filteredRegions);
@@ -204,7 +208,7 @@ public class AddEntryController {
         }
         List<Integer> scoresList = wine.getScores();
         for (int i = 0; i < scoresList.size(); i++) {
-            if (scoresList.get(i) != 0) {
+            if (scoresList.get(i) != null) {
                 scores.get(i).setText(String.valueOf(scoresList.get(i)));
                 if (i < 4) {
                     scores.get(i + 1).setDisable(false);
@@ -227,18 +231,18 @@ public class AddEntryController {
      * This method resets the main page and then displays the table view.*
      */
     @FXML
-    private void stopAddEntry() {
+    private void onLogoClicked() {
         Alert backAlert = new Alert(Alert.AlertType.CONFIRMATION);
         backAlert.setContentText("Are you sure you want to go back? Your current progress will be lost.");
         Optional<ButtonType> result = backAlert.showAndWait();
         if (result.get() == ButtonType.OK) {
             mainPageController.resetMainPage();
-            mainPageController.restorePage();
+            mainPageController.setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
         }
     }
 
     /**
-     * Handles the action event to stop the Add Entry process and return to the main table view.
+     * Handles the action event to stop the Add Entry process and return to the last visited page using momento.
      * This method resets the main page and then displays the table view.*
      */
     @FXML
@@ -304,23 +308,21 @@ public class AddEntryController {
             countryMenuButton.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
-        if (AddEntryService.nameError(wineNameTextField.getText())) {
+        if (wineNameTextField.getText().isBlank() || wineNameTextField.getText().length() < 3 || wineNameTextField.getText().length() > 150) {
             // Error in Wine name
-            submitResultLabel.setText("Wine name must be between 3 and 70 characters. Special characters are not allowed.");
+            submitResultLabel.setText("Wine name must be between 3 and 150 characters. Special characters are not allowed.");
             wineNameTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
-        if (AddEntryService.nameError(wineryTextField.getText())) {
+        if (wineryTextField.getText().isBlank() || wineryTextField.getText().length() < 3 || wineryTextField.getText().length() > 150) {
             // Error in Winery name
-            submitResultLabel.setText("Winery name must be between 3 and 70 characters. Special characters are not allowed.");
+            submitResultLabel.setText("Winery name must be between 3 and 150 characters. Special characters are not allowed.");
             wineryTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
             error = true;
         }
         if (!error) {
             if (this.wine != null) {
                 Wine updatedEntry = updateWine();
-                System.out.println(updatedEntry);
-                System.out.println(this.wine);
                 if (!wineService.isDuplicate(updatedEntry) || updatedEntry.equals(this.wine)) {
                     if (wineService.update(this.wineID, updatedEntry) == 0) {
                         log.info("entry successfully updated");

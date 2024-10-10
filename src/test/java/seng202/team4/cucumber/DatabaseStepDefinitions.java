@@ -5,6 +5,8 @@ import seng202.team4.models.Wine;
 import seng202.team4.repository.DatabaseManager;
 import seng202.team4.services.WineService;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertNotNull;
@@ -22,8 +24,10 @@ public class DatabaseStepDefinitions {
     }
     @When("The user opens the table view screen") // AT_1
     public void userOpensTableView() {
-        //[batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
-        List<String> parameters = List.of("0", "null", "null", "null", "null", "null", "null", "null", "null", "null");
+        //[searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
+        //List<String> parameters = List.of("null", "null", "null", "null", "null", "null", "null", "null", "null", "null", "null");
+        //List<String> parameters = List.of(null, null, null, null, null, null, null, null, null, null, null);
+        List<String> parameters = new ArrayList<>(Collections.nCopies(8,null));
         entries = wineService.getBatch(parameters);
     }
     @Then("A batch of wines is shown") // AT_1

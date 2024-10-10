@@ -38,11 +38,11 @@ public class TableViewService {
      */
     public String validateCountry(Object country) throws InvalidParameterException {
         if (country != null && !country.toString().isBlank()) {
-            if (Objects.equals(country.toString(), "Any Country")) {
+            if (Objects.equals(country.toString(), "Any Country") || Objects.equals(country.toString(), "")) {
                 return null;
             }
-            if (locationService.getCountries().contains(country.toString())) {
-                return country.toString();
+            if (locationService.getCountries().contains(country.toString().trim())) {
+                return country.toString().trim();
             } else {
                 throw new InvalidParameterException("Please enter a valid country or select one from the dropdown.");
             }
@@ -65,8 +65,8 @@ public class TableViewService {
             if (Objects.equals(region.toString(), "Any Region")) {
                 return null;
             }
-            if (locationService.getRegions(country).contains(region.toString())) {
-                return region.toString();
+            if (locationService.getRegions(country).contains(region.toString().trim())) {
+                return region.toString().trim();
             } else {
                 throw new InvalidParameterException("Please enter a valid region or select one from the dropdown.");
             }
@@ -85,8 +85,8 @@ public class TableViewService {
      */
     public String validateVariety(Object variety) throws InvalidParameterException {
         if (variety != null && !variety.toString().isBlank()) {
-            if (wineService.getVarieties().contains(variety.toString())) {
-                return variety.toString();
+            if (wineService.getVarieties().contains(variety.toString().trim())) {
+                return variety.toString().trim();
             } else {
                 throw new InvalidParameterException("Please enter a valid variety or select one from the dropdown.");
             }
