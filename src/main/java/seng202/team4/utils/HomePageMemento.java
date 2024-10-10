@@ -6,7 +6,7 @@ import seng202.team4.models.Wine;
 
 import java.util.List;
 /**
- * A concrete implementation of the momento interface that includes further info about the state
+ * A concrete implementation of the memento interface that includes further info about the state
  * of the page, the parameters used for the last search before the page was changed.
  *
  * @author amc525, bir17, for21, hgr82, nsm96, the82

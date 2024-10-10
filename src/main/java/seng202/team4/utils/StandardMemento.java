@@ -1,7 +1,7 @@
 package seng202.team4.utils;
 /**
- * A concrete implementation of the momento interface that includes further that only requires the methods
- * defined in the Momento interface.
+ * A concrete implementation of the memento interface that includes further that only requires the methods
+ * defined in the Memento interface.
  * @param <T> the type of the entity that this DAO will manage
  *
  * @author amc525, bir17, for21, hgr82, nsm96, the82

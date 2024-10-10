@@ -375,7 +375,7 @@ public class DataVisualisationController implements Initializable, Originator, F
     @Override
     public void saveState() {
         try {
-            History.addMemento(new GraphingMomento(filterService.collateParameters(), "/fxml/data_visulisation.fxml", DataVisualisationController.class));
+            History.addMemento(new GraphingMemento(filterService.collateParameters(), "/fxml/data_visulisation.fxml", DataVisualisationController.class));
 
         } catch (InvalidParameterException e){
             log.info("User entered at least 1 invalid parameter " + e.getMessage());
@@ -400,7 +400,7 @@ public class DataVisualisationController implements Initializable, Originator, F
     @Override
     public void restoreState(Memento memento) {
         wines = mainPageController.getWines();
-        GraphingMomento graphingMemento = (GraphingMomento) memento;
+        GraphingMemento graphingMemento = (GraphingMemento) memento;
         List<String> parameters = graphingMemento.getSearchParameters();
         filterService.restoreFilters(parameters);
     }

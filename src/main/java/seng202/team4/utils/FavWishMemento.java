@@ -7,25 +7,25 @@ import seng202.team4.gui.FavsWishController;
  *
  * @author amc525, bir17, for21, hgr82, nsm96, the82
  * */
-public class FavWishMomento implements Memento{
+public class FavWishMemento implements Memento{
     private final String fxmlPath;
     private final Class<FavsWishController> controller;
     private final boolean isFavourites;
 
     /**
-     * Constructs a FavWishMomento object with the specified parameters.
+     * Constructs a FavWishMemento object with the specified parameters.
      * @param isFavourites A boolean indicating if the state is for favorites.
      * @param fxmlPath The path to the associated FXML file.
      * @param controller The class of the associated controller.
      */
-    public FavWishMomento(boolean isFavourites, String fxmlPath, Class<FavsWishController> controller) {
+    public FavWishMemento(boolean isFavourites, String fxmlPath, Class<FavsWishController> controller) {
         this.fxmlPath = fxmlPath;
         this.controller = controller;
         this.isFavourites = isFavourites;
     }
 
     /**
-     * Retrieves the FXML path associated with this momento.
+     * Retrieves the FXML path associated with this memento.
      * @return The path as a {@link String}.
      */
     @Override
@@ -34,7 +34,7 @@ public class FavWishMomento implements Memento{
     }
 
     /**
-     * Retrieves the controller class associated with this momento.
+     * Retrieves the controller class associated with this memento.
      * @return The {@link Class} of the FavsWishController.
      */
     @Override

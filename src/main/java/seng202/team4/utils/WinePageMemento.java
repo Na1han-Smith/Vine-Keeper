@@ -3,7 +3,7 @@ package seng202.team4.utils;
 import seng202.team4.gui.IndividualWineController;
 import seng202.team4.models.Wine;
 /**
- * A concrete implementation of the momento interface that includes further info about the state
+ * A concrete implementation of the memento interface that includes further info about the state
  * of the page, the wine object whose information was displayed on the page at that time.
  *
  * @author amc525, bir17, for21, hgr82, nsm96, the82
