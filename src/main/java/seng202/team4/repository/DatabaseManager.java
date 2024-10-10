@@ -9,6 +9,8 @@ import java.sql.*;
 
 /**
  * Singleton class that manages database connections and operations.
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class DatabaseManager {
     private final String url;
@@ -17,7 +19,6 @@ public class DatabaseManager {
 
     /**
      * Private constructor to initialize the database connection.
-     *
      * @param testing a boolean indicating if the database is for testing purposes.
      */
     private DatabaseManager(boolean testing) {
@@ -46,7 +47,6 @@ public class DatabaseManager {
 
     /**
      * Gets the singleton instance of the DatabaseManager.
-     *
      * @param testing a boolean indicating if the database is for testing purposes.
      * @return the singleton instance of the DatabaseManager.
      */
@@ -59,7 +59,6 @@ public class DatabaseManager {
 
     /**
      * Checks if the database file exists.
-     *
      * @param url the URL of the database.
      * @return true if the database file exists, false otherwise.
      */
@@ -70,7 +69,7 @@ public class DatabaseManager {
 
     /**
      * Establishes a connection to the database.
-     *
+     * @throws SQLException if exception
      * @return a Connection object if successful, null otherwise.
      */
         public Connection connect() throws SQLException {
@@ -106,7 +105,6 @@ public class DatabaseManager {
 
     /**
      * Executes SQL statements read from an input stream.
-     *
      * @param script an InputStream containing SQL script to be executed.
      */
     public void executeSQL(InputStream script) {

@@ -9,13 +9,14 @@ import java.util.regex.Pattern;
 /**
  * A service class that provides validation methods for user input fields.
  * All of these methods return true if there is an error
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class AddEntryService {
 
     /**
      * Validates if the given country is a valid country based on the list of countries
      * provided by the LocationService.
-     *
      * @param country the country to validate
      * @return the valid country as a string
      * @throws InvalidParameterException if the country is invalid
@@ -29,7 +30,6 @@ public class AddEntryService {
     }
     /**
      * Checks if there is an error in the price field input.
-     *
      * @param field The input string from the price field.
      * @return {@code true} if the field does not match the pattern for decimal or whole numbers; {@code false} otherwise.
      */
@@ -43,7 +43,6 @@ public class AddEntryService {
 
     /**
      * Checks if there is an error in the score field input.
-     *
      * @param field The input string from the score field.
      * @return {@code true} if the field is not a number, is out of the 0-100 range,
      *         or contains invalid characters; {@code false} otherwise.

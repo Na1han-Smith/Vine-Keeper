@@ -15,6 +15,8 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.text.Text;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import kotlin.collections.UCollectionsKt;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -26,11 +28,16 @@ import seng202.team4.utils.History;
 import seng202.team4.utils.HomePageMemento;
 import seng202.team4.utils.Memento;
 import seng202.team4.utils.Originator;
-
 import java.net.URL;
 import java.util.*;
 import java.util.function.UnaryOperator;
 
+/**
+ * Controller for the table view of wines in the VineKeeper application.
+ * This class manages the display, filtering, and navigation of wine data in a tabular format.
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
+ */
 public class TableViewController implements Initializable, Originator, Filters {
     private static final Logger log = LogManager.getLogger(TableViewController.class);
     @FXML
@@ -107,12 +114,10 @@ public class TableViewController implements Initializable, Originator, Filters {
 
 
     /**
-     * Initializes the controller class. This method is called automatically after the FXML file has been loaded.
-     * It sets up the services required for the table view, initializes the UI components, and configures the state of
-     * various controls. This includes disabling the "Get Previous" button and region dropdown, setting up the sort
-     * options, applying price formatters, and populating the wine list with the initial batch of wines based on
-     * the collated parameters. Additionally, it marks the search button as the default button and configures the rows
-     * and columns of the table view.
+     * Initialises the controller class. This method is called automatically after the FXML file has been loaded.
+     * It sets up the services required for the table view, initialises the UI components, and configures the state of
+     * various controls. This includes disabling the "Get Previous" button and region dropdown, and populating the wine
+     * list with the initial batch of wines based on the collated parameters.
      * @param url The URL location of the FXML file that was loaded.
      * @param resourceBundle The resource bundle used to localize the FXML file.
      */
@@ -203,7 +208,6 @@ public class TableViewController implements Initializable, Originator, Filters {
         return priceMaxField;
     }
 
-
     @Override
     public Label getErrorLabel() {
         return errorLabel;
@@ -223,6 +227,9 @@ public class TableViewController implements Initializable, Originator, Filters {
         return searchField;
     }
 
+     /**
+     * Saves the current state of the filters and search parameters to history.
+     */
     @Override
     public void saveState(){
         try {
@@ -232,6 +239,10 @@ public class TableViewController implements Initializable, Originator, Filters {
         }
     }
 
+    /**
+     * Restores the state of the filters and search parameters from a given Memento object.
+     * @param memento The memento containing the saved state.
+     */
     @Override
     public void restoreState(Memento memento) {
         HomePageMemento homePageMemento = (HomePageMemento) memento;
@@ -261,7 +272,12 @@ public class TableViewController implements Initializable, Originator, Filters {
 
     }
 
-
+    /**
+     * Prevents the ComboBox from auto-completing when the space key is pressed.
+     * This method applies a custom skin to the ComboBox, which filters out the space key event
+     * to avoid triggering auto-complete when the user presses the space key.
+     * @param comboBox the ComboBox to apply the space key prevention behavior to.
+     */
     private void preventSpaceAutoComplete(ComboBox<String> comboBox) {
         ComboBoxListViewSkin<String> comboBoxListViewSkin = new ComboBoxListViewSkin<>(comboBox);
         comboBoxListViewSkin.getPopupContent().addEventFilter(KeyEvent.ANY, (event) -> {
@@ -271,6 +287,7 @@ public class TableViewController implements Initializable, Originator, Filters {
         });
         comboBox.setSkin(comboBoxListViewSkin);
     }
+
     /**
      * Configures filtered lists for editable dropdowns and sets up action events for updates.
      */
@@ -306,7 +323,7 @@ public class TableViewController implements Initializable, Originator, Filters {
     }
 
     /**
-     * Sets up columns with the values which they will be getting
+     * Sets up the columns for the table view with appropriate value factories.
      */
     private void setupColumns() {
         NameCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("name"));
@@ -369,6 +386,10 @@ public class TableViewController implements Initializable, Originator, Filters {
         // Not implemented for deliverable 2.
     }
 
+    /**
+     * Resets the filters to their default values and refreshes the table view.
+     * @param actionEvent The action event triggered by the reset filters button.
+     */
     @FXML
     public void onResetFilters(ActionEvent actionEvent) {
         filterService.detachFilterListeners();
@@ -402,6 +423,10 @@ public class TableViewController implements Initializable, Originator, Filters {
         setupRows();
     }
 
+    /**
+     * Navigates to the start of the wine list.
+     * @param actionEvent The action event triggered by the user pressing the "Start" button.
+     */
     public void onStartPressed(ActionEvent actionEvent) {
         startIndex = 0;
         setupRows();
@@ -429,6 +454,10 @@ public class TableViewController implements Initializable, Originator, Filters {
         setupRows();
     }
 
+    /**
+     * Navigates to the end of the wine list.
+     * @param actionEvent The action event triggered by the user pressing the "End" button.
+     */
     public void onEndPressed(ActionEvent actionEvent) {
         if (wines.size() % pageSize == 0) {
             startIndex = (int) (wines.size() - pageSize);
@@ -438,6 +467,10 @@ public class TableViewController implements Initializable, Originator, Filters {
         setupRows();
     }
 
+    /**
+     * Sorts the wine list based on the selected sorting criteria.
+     * @param sortByValue The selected sorting criteria.
+     */
     private void sortBy(String sortByValue) {
         switch(sortByValue) {
             case "None":
@@ -513,6 +546,10 @@ public class TableViewController implements Initializable, Originator, Filters {
                 break;
         }
     }
+
+    /**
+     * Updates the navigation state of the table view based on the current index.
+     */
     private void updateNavigationState() {
         endIndex = (int) Math.min(startIndex + pageSize, wines.size());
 
@@ -522,19 +559,23 @@ public class TableViewController implements Initializable, Originator, Filters {
         endButton.setDisable(endIndex == wines.size());
     }
 
+    /**
+     * Updates the current page text displayed in the UI.
+     */
     private void updateCurrentPageText() {
         currentPageText.setText("Page: " + String.valueOf((int) (startIndex / pageSize)+1));
     }
 
+    /**
+     * Updates the final page text based on the total number of pages.
+     */
     private void updateFinalPageText() {
         if (wines.size() == 0) {
             totalWinesPages = 1;
         } else
-            totalWinesPages = (int) Math.ceil(wines.size()/pageSize);
+            totalWinesPages = (int) Math.ceil(wines.size() / pageSize);
         endButton.setText(String.valueOf(totalWinesPages));
     }
-
-
 
 
     /**
@@ -561,6 +602,12 @@ public class TableViewController implements Initializable, Originator, Filters {
         }
     }
 
+    /**
+     * Method to handle changes in the filter selection.
+     * It checks if the filter parameters have changed from the previous state, and if so,
+     * it triggers a search based on the new parameters.
+     * @throws InvalidParameterException if any filter parameters are invalid.
+     */
     public void onFilterChange() {
         try {
             List<String> currentParameters = filterService.collateParameters();
@@ -577,7 +624,7 @@ public class TableViewController implements Initializable, Originator, Filters {
 
 
     /**
-     * method called by button 'Visualise', and launches the graph tab
+     * Called by button 'Visualise', launches the graph tab
      */
     @FXML
     public void graphResults(ActionEvent actionEvent) {

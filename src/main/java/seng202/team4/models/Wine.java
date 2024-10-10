@@ -2,6 +2,13 @@ package seng202.team4.models;
 
 import java.util.List;
 
+/**
+ * The {@code Wine} class represents a wine object containing various attributes such as name, variety,
+ * vintage, price, country, region, winery, and more. It is used to store and manage wine-related data
+ * for database manipulation and display in a GUI table.
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
+ */
 public class Wine {
     private String name;
     private String variety;
@@ -138,14 +145,17 @@ public class Wine {
         return scores;
     }
 
+    /**
+     * Calculates and returns the average score of the wine.
+     * @return the average score or 0 if no scores are present.
+     */
     public Integer getAverageScores() {
-        if (scores.size() != 0) {
+        if (!scores.isEmpty()) {
             int sum = 0;
             for (int score : scores) {
                 sum += score;
             }
-            return sum = sum / scores.size();
-
+            return sum / scores.size();
         } else {
             return 0;
         }
@@ -189,8 +199,7 @@ public class Wine {
 
     /**
      * Returns a string representation of Wine object.
-     * Includes all essential information (e.g. name, variety, winery).
-     * Does not include whether the entry is wishlisted or favourited.
+     * Includes only all essential information (e.g. name, variety, winery).
      * @return string representation of Wine object
      */
     @Override
@@ -211,12 +220,10 @@ public class Wine {
     }
 
     /**
-     * Compares this Wine object with another object for equality.
-     * This method checks whether the provided object is an instance of Wine and, if so, compares the
-     * Wine objects based on their name, variety, vintage, winery, and
-     * country attributes. Two Wine objects are considered equal if all these attributes are the same.
-     * @param o the object to be compared for equality with this Wine object
-     * @return true if the specified object is equal to this Wine object; false otherwise
+     * Compares this wine object with another object for equality.
+     * The objects are considered equal if they have the same name, variety, vintage, winery, and country.
+     * @param o the object to be compared for equality with this wine.
+     * @return true if the objects are equal, false otherwise.
      */
     @Override
     public boolean equals(Object o) {

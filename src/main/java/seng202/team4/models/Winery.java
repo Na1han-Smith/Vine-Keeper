@@ -4,6 +4,8 @@ import java.util.Objects;
 
 /**
  * Model to contain information about a winery
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class Winery {
     private String name;
