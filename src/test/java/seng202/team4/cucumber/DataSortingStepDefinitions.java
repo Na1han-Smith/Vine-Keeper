@@ -7,8 +7,12 @@ import seng202.team4.models.Wine;
 import seng202.team4.repository.DatabaseManager;
 import seng202.team4.services.WineService;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
 public class DataSortingStepDefinitions {
@@ -20,27 +24,26 @@ public class DataSortingStepDefinitions {
     public void userIsSortingData() {
         databaseManager.resetDB();
         databaseManager.populateDB("/sql/populateTests.sql");
+        List<String> parameters = new ArrayList<>(Collections.nCopies(8,null));
+        entries = wineService.getBatch(parameters);
     }
-    @When("The user sorts by from no previous sorting") // AT_5
+    @When("The user sorts by Vintage (Low to High) from no previous sorting") // AT_5
     public void userChoosesFirstSorting() {
-        //[batchNo, searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
-        List<String> parameters = List.of("null", "null", "null", "null", "null", "null", "null", "null", "Variety");
-        entries = wineService.getBatch(parameters);
+        String sortBy = "Vintage (Low to High)";
+        entries.sort(Comparator.comparing(Wine::getVintage));
     }
-    @Then("The batch is sorted") // AT_5
-    public void batchGivenWithFirstSorting() {
-        assertNotNull(entries);
+    @Then("The list is sorted") // AT_5
+    public void listWithFirstSorting() {
+        assertEquals(entries.get(0), wineService.getOne(0));
+        assertEquals(entries.getLast(), wineService.getOne(16));
     }
-    @When("The user sorts by after having already sorted") // AT_6
+    @When("The user sorts by Vintage (High to Low) after having already been sorted") // AT_6
     public void userChoosesAnotherSortBy() {
-        //[searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
-        List<String> parameters = List.of("null", "null", "null", "null", "null", "null", "null", "null", "Variety");
-        entries = wineService.getBatch(parameters);
-        List<String> parameters2 = List.of("null", "null", "null", "null", "null", "null", "null", "null", "Countries");
-        entries = wineService.getBatch(parameters2);
+        entries.sort(Comparator.comparing(Wine::getVintage, Comparator.reverseOrder()));
     }
-    @Then("The batch is resorted") // AT_6
-    public void batchGivenResorted() {
-        assertNotNull(entries);
+    @Then("The list is resorted") // AT_6
+    public void listSecondSorting() {
+        assertEquals(entries.get(0), wineService.getOne(16));
+        assertEquals(entries.getLast(), wineService.getOne(2));
     }
 }
