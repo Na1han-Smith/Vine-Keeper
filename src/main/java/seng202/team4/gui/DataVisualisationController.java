@@ -92,7 +92,7 @@ public class DataVisualisationController implements Initializable, Originator, F
     // Data fields for wine storage and filtering services
     private MainPageController mainPageController;
     private WineService wineService;
-    private FilterService filterService;
+    private FilterController filterController;
     private ObservableList<Wine> wines;
     private ObservableList<String> numericOptions;
     private ObservableList<String> categoryOptions;
@@ -109,12 +109,12 @@ public class DataVisualisationController implements Initializable, Originator, F
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        filterService = new FilterService(this);
+        filterController = new FilterController(this);
         wineService = new WineService();
-        filterService.addPriceFormatters();
-        filterService.addYearFormatters();
-        filterService.setFilteredLists();
-        filterService.checkFilters();
+        filterController.addPriceFormatters();
+        filterController.addYearFormatters();
+        filterController.setFilteredLists();
+        filterController.checkFilters();
         distributionData = new HashMap<>();
         wineCategories = new HashMap<>();
         previousButton.setDisable(true);
@@ -132,7 +132,7 @@ public class DataVisualisationController implements Initializable, Originator, F
         this.mainPageController = mainPageController;
         wines = mainPageController.getCurrentWinesWines();
         List<String> parameters = mainPageController.getParameters();
-        filterService.restoreFilters(parameters);
+        filterController.restoreFilters(parameters);
     }
 
     /**
@@ -201,7 +201,7 @@ public class DataVisualisationController implements Initializable, Originator, F
      */
     @Override
     public void executeSearch() {
-        List<String> parameters = filterService.collateParameters();
+        List<String> parameters = filterController.collateParameters();
         if (!parameters.equals(previousParameters)) {
             alterCategoryOptions();
             executeGraphs();
@@ -230,7 +230,7 @@ public class DataVisualisationController implements Initializable, Originator, F
      */
     public void executeBatch() {
         try {
-            List<String> parameters = filterService.collateParameters();
+            List<String> parameters = filterController.collateParameters();
             wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
             getWineCategories();
         } catch (InvalidParameterException e) {
@@ -246,7 +246,7 @@ public class DataVisualisationController implements Initializable, Originator, F
         String axisY = numericSelector.getValue();
         List<String> axisFields = Arrays.asList(axisX, axisY);
         try {
-            List<String> parameters = filterService.collateParameters();
+            List<String> parameters = filterController.collateParameters();
             distributionData = wineService.getAverageBatch(parameters, axisFields);
         } catch (InvalidParameterException e) {
             log.error("Error occurred when searching", e);
@@ -557,7 +557,7 @@ public class DataVisualisationController implements Initializable, Originator, F
     @Override
     public void saveState() {
         try {
-            History.addMemento(new GraphingMemento(filterService.collateParameters(), "/fxml/data_visualisation.fxml", DataVisualisationController.class));
+            History.addMemento(new GraphingMemento(filterController.collateParameters(), "/fxml/data_visualisation.fxml", DataVisualisationController.class));
 
         } catch (InvalidParameterException e){
             log.info("User entered at least 1 invalid parameter " + e.getMessage());
@@ -571,10 +571,10 @@ public class DataVisualisationController implements Initializable, Originator, F
     public void onResetFilters() {
         scatterChart.getData().clear();
         barChart.getData().clear();
-        filterService.detachFilterListeners();
-        filterService.resetFilters();
+        filterController.detachFilterListeners();
+        filterController.resetFilters();
         executeSearch();
-        filterService.checkFilters();
+        filterController.checkFilters();
     }
 
     /**
@@ -585,12 +585,12 @@ public class DataVisualisationController implements Initializable, Originator, F
     public void restoreState(Memento memento) {
         GraphingMemento graphingMemento = (GraphingMemento) memento;
         List<String> parameters = graphingMemento.getSearchParameters();
-        filterService.detachFilterListeners();
-        filterService.restoreFilters(parameters);
+        filterController.detachFilterListeners();
+        filterController.restoreFilters(parameters);
         if (Objects.equals(parameters.get(1), null)) {
             regionDropdown.setDisable(true);
         }
-        filterService.checkFilters();
+        filterController.checkFilters();
     }
 
     @Override

@@ -1,4 +1,4 @@
-package seng202.team4.services;
+package seng202.team4.gui;
 
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
@@ -8,9 +8,10 @@ import javafx.scene.control.TextFormatter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import seng202.team4.exceptions.InvalidParameterException;
-import seng202.team4.gui.InputFilterController;
-import seng202.team4.gui.TableViewController;
-import seng202.team4.repository.DatabaseManager;
+import seng202.team4.services.Filters;
+import seng202.team4.services.LocationService;
+import seng202.team4.services.TableViewService;
+import seng202.team4.services.WineService;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -19,19 +20,19 @@ import java.util.Objects;
 import java.util.function.UnaryOperator;
 
 /**
- * The FilterService class manages filtering logic for a wine search application.
+ * The FilterController class manages filtering logic for a wine search application.
  * It provides methods to collect, validate, and restore filter parameters based on user input.
  * The service integrates with various controller classes that implement the Filters interface.
  *
  * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
-public class FilterService {
+public class FilterController {
 
     private final Filters filters;  // set to either TableViewController or DataVisualisationController instance
     private final TableViewService tableViewService;
     private final LocationService locationService;
     private final WineService wineService;
-    private static final Logger log = LogManager.getLogger(FilterService.class);
+    private static final Logger log = LogManager.getLogger(FilterController.class);
     private ChangeListener<String> countryListener;
     private ChangeListener<Boolean> countryFocusListener;
     private ChangeListener<String> regionListener;
@@ -44,10 +45,10 @@ public class FilterService {
     private ChangeListener<Boolean> yearMaxFocusListener;
 
     /**
-     * Constructor for FilterService for setting up service instances
-     * @param controller The controller that uses FilterService, which must implement the Filters
+     * Constructor for FilterController for setting up service instances
+     * @param controller The controller that uses FilterController, which must implement the Filters
      */
-    public FilterService(Filters controller) {
+    public FilterController(Filters controller) {
         this.filters = controller;
         tableViewService = new TableViewService(new LocationService(), new WineService());
         locationService = new LocationService();

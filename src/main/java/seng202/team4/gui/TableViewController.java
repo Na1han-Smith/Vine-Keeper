@@ -108,7 +108,7 @@ public class TableViewController implements Initializable, Originator, Filters {
     private boolean isNewSearch = false;
     private TableViewService tableViewService;
     private LocationService locationService;
-    private FilterService filterService;
+    private FilterController filterController;
     private final ObservableList<String> sortByOptions =
             FXCollections.observableArrayList("None", "Vintage (Low to High)","Vintage (High to Low)",
                     "Price (Low to High)", "Price (High to Low)", "Score (Low to High)", "Score (High to Low)");
@@ -136,7 +136,7 @@ public class TableViewController implements Initializable, Originator, Filters {
     public void initialize(URL url, ResourceBundle resourceBundle) {
         tableViewService = new TableViewService(new LocationService(), new WineService());
         locationService = new LocationService();
-        filterService = new FilterService(this);
+        filterController = new FilterController(this);
         wineService = new WineService();
 
         searchField.setText("");
@@ -147,15 +147,15 @@ public class TableViewController implements Initializable, Originator, Filters {
         yearMaxDropdown.setValue("");
         regionDropdown.setDisable(true);
         sortByDropdown.setItems(sortByOptions);
-        filterService.addPriceFormatters();
-        filterService.addYearFormatters();
-        filterService.setFilteredLists();
+        filterController.addPriceFormatters();
+        filterController.addYearFormatters();
+        filterController.setFilteredLists();
 
         wines = FXCollections.observableArrayList();
 
         searchButton.setDefaultButton(true);
         setupColumns();
-        filterService.checkFilters();
+        filterController.checkFilters();
 
         preventSpaceAutoComplete(countryDropdown);
         preventSpaceAutoComplete(regionDropdown);
@@ -250,7 +250,7 @@ public class TableViewController implements Initializable, Originator, Filters {
     @Override
     public void saveState(){
         try {
-            History.addMemento(new HomePageMemento(filterService.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex, wines, sortByDropdown.getValue()));
+            History.addMemento(new HomePageMemento(filterController.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex, wines, sortByDropdown.getValue()));
         } catch (InvalidParameterException e){
             log.info("User entered at least 1 invalid parameter " + e.getMessage());
         }
@@ -266,9 +266,9 @@ public class TableViewController implements Initializable, Originator, Filters {
         List<String> parameters = homePageMemento.getSearchParameters();
         wines = FXCollections.observableArrayList(homePageMemento.getWines());
 
-        filterService.detachFilterListeners();
+        filterController.detachFilterListeners();
 
-        filterService.restoreFilters(parameters);
+        filterController.restoreFilters(parameters);
         if (!Objects.equals(parameters.get(0), null)) {
             searchField.setText(parameters.get(0));
         }
@@ -282,7 +282,7 @@ public class TableViewController implements Initializable, Originator, Filters {
 
         updateFinalPageText();
 
-        filterService.checkFilters();
+        filterController.checkFilters();
         setupRows();
 
     }
@@ -463,15 +463,15 @@ public class TableViewController implements Initializable, Originator, Filters {
      */
     @FXML
     public void onResetFilters(ActionEvent actionEvent) {
-        filterService.detachFilterListeners();
+        filterController.detachFilterListeners();
 
         sorted = false;
         sortByDropdown.setValue("None");
-        filterService.resetFilters();
+        filterController.resetFilters();
 
         executeSearch();
 
-        filterService.checkFilters();
+        filterController.checkFilters();
     }
 
     /**
@@ -655,7 +655,7 @@ public class TableViewController implements Initializable, Originator, Filters {
     @Override
     public void executeSearch() {
         try {
-            List<String> parameters = filterService.collateParameters();
+            List<String> parameters = filterController.collateParameters();
             if (!parameters.equals(previousParameters)) {
                 //wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
                 wines.setAll((wineService.getBatch(parameters)));
