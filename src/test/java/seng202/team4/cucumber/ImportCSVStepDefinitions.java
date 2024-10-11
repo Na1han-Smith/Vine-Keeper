@@ -6,6 +6,7 @@ import io.cucumber.java.en.When;
 import seng202.team4.gui.CSVColumnMatchController;
 import seng202.team4.models.Wine;
 import seng202.team4.repository.DatabaseManager;
+import seng202.team4.services.CSVImportService;
 import seng202.team4.services.WineService;
 
 import java.io.BufferedReader;
@@ -39,6 +40,10 @@ public class ImportCSVStepDefinitions {
 
         this.file = new File(resource.getFile());
 
+        WineService wineService = new WineService();
+        CSVImportService csvImportService = new CSVImportService(wineService);
+        csvColumnMatchController.setCsvImportService(csvImportService);
+
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             String headerLine = reader.readLine();
 
@@ -67,8 +72,7 @@ public class ImportCSVStepDefinitions {
 
     @When("User confirms the selection")
     public void userConfirmsTheSelection() {
-        csvColumnMatchController.setColNumPerDBAttribute(colNumPerDBAttribute);
-        csvColumnMatchController.addToDatabase();
+        csvColumnMatchController.getCsvImportService().addToDatabase(colNumPerDBAttribute, file);
 
         Wine expectedFirstWine = new Wine(50, "Plume Pinot Noir", "Red", 2017, 0, "New Zealand", "Marlborough", "Lake Chalice", "No description", new ArrayList<>(), List.of(86), new ArrayList<>(), "", 0, 0);
         hasFirstRowImported = expectedFirstWine.equals(wineService.getOne(50));
