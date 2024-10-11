@@ -4,6 +4,8 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 
+import java.util.List;
+
 /**
  * An interface defining the methods for managing filters, provides methods to interact with UI components
  * that allow users to specify search criteria.
@@ -24,4 +26,5 @@ public interface Filters {
     void executeSearch();
     void setRegionDisabled(boolean state);
     void setErrorLabelVisibility(boolean state);
+    List<String> getPreviousParameters();
 }
