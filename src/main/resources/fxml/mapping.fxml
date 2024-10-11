@@ -59,7 +59,7 @@
          </Button>
          <Label fx:id="submitWineryErrorLabel" layoutX="13.0" layoutY="192.0" prefHeight="22.0" prefWidth="313.0" text="error adding wine to map" visible="false" wrapText="true">
             <font>
-               <Font size="15.0" />
+               <Font size="14.0" />
             </font></Label>
          <Button fx:id="deleteWineryButton" layoutX="13.0" layoutY="145.0" mnemonicParsing="false" onAction="#onDeleteWineryPressed" prefHeight="35.0" prefWidth="142.0" text="Delete Winery" visible="false">
             <font>

@@ -162,6 +162,7 @@ public class MappingController implements Originator, Initializable {
      * Displays wineries on the map.
      */
     private void displayWineries(){
+        javaScriptConnector.call("toggleMarkerMode", true);
         javaScriptConnector.call("removeHeatMapLayer");
         for (Winery winery : wineries){
             javaScriptConnector.call("addWineryMarker", winery.getName(), winery.getLatitude(), winery.getLongitude());
@@ -171,8 +172,13 @@ public class MappingController implements Originator, Initializable {
      * Displays the heatmap on the map.
      */
     private void displayHeatMap(){
+        javaScriptConnector.call("toggleMarkerMode", false);
         javaScriptConnector.call("removeAllMarkers");
         javaScriptConnector.call("addHeatMapLayer");
+        wineryNameTextField.setEditable(false);
+        wineryNameTextField.setText("");
+        latitudeLabel.setText("click on map to get a latitude");
+        longitudeLabel.setText("click on map to get a longitude");
         for (HeatMapMarker currentMarker : heatMapData) {
             javaScriptConnector.call("addHeatMapMarker", currentMarker.getLatitude(), currentMarker.getLongitude(), currentMarker.getIntensity());
         }
@@ -192,7 +198,6 @@ public class MappingController implements Originator, Initializable {
                 submitWineryErrorLabel.setVisible(false);
                 wineryService.add(new Winery(wineryName, "New Zealand", selectedLat, selectedLong));
                 wineries = wineryService.getWineries(List.of("New Zealand"));
-
                 wineryNameTextField.setText("");
                 latitudeLabel.setText("click on map to select latitude");
                 longitudeLabel.setText("click on map to select latitude");
@@ -220,7 +225,7 @@ public class MappingController implements Originator, Initializable {
                 log.info("Deleting winery");
                 wineryNameTextField.setText("");
                 latitudeLabel.setText("click on map to get a latitude");
-                latitudeLabel.setText("click on map to get a longitude");
+                longitudeLabel.setText("click on map to get a longitude");
                 javaScriptConnector.call("removeSelectedMarker", selectedWinery.getName());
             }
         }
@@ -233,12 +238,13 @@ public class MappingController implements Originator, Initializable {
      */
     public void setSelectedLat(double selectedLat) {
         this.selectedLat = selectedLat;
-        if (wineryRadioButton.isSelected())
-        deleteWineryButton.setVisible(false);
-        submitWineryButton.setVisible(true);
-        wineryNameTextField.setText("");
-        latitudeLabel.setText(String.valueOf(this.selectedLat));
-
+        if (wineryRadioButton.isSelected()) {
+            wineryNameTextField.setEditable(true);
+            deleteWineryButton.setVisible(false);
+            submitWineryButton.setVisible(true);
+            wineryNameTextField.setText("");
+            latitudeLabel.setText(String.valueOf(this.selectedLat));
+        }
     }
 
     /**
