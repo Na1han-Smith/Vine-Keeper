@@ -59,7 +59,7 @@ public class LocationService {
         parameters.add("Country");
         List<Location> locations = locationDAO.getBatch(parameters);
         ArrayList<String> countries = new ArrayList<String>();
-        for (Location location : locations) {
+        for (Location location: locations) {
             countries.add(location.getCountry());
         }
         return countries;
@@ -75,7 +75,7 @@ public class LocationService {
         parameters.add(country);
         List<Location> locations = locationDAO.getBatch(parameters);
         ArrayList<String> regions = new ArrayList<>();
-        for (Location location : locations) {
+        for (Location location: locations) {
             regions.add(location.getRegion());
         }
         return regions;

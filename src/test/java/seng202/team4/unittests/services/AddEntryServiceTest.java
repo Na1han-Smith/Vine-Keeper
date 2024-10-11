@@ -70,6 +70,11 @@ public class AddEntryServiceTest {
         Assertions.assertFalse(AddEntryService.scoreError(field));
     }
 
+    @Test
+    public void testValidScore_NullField() {
+        Assertions.assertFalse(AddEntryService.scoreError(null));
+    }
+
     @ParameterizedTest
     @CsvSource({
             "-20",
@@ -78,9 +83,10 @@ public class AddEntryServiceTest {
             "abc",
             "12a",
             "20!",
-            "' 20 '"
+            "' 20 '",
     })
     public void testInvalidScore(String field) {
         Assertions.assertTrue(AddEntryService.scoreError(field));
     }
+
 }

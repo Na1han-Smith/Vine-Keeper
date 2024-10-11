@@ -645,7 +645,6 @@ public class DataVisualisationController implements Initializable, Originator, F
         return priceMaxField;
     }
 
-
     @Override
     public Label getErrorLabel() {
         return errorLabel;

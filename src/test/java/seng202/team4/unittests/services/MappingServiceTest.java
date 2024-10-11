@@ -5,8 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mockito;
-import seng202.team4.exceptions.InvalidWIneryException;
-import seng202.team4.models.Position;
+import seng202.team4.exceptions.InvalidWineryException;
 import seng202.team4.models.Winery;
 import seng202.team4.services.*;
 
@@ -30,7 +29,7 @@ public class MappingServiceTest {
     }
 
     @Test
-    public void testCheckNameNotBlank_NotBlankName() throws InvalidWIneryException{
+    public void testCheckNameNotBlank_NotBlankName() throws InvalidWineryException {
         Winery winery = new Winery("Winery A", "Country A", 10.0, 20.0);
         assertTrue(mappingService.checkNameNotBlank(winery));
     }
@@ -38,7 +37,7 @@ public class MappingServiceTest {
     @Test
     public void testCheckNameNotBlank_BlankName() {
         Winery winery = new Winery("", "Country A", 10.0, 20.0);
-        assertThrows(InvalidWIneryException.class,  () -> mappingService.checkNameNotBlank(winery));
+        assertThrows(InvalidWineryException.class,  () -> mappingService.checkNameNotBlank(winery));
     }
 
     @Test
@@ -46,7 +45,7 @@ public class MappingServiceTest {
         Winery winery = new Winery("Winery A", "Country A", 10.0, 20.0);
         Winery possibleMatch = new Winery("Winery B", "Country A", 10.0, 20.0);
 
-        assertThrows(InvalidWIneryException.class, () -> mappingService.checkNoMatchingCoords(winery, possibleMatch));
+        assertThrows(InvalidWineryException.class, () -> mappingService.checkNoMatchingCoords(winery, possibleMatch));
     }
 
     @ParameterizedTest
@@ -79,11 +78,11 @@ public class MappingServiceTest {
                                                     double wineryLon) {
         Winery winery = new Winery(wineryName, wineryCountry, wineryLat, wineryLon);
 
-        assertThrows(InvalidWIneryException.class, () -> mappingService.checkNotNullCoords(winery));
+        assertThrows(InvalidWineryException.class, () -> mappingService.checkNotNullCoords(winery));
     }
 
     @Test
-    public void testCheckNotNullCoords_ValidCoords() throws InvalidWIneryException {
+    public void testCheckNotNullCoords_ValidCoords() throws InvalidWineryException {
         Winery winery = new Winery("Winery A", "Country A", 10.0, 20.0);
         assertTrue(mappingService.checkNotNullCoords(winery));
     }
@@ -93,12 +92,12 @@ public class MappingServiceTest {
         Winery winery = new Winery("Winery A", "Country A", 10.0, 20.0);
         Winery possibleMatch = new Winery("Winery A", "Country A", 30.0, 40.0);
 
-        assertThrows(InvalidWIneryException.class, () -> mappingService.checkNoDuplicateName(winery, possibleMatch));
+        assertThrows(InvalidWineryException.class, () -> mappingService.checkNoDuplicateName(winery, possibleMatch));
 
     }
 
     @Test
-    public void testCheckNoDuplicateName_NamesDontMatch() throws InvalidWIneryException {
+    public void testCheckNoDuplicateName_NamesDontMatch() throws InvalidWineryException {
         Winery winery = new Winery("Winery A", "Country A", 10.0, 20.0);
         Winery possibleMatch = new Winery("Winery B", "Country A", 30.0, 40.0);
 

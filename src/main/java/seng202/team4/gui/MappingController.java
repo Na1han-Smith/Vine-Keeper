@@ -10,7 +10,7 @@ import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import seng202.team4.exceptions.InvalidWIneryException;
+import seng202.team4.exceptions.InvalidWineryException;
 import seng202.team4.models.HeatMapMarker;
 import seng202.team4.models.Position;
 import seng202.team4.models.Winery;
@@ -63,7 +63,6 @@ public class MappingController implements Originator, Initializable {
     /**
      * Initializes the controller. Sets up the necessary services, initializes the map,
      * and loads heatmap data.
-     *
      * @param url the location used to resolve relative paths for the root object, or null if the location is not known
      * @param resourceBundle the resource bundle for the root object, or null if the bundle is not needed
      */
@@ -93,6 +92,7 @@ public class MappingController implements Originator, Initializable {
     /**
      * Initializes the map by configuring the WebEngine and loading the map HTML.
      * It sets up a listener for the console log and JavaScript calls.
+     * <P>Adapted from method provided by SENG202 teaching team in mapping lab
      */
     private void initMap() {
         webEngine = mapWebView.getEngine();
@@ -154,7 +154,6 @@ public class MappingController implements Originator, Initializable {
                 }
             });
         }
-
         executorService.shutdown();
     }
 
@@ -162,17 +161,24 @@ public class MappingController implements Originator, Initializable {
      * Displays wineries on the map.
      */
     private void displayWineries(){
+        javaScriptConnector.call("toggleMarkerMode", true);
         javaScriptConnector.call("removeHeatMapLayer");
         for (Winery winery : wineries){
             javaScriptConnector.call("addWineryMarker", winery.getName(), winery.getLatitude(), winery.getLongitude());
         }
     }
+
     /**
      * Displays the heatmap on the map.
      */
     private void displayHeatMap(){
+        javaScriptConnector.call("toggleMarkerMode", false);
         javaScriptConnector.call("removeAllMarkers");
         javaScriptConnector.call("addHeatMapLayer");
+        wineryNameTextField.setEditable(false);
+        wineryNameTextField.setText("");
+        latitudeLabel.setText("click on map to get a latitude");
+        longitudeLabel.setText("click on map to get a longitude");
         for (HeatMapMarker currentMarker : heatMapData) {
             javaScriptConnector.call("addHeatMapMarker", currentMarker.getLatitude(), currentMarker.getLongitude(), currentMarker.getIntensity());
         }
@@ -184,20 +190,19 @@ public class MappingController implements Originator, Initializable {
      */
     @FXML
     public void onSubmitWineryPressed() {
-        String wineryName  = wineryNameTextField.getText();
-        Winery newWinery  = new Winery(wineryName, "New Zealand", selectedLat, selectedLong);
+        String wineryName = wineryNameTextField.getText();
+        Winery newWinery = new Winery(wineryName, "New Zealand", selectedLat, selectedLong);
         try {
             if (mappingService.validateWinery(newWinery)){
                 javaScriptConnector.call("addWineryMarker", wineryName, selectedLat, selectedLong);
                 submitWineryErrorLabel.setVisible(false);
                 wineryService.add(new Winery(wineryName, "New Zealand", selectedLat, selectedLong));
                 wineries = wineryService.getWineries(List.of("New Zealand"));
-
                 wineryNameTextField.setText("");
                 latitudeLabel.setText("click on map to select latitude");
                 longitudeLabel.setText("click on map to select latitude");
             }
-        } catch (InvalidWIneryException e) {
+        } catch (InvalidWineryException e) {
             submitWineryErrorLabel.setVisible(true);
             submitWineryErrorLabel.setText(e.getMessage());
         }
@@ -220,7 +225,7 @@ public class MappingController implements Originator, Initializable {
                 log.info("Deleting winery");
                 wineryNameTextField.setText("");
                 latitudeLabel.setText("click on map to get a latitude");
-                latitudeLabel.setText("click on map to get a longitude");
+                longitudeLabel.setText("click on map to get a longitude");
                 javaScriptConnector.call("removeSelectedMarker", selectedWinery.getName());
             }
         }
@@ -233,12 +238,13 @@ public class MappingController implements Originator, Initializable {
      */
     public void setSelectedLat(double selectedLat) {
         this.selectedLat = selectedLat;
-        if (wineryRadioButton.isSelected())
-        deleteWineryButton.setVisible(false);
-        submitWineryButton.setVisible(true);
-        wineryNameTextField.setText("");
-        latitudeLabel.setText(String.valueOf(this.selectedLat));
-
+        if (wineryRadioButton.isSelected()) {
+            wineryNameTextField.setEditable(true);
+            deleteWineryButton.setVisible(false);
+            submitWineryButton.setVisible(true);
+            wineryNameTextField.setText("");
+            latitudeLabel.setText(String.valueOf(this.selectedLat));
+        }
     }
 
     /**
@@ -273,7 +279,7 @@ public class MappingController implements Originator, Initializable {
     /**
      * Restores the state of the MappingController from a given memento.
      * No specific action other than standard initialization required for
-     * restoring this page so implementation omitted .
+     * restoring this page so implementation omitted.
      * @param memento the memento containing the state information
      */
     @Override
