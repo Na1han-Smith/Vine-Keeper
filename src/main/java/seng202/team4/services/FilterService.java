@@ -236,7 +236,7 @@ public class FilterService {
                 filters.getCountryDropdown().setValue(""); // Reset to empty
             } else {
                 setRegionFilter(); // Update related filter if needed
-                ((TableViewController) filters).onFilterChange(); // Trigger search when an item is selected
+                onFilterChange(); // Trigger search when an item is selected
             }
         });
 
@@ -247,7 +247,7 @@ public class FilterService {
                 if (currentText == null || currentText.isEmpty()) {
                     filters.getCountryDropdown().setValue(""); // Set value to null to ensure no item is selected
                 }
-                ((TableViewController) filters).onFilterChange();
+                onFilterChange();
             }
         });
 
@@ -256,7 +256,7 @@ public class FilterService {
             if (newValue == null || newValue.isEmpty()) {
                 filters.getRegionDropdown().setValue(""); // Reset to empty
             } else {
-                ((TableViewController) filters).onFilterChange(); // Trigger search when an item is selected
+                onFilterChange(); // Trigger search when an item is selected
             }
         });
 
@@ -267,7 +267,7 @@ public class FilterService {
                 if (currentText == null || currentText.isEmpty()) {
                     filters.getRegionDropdown().setValue(""); // Set value to null to ensure no item is selected
                 }
-                ((TableViewController) filters).onFilterChange();
+                onFilterChange();
             }
         });
 
@@ -276,7 +276,7 @@ public class FilterService {
             if (newValue == null || newValue.isEmpty()) {
                 filters.getVarietyDropdown().setValue(""); // Reset to empty
             } else {
-                ((TableViewController) filters).onFilterChange(); // Trigger search when an item is selected
+                onFilterChange(); // Trigger search when an item is selected
             }
         });
 
@@ -287,7 +287,7 @@ public class FilterService {
                 if (currentText == null || currentText.isEmpty()) {
                     filters.getVarietyDropdown().setValue(""); // Set value to null to ensure no item is selected
                 }
-                ((TableViewController) filters).onFilterChange();
+                onFilterChange();
             }
         });
 
@@ -296,7 +296,7 @@ public class FilterService {
             if (newValue == null || newValue.isEmpty()) {
                 filters.getYearMinDropdown().setValue(""); // Reset to empty
             } else {
-                ((TableViewController) filters).onFilterChange();  // Centralized change handling
+                onFilterChange();  // Centralized change handling
             }
         });
 
@@ -307,7 +307,7 @@ public class FilterService {
                 if (currentText == null || currentText.isEmpty()) {
                     filters.getYearMinDropdown().setValue(""); // Set value to null to ensure no item is selected
                 }
-                ((TableViewController) filters).onFilterChange();
+                onFilterChange();
             }
         });
 
@@ -316,7 +316,7 @@ public class FilterService {
             if (newValue == null || newValue.isEmpty()) {
                 filters.getYearMaxDropdown().setValue(""); // Reset to empty
             } else {
-                ((TableViewController) filters).onFilterChange();  // Centralized change handling
+                onFilterChange();  // Centralized change handling
             }
         });
 
@@ -327,7 +327,7 @@ public class FilterService {
                 if (currentText == null || currentText.isEmpty()) {
                     filters.getYearMaxDropdown().setValue(""); // Set value to null to ensure no item is selected
                 }
-                ((TableViewController) filters).onFilterChange();
+                onFilterChange();
             }
         });
     }
@@ -378,6 +378,26 @@ public class FilterService {
         filters.getYearMinDropdown().getEditor().focusedProperty().removeListener(yearMinFocusListener);
         filters.getYearMaxDropdown().getSelectionModel().selectedItemProperty().removeListener(yearMaxListener);
         filters.getYearMaxDropdown().getEditor().focusedProperty().removeListener(yearMaxFocusListener);
+    }
+
+    /**
+     * Method to handle changes in the filter selection.
+     * It checks if the filter parameters have changed from the previous state, and if so,
+     * it triggers a search based on the new parameters.
+     * @throws InvalidParameterException if any filter parameters are invalid.
+     */
+    public void onFilterChange() {
+        try {
+            List<String> currentParameters = collateParameters();
+
+            if (!currentParameters.equals(filters.getPreviousParameters())) {
+                // Only execute a search if there are changes
+                filters.executeSearch();
+            }
+        } catch (InvalidParameterException e) {
+            // Handle validation errors if necessary
+            log.error("Error occurred when searching due to invalid parameters", e);
+        }
     }
 }
 
