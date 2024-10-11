@@ -92,6 +92,7 @@ public class MappingController implements Originator, Initializable {
     /**
      * Initializes the map by configuring the WebEngine and loading the map HTML.
      * It sets up a listener for the console log and JavaScript calls.
+     * <P>Adapted from method provided by SENG202 teaching team in mapping lab
      */
     private void initMap() {
         webEngine = mapWebView.getEngine();

@@ -11,7 +11,7 @@ import seng202.team4.gui.MappingController;
  * Class to facilitate the transfer of information from a javascript program
  * to a java mapping controller.
  * <p>
- * Note -  all methods in this class are designed to be called from a javascript program
+ * Note - All methods in this class are designed to be called from a javascript program so are flagged as unused by IDE
  *
  * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
@@ -30,6 +30,7 @@ public class JavaScriptBridge {
     /**
      * sets the lat and long of the last place a mouse click event was triggered from
      * @param latlng lat and long as a string in JSON format
+     * Adapted from method provided by SENG202 teaching team in mapping lab
      */
     public void setTargetLatLong (String latlng){
         JSONParser parser = new JSONParser();
