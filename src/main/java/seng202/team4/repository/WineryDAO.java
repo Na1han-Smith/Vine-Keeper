@@ -21,7 +21,6 @@ public class WineryDAO implements DAOInterface<Winery, String>{
 
     /**
      * Retrieves a batch of wineries based on the specified country.
-     *
      * @param parameters A list containing the country name.
      * @return A list of wineries located in the specified country, or empty list if an error occurs.
      */

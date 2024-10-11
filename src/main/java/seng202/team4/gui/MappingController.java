@@ -10,7 +10,7 @@ import javafx.scene.web.WebView;
 import netscape.javascript.JSObject;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import seng202.team4.exceptions.InvalidWIneryException;
+import seng202.team4.exceptions.InvalidWineryException;
 import seng202.team4.models.HeatMapMarker;
 import seng202.team4.models.Position;
 import seng202.team4.models.Winery;
@@ -63,7 +63,6 @@ public class MappingController implements Originator, Initializable {
     /**
      * Initializes the controller. Sets up the necessary services, initializes the map,
      * and loads heatmap data.
-     *
      * @param url the location used to resolve relative paths for the root object, or null if the location is not known
      * @param resourceBundle the resource bundle for the root object, or null if the bundle is not needed
      */
@@ -154,7 +153,6 @@ public class MappingController implements Originator, Initializable {
                 }
             });
         }
-
         executorService.shutdown();
     }
 
@@ -168,6 +166,7 @@ public class MappingController implements Originator, Initializable {
             javaScriptConnector.call("addWineryMarker", winery.getName(), winery.getLatitude(), winery.getLongitude());
         }
     }
+
     /**
      * Displays the heatmap on the map.
      */
@@ -190,8 +189,8 @@ public class MappingController implements Originator, Initializable {
      */
     @FXML
     public void onSubmitWineryPressed() {
-        String wineryName  = wineryNameTextField.getText();
-        Winery newWinery  = new Winery(wineryName, "New Zealand", selectedLat, selectedLong);
+        String wineryName = wineryNameTextField.getText();
+        Winery newWinery = new Winery(wineryName, "New Zealand", selectedLat, selectedLong);
         try {
             if (mappingService.validateWinery(newWinery)){
                 javaScriptConnector.call("addWineryMarker", wineryName, selectedLat, selectedLong);
@@ -202,7 +201,7 @@ public class MappingController implements Originator, Initializable {
                 latitudeLabel.setText("click on map to select latitude");
                 longitudeLabel.setText("click on map to select latitude");
             }
-        } catch (InvalidWIneryException e) {
+        } catch (InvalidWineryException e) {
             submitWineryErrorLabel.setVisible(true);
             submitWineryErrorLabel.setText(e.getMessage());
         }
@@ -279,7 +278,7 @@ public class MappingController implements Originator, Initializable {
     /**
      * Restores the state of the MappingController from a given memento.
      * No specific action other than standard initialization required for
-     * restoring this page so implementation omitted .
+     * restoring this page so implementation omitted.
      * @param memento the memento containing the state information
      */
     @Override

@@ -3,6 +3,7 @@ package seng202.team4.services;
 import seng202.team4.exceptions.InvalidParameterException;
 
 import java.time.LocalDate;
+import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -15,7 +16,7 @@ import java.util.Objects;
 public class TableViewService {
     private final LocationService locationService;
     private final WineService wineService;
-    int currentYear = LocalDate.now().getYear();
+    public int currentYear = Year.now().getValue();
 
     /**
      * Constructs a new TableViewService with the specified LocationService. Dependancy injection used
@@ -101,11 +102,9 @@ public class TableViewService {
      */
     public List<String> validatePriceRange(String priceMin, String priceMax) throws InvalidParameterException {
         List<String> validPrices = new ArrayList<>();
-
         if (priceMin != null && !priceMin.isBlank() && priceMax != null && !priceMax.isBlank()) {
             double min = Double.parseDouble(priceMin);
             double max = Double.parseDouble(priceMax);
-
             if (max >= min) {
                 validPrices.add(priceMin);
                 validPrices.add(priceMax);

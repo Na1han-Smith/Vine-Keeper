@@ -31,7 +31,7 @@ public class LocationDAO implements DAOInterface<Location, Integer> {
         String sqlCountry = "SELECT DISTINCT Country FROM Location";
         String request = parameters.get(0);
         PreparedStatement pstmt;
-
+        ArrayList<Location> locations = new ArrayList<>();
         try (Connection conn = manager.connect()) {
             if (Objects.equals(request, "Country")) {
                 pstmt = conn.prepareStatement(sqlCountry);
@@ -40,7 +40,6 @@ public class LocationDAO implements DAOInterface<Location, Integer> {
                 pstmt.setString(1, parameters.get(1));
             }
             ResultSet rs = pstmt.executeQuery();
-            ArrayList<Location> locations = new ArrayList<>();
             Location location;
             while (rs.next()) {
                 if (Objects.equals(request, "Country")) {
@@ -55,7 +54,7 @@ public class LocationDAO implements DAOInterface<Location, Integer> {
         } catch (SQLException e) {
             log.error("Error occurred while retrieving countries or regions " + e);
         }
-       return null;
+       return locations;
     }
 
     /**
@@ -151,8 +150,7 @@ public class LocationDAO implements DAOInterface<Location, Integer> {
                             hasRemainingEntries = rs.getLong(1) > 0;
                         }
                     }
-                    // If no Remaining Entries, remove LocID from the Location Table
-                    if (!hasRemainingEntries) {
+                    if (!hasRemainingEntries) { // If no Remaining Entries, remove LocID from the Location Table
                         try (PreparedStatement removeLocationPstmt = conn.prepareStatement(deleteFromLocationTable)) {
                             removeLocationPstmt.setInt(1, id);
                             removeLocationPstmt.executeUpdate();

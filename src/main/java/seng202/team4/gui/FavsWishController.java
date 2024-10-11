@@ -38,21 +38,21 @@ public class FavsWishController implements Originator {
     @FXML
     private TableView mainTableView;
     @FXML
-    private TableColumn<Wine, String> NameCol;
+    private TableColumn<Wine, String> nameCol;
     @FXML
-    private TableColumn<Wine, String> WineryCol;
+    private TableColumn<Wine, String> wineryCol;
     @FXML
-    private TableColumn<Wine, String> VarietyCol;
+    private TableColumn<Wine, String> varietyCol;
     @FXML
-    private TableColumn<Wine, Integer> VintageCol;
+    private TableColumn<Wine, Integer> vintageCol;
     @FXML
-    private TableColumn<Wine, String> CountryCol;
+    private TableColumn<Wine, String> countryCol;
     @FXML
-    private TableColumn<Wine, String> RegionCol;
+    private TableColumn<Wine, String> regionCol;
     @FXML
-    private TableColumn<Wine, String> PriceCol;
+    private TableColumn<Wine, String> priceCol;
     @FXML
-    private TableColumn<Wine, String> ScoreCol;
+    private TableColumn<Wine, String> scoreCol;
     @FXML
     private PieChart varietyChart;
     private MainPageController mainPageController;
@@ -136,7 +136,7 @@ public class FavsWishController implements Originator {
      */
     public HashMap<String, Integer> getStatistics(Function<Wine, String> attributeExtractor) {
         HashMap<String, Integer> varieties = new HashMap<>();
-        for (Wine wine : wines) {
+        for (Wine wine: wines) {
             String attribute = attributeExtractor.apply(wine);
             if (varieties.containsKey(attribute)) {
                 varieties.put(attribute, varieties.get(attribute) + 1);
@@ -154,7 +154,7 @@ public class FavsWishController implements Originator {
     public void createPieCharts(HashMap<String, Integer> data) {
         varietyChart.getData().clear();
         ObservableList<PieChart.Data> pieChartData = FXCollections.observableArrayList();
-        for (Map.Entry<String, Integer> entry : data.entrySet()) {
+        for (Map.Entry<String, Integer> entry: data.entrySet()) {
             // Add each variety and its count to the PieChart data
             pieChartData.add(new PieChart.Data(entry.getKey(), entry.getValue()));
         }
@@ -195,41 +195,41 @@ public class FavsWishController implements Originator {
      * Each column is configured to use a specific property from the Wine class.
      */
     private void setupColumns() {
-        NameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
-        NameCol.setResizable(false);
-        NameCol.setReorderable(false);
+        nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
+        nameCol.setResizable(false);
+        nameCol.setReorderable(false);
 
-        WineryCol.setCellValueFactory(new PropertyValueFactory<>("winery"));
-        WineryCol.setResizable(false);
-        WineryCol.setReorderable(false);
+        wineryCol.setCellValueFactory(new PropertyValueFactory<>("winery"));
+        wineryCol.setResizable(false);
+        wineryCol.setReorderable(false);
 
-        VarietyCol.setCellValueFactory(new PropertyValueFactory<>("variety"));
-        VarietyCol.setResizable(false);
-        VarietyCol.setReorderable(false);
+        varietyCol.setCellValueFactory(new PropertyValueFactory<>("variety"));
+        varietyCol.setResizable(false);
+        varietyCol.setReorderable(false);
 
-        VintageCol.setCellValueFactory(new PropertyValueFactory<>("vintage"));
-        VintageCol.setResizable(false);
-        VintageCol.setReorderable(false);
+        vintageCol.setCellValueFactory(new PropertyValueFactory<>("vintage"));
+        vintageCol.setResizable(false);
+        vintageCol.setReorderable(false);
 
-        CountryCol.setCellValueFactory(new PropertyValueFactory<>("country"));
-        CountryCol.setResizable(false);
-        CountryCol.setReorderable(false);
+        countryCol.setCellValueFactory(new PropertyValueFactory<>("country"));
+        countryCol.setResizable(false);
+        countryCol.setReorderable(false);
 
-        RegionCol.setCellValueFactory(new PropertyValueFactory<>("region"));
-        RegionCol.setResizable(false);
-        RegionCol.setReorderable(false);
+        regionCol.setCellValueFactory(new PropertyValueFactory<>("region"));
+        regionCol.setResizable(false);
+        regionCol.setReorderable(false);
 
-        PriceCol.setCellValueFactory(wines ->{
+        priceCol.setCellValueFactory(wines ->{
             String price = "N/A";
             if (wines.getValue().getPrice() != 0) {
                 price = String.format("%.2f", wines.getValue().getPrice());
             }
             return new SimpleObjectProperty<>(price);
         });
-        PriceCol.setResizable(false);
-        PriceCol.setReorderable(false);
+        priceCol.setResizable(false);
+        priceCol.setReorderable(false);
 
-        ScoreCol.setCellValueFactory(wines ->{
+        scoreCol.setCellValueFactory(wines ->{
             List<Integer> scores = wines.getValue().getScores();
             if (scores.getFirst() == 0) {
                 return new SimpleStringProperty("N/A");
@@ -237,8 +237,8 @@ public class FavsWishController implements Originator {
             Integer score = scores.stream().max(Integer::compareTo).get();
             return new SimpleStringProperty(score.toString());
         });
-        ScoreCol.setResizable(false);
-        ScoreCol.setReorderable(false);
+        scoreCol.setResizable(false);
+        scoreCol.setReorderable(false);
     }
 
     /**
