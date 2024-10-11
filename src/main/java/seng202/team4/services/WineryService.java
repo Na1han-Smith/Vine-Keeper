@@ -31,4 +31,8 @@ public class WineryService {
     public boolean delete(String entry){
         return wineryDAO.delete(entry);
     }
+
+    public Winery getOne(String name){
+        return wineryDAO.getOne(name);
+    }
 }
