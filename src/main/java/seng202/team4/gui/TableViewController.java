@@ -180,6 +180,11 @@ public class TableViewController implements Initializable, Originator, Filters {
     }
 
     @Override
+    public List<String> getPreviousParameters() {
+        return previousParameters;
+    }
+
+    @Override
     public ComboBox<String> getCountryDropdown() {
         return countryDropdown;
     }
@@ -667,32 +672,5 @@ public class TableViewController implements Initializable, Originator, Filters {
         }
     }
 
-    /**
-     * Method to handle changes in the filter selection.
-     * It checks if the filter parameters have changed from the previous state, and if so,
-     * it triggers a search based on the new parameters.
-     * @throws InvalidParameterException if any filter parameters are invalid.
-     */
-    public void onFilterChange() {
-        try {
-            List<String> currentParameters = filterService.collateParameters();
 
-            if (!currentParameters.equals(previousParameters)) {
-                // Only execute a search if there are changes
-                executeSearch();
-            }
-        } catch (InvalidParameterException e) {
-            // Handle validation errors if necessary
-            log.error("Error occurred when searching due to invalid parameters", e);
-        }
-    }
-
-
-    /**
-     * Called by button 'Visualise', launches the graph tab
-     */
-    @FXML
-    public void graphResults(ActionEvent actionEvent) {
-        mainPageController.setMainDisplay("/fxml/data_visualisation.fxml", DataVisualisationController.class);
-    }
 }
