@@ -287,16 +287,8 @@ public class CSVColumnMatchController {
         //not yet implemented
     }
 
-    public List<String> getHeaderFields() {
-        return headerFields;
-    }
-
     public void setHeaderFields(List<String> headerFields) {
         this.headerFields = headerFields;
-    }
-
-    public File getCsvFile() {
-        return csvFile;
     }
 
     public void setCsvFile(File csvFile) {
