@@ -174,7 +174,7 @@ public class CSVColumnMatchController {
 
             while ((currentLine = reader.readLine()) != null) {
                 List<String> dataList = List.of(currentLine.split(","));
-                System.out.println("Data list: " + dataList);
+                //System.out.println("Data list: " + dataList);
 
                 if (nameCol != -1) {
                     name = dataList.get(nameCol);

@@ -384,7 +384,6 @@ public class AddEntryController {
                 if (!wineService.isDuplicate(newEntry)) {
                     if (wineService.add(newEntry)) {
                         log.info("entry successfully created");
-                        History.getLastMemento();
                         mainPageController.setWine(newEntry);
                         mainPageController.resetMainPage();
                         mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);

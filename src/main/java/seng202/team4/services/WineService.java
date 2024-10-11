@@ -4,10 +4,7 @@ import seng202.team4.models.Wine;
 import seng202.team4.repository.WineDAO;
 
 import java.time.Year;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 /**
  * Service class for handling DAO for accessing Wines and attributes from the database.
@@ -104,8 +101,9 @@ public class WineService {
      * @param axis The axes for which to retrieve averages.
      * @return A {@link HashMap} containing average values.
      */
-    public HashMap<String, Integer> getAverageBatch(List<String> parameters, List<String> axis) {return wineDAO.getGraphBatch(parameters, axis);
-    }
+/*    public HashMap<String, Integer> getAverageBatch(List<String> parameters, List<String> axis) {return wineDAO.getGraphBatch(parameters, axis);
+    }*/
+    public HashMap<String, Integer> getAverageBatch(List<String> parameters, List<String> axis) {return wineDAO.getGraphBatch(parameters, axis);}
 
     /**
      * Retrieves the oldest vintage year in the database.
@@ -149,7 +147,7 @@ public class WineService {
      * @return {@code true} if a duplicate is found, {@code false} otherwise.
      */
     public boolean isDuplicate(Wine wine) {
-        List<String> parameters = new ArrayList<String>((Collections.nCopies(10, null)));
+        List<String> parameters = new ArrayList<String>((Collections.nCopies(8, null)));
         parameters.set(0,wine.getName() + " " + wine.getWinery());
         parameters.set(1,wine.getCountry());
         parameters.set(3, wine.getVariety());

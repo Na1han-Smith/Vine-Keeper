@@ -202,7 +202,10 @@ public class DataVisualisationController implements Initializable, Originator, F
     @Override
     public void executeSearch() {
         List<String> parameters = filterController.collateParameters();
+        System.out.println("Current Parameters: " + parameters);
+        System.out.println("Previous Parameters: " + previousParameters);
         if (!parameters.equals(previousParameters)) {
+            System.out.println("Preforming a search");
             alterCategoryOptions();
             executeGraphs();
             previousParameters = parameters;
@@ -214,10 +217,12 @@ public class DataVisualisationController implements Initializable, Originator, F
      */
     public void executeGraphs() {
         if ((categorySelector.getValue() != null) && (numericSelector.getValue() != null)) {
+            System.out.println("Searching");
             executeBatch();
             executeAverages();
             initializePages();
             if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
+                //System.out.println("we are here");
                 initializeScatterChart();
             } else if (tabPane.getSelectionModel().getSelectedItem() == distributionTab) {
                 initializeBarChart();
@@ -232,6 +237,7 @@ public class DataVisualisationController implements Initializable, Originator, F
         try {
             List<String> parameters = filterController.collateParameters();
             wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
+            //System.out.println("Wines: " + wines.size());
             getWineCategories();
         } catch (InvalidParameterException e) {
             log.error("Error occurred when searching", e);

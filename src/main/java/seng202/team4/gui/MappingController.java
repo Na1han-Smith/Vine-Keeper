@@ -100,7 +100,7 @@ public class MappingController implements Originator, Initializable {
         webEngine.load(getClass().getResource("/html/map.html").toExternalForm());
         // Forwards console.log() output from any javascript to info log
         WebConsoleListener.setDefaultListener((view, message, lineNumber, sourceId) ->
-                System.out.printf("Map WebView console log line: %d, message : %s%n", lineNumber, message));
+                log.info("Map WebView console log line: %d, message : %s%n", lineNumber, message));
 
         webEngine.getLoadWorker().stateProperty().addListener(
                 (ov, oldState, newState) -> {
