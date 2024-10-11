@@ -417,27 +417,29 @@ public class TableViewController implements Initializable, Originator, Filters {
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             String headerLine = reader.readLine();
 
-            if (headerLine != null) {
+            if (headerLine != null && !headerLine.trim().isEmpty()) {
                 this.headerFields = List.of(headerLine.split(","));
+
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/csv_column_select.fxml"));
+                AnchorPane root = loader.load();
+
+                Stage popupStage = new Stage();
+
+                CSVColumnMatchController columnMatchController = loader.getController();
+                columnMatchController.init(headerFields, file, wineService);
+
+                Scene scene = new Scene(root);
+                popupStage.setScene(scene);
+                popupStage.setResizable(false);
+                popupStage.setTitle("Vinekeeper - Import CSV");
+                javafx.scene.image.Image icon = new Image(getClass().getResourceAsStream("/images/vk-icon.png"));
+                popupStage.getIcons().add(icon);
+                popupStage.show();
+            } else {
+                Alert emptyFileAlert = new Alert(Alert.AlertType.ERROR, "Selected file is empty; import cancelled.");
+                emptyFileAlert.setHeaderText(null);
+                emptyFileAlert.show();
             }
-
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/csv_column_select.fxml"));
-            AnchorPane root = loader.load();
-
-            Stage popupStage = new Stage();
-
-            CSVColumnMatchController columnMatchController = loader.getController();
-            columnMatchController.init(headerFields, file, wineService);
-
-            Scene scene = new Scene(root);
-            popupStage.setScene(scene);
-            popupStage.setResizable(false);
-            popupStage.setTitle("Vinekeeper - Import CSV");
-            javafx.scene.image.Image icon = new Image(getClass().getResourceAsStream("/images/vk-icon.png"));
-            popupStage.getIcons().add(icon);
-            popupStage.show();
-
-
         } catch (IOException ex) {
             log.warn("Error processing CSV file", ex);
         }
@@ -650,6 +652,4 @@ public class TableViewController implements Initializable, Originator, Filters {
             log.info("User entered at least 1 invalid parameter " + e.getMessage());
         }
     }
-
-
 }
