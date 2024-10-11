@@ -147,13 +147,14 @@ public class WineService {
      * @return {@code true} if a duplicate is found, {@code false} otherwise.
      */
     public boolean isDuplicate(Wine wine) {
-        List<String> parameters = new ArrayList<String>((Collections.nCopies(8, null)));
-        parameters.set(0,wine.getName() + " " + wine.getWinery());
-        parameters.set(1,wine.getCountry());
+        List<String> parameters = new ArrayList<String>((Collections.nCopies(5, null)));
+        parameters.set(0,wine.getName());
+        parameters.set(1, wine.getWinery());
+        parameters.set(2,wine.getCountry());
         parameters.set(3, wine.getVariety());
         parameters.set(4, Integer.toString(wine.getVintage()));
-        parameters.set(5, Integer.toString(Year.now().getValue()));
-        List<Wine> matches = wineDAO.getBatch(parameters);
+        System.out.println(parameters);
+        List<Wine> matches = wineDAO.checkDuplicate(parameters);
         if (matches == null || matches.isEmpty()) { // no matches, no possible duplicates
             return false;
         }

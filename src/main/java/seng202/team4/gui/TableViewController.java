@@ -250,7 +250,7 @@ public class TableViewController implements Initializable, Originator, Filters {
     @Override
     public void saveState(){
         try {
-            History.addMemento(new HomePageMemento(filterController.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex, wines, sortByDropdown.getValue()));
+            History.addMemento(new HomePageMemento(filterController.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex, sortByDropdown.getValue()));
         } catch (InvalidParameterException e){
             log.info("User entered at least 1 invalid parameter " + e.getMessage());
         }
@@ -264,7 +264,7 @@ public class TableViewController implements Initializable, Originator, Filters {
     public void restoreState(Memento memento) {
         HomePageMemento homePageMemento = (HomePageMemento) memento;
         List<String> parameters = homePageMemento.getSearchParameters();
-        wines = FXCollections.observableArrayList(homePageMemento.getWines());
+        //wines = FXCollections.observableArrayList(homePageMemento.getWines());
 
         filterController.detachFilterListeners();
 
@@ -278,6 +278,7 @@ public class TableViewController implements Initializable, Originator, Filters {
         }
         searchField.requestFocus();
         searchField.positionCaret(searchField.getText().length());
+        executeSearch();
         startIndex = homePageMemento.getStartIndex();
 
         updateFinalPageText();
