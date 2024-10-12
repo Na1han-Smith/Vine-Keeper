@@ -48,6 +48,7 @@ public class WineGuideController implements Originator {
 
     /**
      * Restores the state of the controller from a given Memento object.
+     * <P> Not implemented as there are no extra steps that need to be taken to restore this page.
      * @param memento the memento to restore from
      */
     @Override

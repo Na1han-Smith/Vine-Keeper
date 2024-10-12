@@ -90,7 +90,6 @@ public class DataVisualisationController implements Initializable, Originator, F
     private final int NUM_CATEGORIES = 10;
 
     // Data fields for wine storage and filtering services
-    private MainPageController mainPageController;
     private WineService wineService;
     private FilterController filterController;
     private ObservableList<Wine> wines;
@@ -527,17 +526,7 @@ public class DataVisualisationController implements Initializable, Originator, F
      * additional blank categories are added to maintain consistent bar width.
      */
     public void initializeBarChart() {
-        barChart.getData().clear();
-        barChart.setLegendVisible(false);
-        barChart.setCategoryGap(10);
-        barChart.getXAxis().setTickLabelRotation(45);
-        distributionLabelX.setLabel(categorySelector.getValue());
-        distributionLabelY.setLabel(numericSelector.getValue());
-        CategoryAxis xAxis = (CategoryAxis) barChart.getXAxis();
-        xAxis.getCategories().clear();
-        xAxis.setAutoRanging(false);
-        xAxis.setTickLength(10);
-        xAxis.setTickLabelFont(new Font("Arial", 8));
+        CategoryAxis xAxis = configureBarChart();
         int wineCount = 0;
 
         // Create an ObservableList for categories and data points
@@ -571,6 +560,25 @@ public class DataVisualisationController implements Initializable, Originator, F
         barChart.getData().add(series);
         setBarColours();
         barChart.layout();
+    }
+
+    /**
+     * Configures setting for the bar chart and setus up an x-axis.
+     * @return the CategoryAxis object for the x-axis.
+     */
+    private CategoryAxis configureBarChart(){
+        barChart.getData().clear();
+        barChart.setLegendVisible(false);
+        barChart.setCategoryGap(10);
+        barChart.getXAxis().setTickLabelRotation(45);
+        distributionLabelX.setLabel(categorySelector.getValue());
+        distributionLabelY.setLabel(numericSelector.getValue());
+        CategoryAxis xAxis = (CategoryAxis) barChart.getXAxis();
+        xAxis.getCategories().clear();
+        xAxis.setAutoRanging(false);
+        xAxis.setTickLength(10);
+        xAxis.setTickLabelFont(new Font("Arial", 8));
+        return xAxis;
     }
 
     /**

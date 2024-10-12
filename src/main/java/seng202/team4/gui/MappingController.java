@@ -83,6 +83,7 @@ public class MappingController implements Originator, Initializable {
             } else {
                 displayHeatMap();
                 submitWineryButton.setVisible(false);
+                deleteWineryButton.setVisible(false);
             }
         });
         initMap();
@@ -100,7 +101,7 @@ public class MappingController implements Originator, Initializable {
         webEngine.load(getClass().getResource("/html/map.html").toExternalForm());
         // Forwards console.log() output from any javascript to info log
         WebConsoleListener.setDefaultListener((view, message, lineNumber, sourceId) ->
-                log.info("Map WebView console log line: %d, message : %s%n", lineNumber, message));
+                log.info("Map WebView console log line: {}, message: {}", lineNumber, message));
 
         webEngine.getLoadWorker().stateProperty().addListener(
                 (ov, oldState, newState) -> {
@@ -146,9 +147,8 @@ public class MappingController implements Originator, Initializable {
                         heatMapData.add(point);
 
                         if (heatmapRadioButton.isSelected()) {
-                            javafx.application.Platform.runLater(() -> {
-                                javaScriptConnector.call("addHeatMapMarker", point.getLatitude(), point.getLongitude(), point.getIntensity());
-                            });
+                            javafx.application.Platform.runLater(() ->
+                                    javaScriptConnector.call("addHeatMapMarker", point.getLatitude(), point.getLongitude(), point.getIntensity()));
                         }
                     }
                 }
@@ -278,8 +278,7 @@ public class MappingController implements Originator, Initializable {
     }
     /**
      * Restores the state of the MappingController from a given memento.
-     * No specific action other than standard initialization required for
-     * restoring this page so implementation omitted.
+     * <P> Not implemented as there are no extra steps that need to be taken to restore this page.
      * @param memento the memento containing the state information
      */
     @Override

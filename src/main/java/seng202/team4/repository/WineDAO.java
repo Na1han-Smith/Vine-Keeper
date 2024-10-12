@@ -286,7 +286,6 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
 
         addFiltersToQuery(parameters, query);
         query.append(" GROUP BY ").append(axisX);
-        System.out.println(query);
         return query.toString();
     }
 
@@ -1000,7 +999,7 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
              PreparedStatement stmt = conn.prepareStatement(query)) {
 
             conn.setAutoCommit(false);
-            setDuplicatePreparedStatement(stmt, parameters, null);
+            setDuplicatePreparedStatement(stmt, parameters);
             ResultSet rs = stmt.executeQuery();
 
             return getDuplicatesFromResult(rs);
@@ -1047,10 +1046,9 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
      *
      * @param stmt       The PreparedStatement to set the parameters for.
      * @param parameters A list of parameters representing wine properties to check for duplicates.
-     * @param searchWords Not used in this method, can be null.
      * @throws SQLException If an error occurs while setting the statement parameters.
      */
-    private void setDuplicatePreparedStatement(PreparedStatement stmt, List<String> parameters, List<String> searchWords) throws SQLException {
+    private void setDuplicatePreparedStatement(PreparedStatement stmt, List<String> parameters) throws SQLException {
         int paramIndex = 1;
 
         // Set filter parameters

@@ -140,6 +140,14 @@ public class IndividualWineController implements Originator {
         }
         awardsLabel.setText(awardsText.toString());
 
+        setScoreTasterLabels();
+        configureButtonStates();
+    }
+
+    /**
+     * Sets the labels for the score, taster and their score percentage graphic
+     */
+    private void setScoreTasterLabels(){
         List <Integer> scores =  wine.getScores();
         List<String> tasters = wine.getTasters();
         List<Arc> scorePies = new ArrayList<>(List.of(scorePie1, scorePie2, scorePie3, scorePie4, scorePie5));
@@ -151,7 +159,12 @@ public class IndividualWineController implements Originator {
             scorePies.get(i).setVisible(true);
             pieBacks.get(i).setVisible(true);
         }
+    }
 
+    /**
+     * Configures the states of the fav and wish icons and the button relating to tasting notes
+     */
+    private void configureButtonStates(){
         tastingNotesLabel.setText(wine.getNote());
 
         if (tastingNotesLabel.getText() == null) {
