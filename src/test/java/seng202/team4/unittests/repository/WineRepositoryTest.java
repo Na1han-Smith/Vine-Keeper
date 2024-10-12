@@ -112,7 +112,6 @@ public class WineRepositoryTest {
         Assertions.assertEquals(50, wineDAO.getBatch(parameters).size());
     }
 
-
     @Test
     public void testGetBatchAllFilters() {
         List<String> parameters = new ArrayList<>(Arrays.asList(
@@ -165,5 +164,21 @@ public class WineRepositoryTest {
         String region = "Wairarapa";
         int wineries = wineDAO.getNumWinesFromRegion(region);
         assertEquals(5, wineries);
+    }
+
+    @Test
+    public void testGetGraphBatchNoFilters() {
+        List<String> axisFields = Arrays.asList("Country", "Score");
+        List<String> parameters = new ArrayList<>(Arrays.asList(
+                null, null, null, null, null, null, null, null));
+        Assertions.assertEquals(3, wineDAO.getGraphBatch(parameters, axisFields).size());
+    }
+
+    @Test
+    public void testGetBatchAvgAllFilters() {
+        List<String> axisFields = Arrays.asList("Country", "Score");
+        List<String> parameters = new ArrayList<>(Arrays.asList(
+                "Giesen Group Sauvignon Blanc", "New Zealand", "Marlborough", "Sauvignon Blanc", "2021", "2021", "24", "24"));
+        Assertions.assertEquals(1, wineDAO.getGraphBatch(parameters, axisFields).size());
     }
 }
