@@ -554,23 +554,7 @@ public class TableViewController implements Initializable, Originator, Filters {
                 break;
 
             case "Price (Low to High)":
-                wines.sort(Comparator.comparing(Wine::getPrice));
-                int i = 0;
-                int firstVal = 0;
-                while (i < wines.size()) {
-                    if (wines.get(i).getPrice() == 0.0) {
-                        i++;
-                    } else {
-                        firstVal = i;
-                        i += wines.size();
-                    }
-                }
-                List<Wine> bad = wines.subList(0, firstVal);
-                List<Wine> good = wines.subList(firstVal, wines.size());
-                ArrayList<Wine> goodList = new ArrayList<>();
-                goodList.addAll(good);
-                goodList.addAll(bad);
-                wines.setAll(goodList);
+                sortByPriceAscending();
                 break;
 
             case "Price (High to Low)":
@@ -578,29 +562,63 @@ public class TableViewController implements Initializable, Originator, Filters {
                 break;
 
             case "Score (Low to High)":
-                wines.sort(Comparator.comparing(wine -> wine.getScores().stream().max(Integer::compare).orElse(0)));
-                int j = 0;
-                int firstValS = 0;
-                while (j < wines.size()) {
-                    if (wines.get(j).getAverageScores() == 0) {
-                        j++;
-                    } else {
-                        firstValS = j;
-                        j += wines.size();
-                    }
-                }
-                List<Wine> badS = wines.subList(0, firstValS);
-                List<Wine> goodS = wines.subList(firstValS, wines.size());
-                ArrayList<Wine> goodListS = new ArrayList<>();
-                goodListS.addAll(goodS);
-                goodListS.addAll(badS);
-                wines.setAll(goodListS);
+                sortByScoreAscending();
                 break;
 
             case "Score (High to Low)":
                 wines.sort(Comparator.comparing(wine -> wine.getScores().stream().max(Integer::compare).orElse(0), Comparator.reverseOrder()));
                 break;
         }
+    }
+
+    /**
+     * Sorts the list of wines by their maximum score in ascending order.
+     * The wines are first sorted by the maximum score found in their list of scores,
+     * and then any wines with an average score of 0 are pushed to the end.
+     */
+    private void sortByScoreAscending() {
+        wines.sort(Comparator.comparing(wine -> wine.getScores().stream().max(Integer::compare).orElse(0)));
+        int j = 0;
+        int firstValS = 0;
+        while (j < wines.size()) {
+            if (wines.get(j).getAverageScores() == 0) {
+                j++;
+            } else {
+                firstValS = j;
+                j += wines.size();
+            }
+        }
+        List<Wine> badS = wines.subList(0, firstValS);
+        List<Wine> goodS = wines.subList(firstValS, wines.size());
+        ArrayList<Wine> goodListS = new ArrayList<>();
+        goodListS.addAll(goodS);
+        goodListS.addAll(badS);
+        wines.setAll(goodListS);
+    }
+
+    /**
+     * Sorts the list of wines by their price in ascending order.
+     * The wines are sorted in ascending order by price, and then
+     * wines with a price of 0.0 are moved to the end of the list.
+     */
+    private void sortByPriceAscending() {
+        wines.sort(Comparator.comparing(Wine::getPrice));
+        int i = 0;
+        int firstVal = 0;
+        while (i < wines.size()) {
+            if (wines.get(i).getPrice() == 0.0) {
+                i++;
+            } else {
+                firstVal = i;
+                i += wines.size();
+            }
+        }
+        List<Wine> bad = wines.subList(0, firstVal);
+        List<Wine> good = wines.subList(firstVal, wines.size());
+        ArrayList<Wine> goodList = new ArrayList<>();
+        goodList.addAll(good);
+        goodList.addAll(bad);
+        wines.setAll(goodList);
     }
 
     /**
