@@ -58,7 +58,7 @@ public class FilterController {
      */
     public List<String> collateParameters() throws InvalidParameterException {
         filters.setErrorLabelVisibility(false);
-        int expectedLength = 8;
+        int expectedLength = 7;
         List<String> parameters = new ArrayList<>(Collections.nCopies(expectedLength, null));
         Object country = filters.getCountryDropdown().getValue();
         Object region = filters.getRegionDropdown().getValue();
@@ -374,6 +374,7 @@ public class FilterController {
      */
     public void onFilterChange() {
         try {
+
             List<String> currentParameters = collateParameters();
 
             if (!currentParameters.equals(filters.getPreviousParameters())) {

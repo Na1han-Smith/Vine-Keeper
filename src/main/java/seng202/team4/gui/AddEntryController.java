@@ -321,6 +321,10 @@ public class AddEntryController {
         checkErrors();
         if (!error) {
             processWine();
+            ObservableList<Wine> wines = FXCollections.observableArrayList();
+            List<String> parameters = new ArrayList<>(Collections.nCopies(8, null));
+            wines.setAll((wineService.getBatch(parameters)));
+            mainPageController.setWines(wines);
         }
     }
 

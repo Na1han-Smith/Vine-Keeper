@@ -4,10 +4,7 @@ import seng202.team4.models.Wine;
 import seng202.team4.repository.WineDAO;
 
 import java.time.Year;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 /**
  * Service class for handling DAO for accessing Wines and attributes from the database.
@@ -104,8 +101,9 @@ public class WineService {
      * @param axis The axes for which to retrieve averages.
      * @return A {@link HashMap} containing average values.
      */
-    public HashMap<String, Integer> getAverageBatch(List<String> parameters, List<String> axis) {return wineDAO.getGraphBatch(parameters, axis);
-    }
+/*    public HashMap<String, Integer> getAverageBatch(List<String> parameters, List<String> axis) {return wineDAO.getGraphBatch(parameters, axis);
+    }*/
+    public HashMap<String, Integer> getAverageBatch(List<String> parameters, List<String> axis) {return wineDAO.getGraphBatch(parameters, axis);}
 
     /**
      * Retrieves the oldest vintage year in the database.
@@ -149,13 +147,13 @@ public class WineService {
      * @return {@code true} if a duplicate is found, {@code false} otherwise.
      */
     public boolean isDuplicate(Wine wine) {
-        List<String> parameters = new ArrayList<String>((Collections.nCopies(10, null)));
-        parameters.set(0,wine.getName() + " " + wine.getWinery());
-        parameters.set(1,wine.getCountry());
+        List<String> parameters = new ArrayList<String>((Collections.nCopies(5, null)));
+        parameters.set(0,wine.getName());
+        parameters.set(1, wine.getWinery());
+        parameters.set(2,wine.getCountry());
         parameters.set(3, wine.getVariety());
         parameters.set(4, Integer.toString(wine.getVintage()));
-        parameters.set(5, Integer.toString(Year.now().getValue()));
-        List<Wine> matches = wineDAO.getBatch(parameters);
+        List<Wine> matches = wineDAO.checkDuplicate(parameters);
         if (matches == null || matches.isEmpty()) { // no matches, no possible duplicates
             return false;
         }

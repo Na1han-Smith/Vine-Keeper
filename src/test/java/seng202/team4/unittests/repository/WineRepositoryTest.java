@@ -80,9 +80,11 @@ public class WineRepositoryTest {
     }
     @Test
     public void testDelete() {
-        int id = 15;
+        int id = 14;
         boolean result = wineDAO.delete(id);
-        Assertions.assertTrue(result);
+        int id2 = 45;
+        boolean result2 = wineDAO.delete(id2);
+        Assertions.assertTrue(result && result2);
     }
 
     @Test
@@ -102,19 +104,22 @@ public class WineRepositoryTest {
         assertNotNull(updatedWine, "The updated wine should not be null.");
     }
 
-    /**
-     * Tests if the getBatch() method works correctly when given basic search parameters
-     */
+
     @Test
-    public void testGetBatch() {
+    public void testGetBatchNoFilters() {
         List<String> parameters = new ArrayList<>(Arrays.asList(
-                "Giesen Group Sauvignon Blanc", null, null, null, null, null, null, null, null));
-        Assertions.assertEquals(2, wineDAO.getBatch(parameters).size());
+                null, null, null, null, null, null, null, null));
+        Assertions.assertEquals(50, wineDAO.getBatch(parameters).size());
     }
 
-    /**
-     * Tests getSearchWords() function using reflection to ensure it parses the search bar string correctly, delimiting by whitespace.
-     */
+
+    @Test
+    public void testGetBatchAllFilters() {
+        List<String> parameters = new ArrayList<>(Arrays.asList(
+                "Giesen Group Sauvignon Blanc", "New Zealand", "Marlborough", "Sauvignon Blanc", "2021", "2021", "24", "24"));
+        Assertions.assertEquals(1, wineDAO.getBatch(parameters).size());
+    }
+
     @Test
     public void testGetSearchWords() throws InvocationTargetException, IllegalAccessException, NoSuchMethodException {
         List<String> parameters = new ArrayList<>(Arrays.asList(
@@ -130,19 +135,6 @@ public class WineRepositoryTest {
 
         Assertions.assertEquals(expected, result);
     }
-
-//    /**
-//     * Tests getSearchWords() function to ensure it parses the search bar string correctly, delimiting by whitespace.
-//     */
-//    @Test
-//    public void testGetBatchFilters() {
-//        List<String> parameters = new ArrayList<>(Arrays.asList(
-//                null, "Giesen Group  Sauvignon Blanc", "New Zealand", null, null, "2021", "2021", null, "16", null));
-//        List<String> expected = new ArrayList<>(Arrays.asList("Giesen", "Group", "Sauvignon", "Blanc"));
-//        List<Wine> expectedWines;
-//        Assertions.assertEquals(expected, wineDAO.getSearchWords(parameters));
-//        // 4 expected. LocID < 8, Price < 16
-//    }
 
     @Test
     public void testFavourites() {
@@ -165,5 +157,13 @@ public class WineRepositoryTest {
     public void testGetLastID() {
         int lastID = wineDAO.getLastID();
         assertEquals(49, lastID);
+    }
+
+
+    @Test
+    public void testNumWinesFromRegion() {
+        String region = "Wairarapa";
+        int wineries = wineDAO.getNumWinesFromRegion(region);
+        assertEquals(5, wineries);
     }
 }

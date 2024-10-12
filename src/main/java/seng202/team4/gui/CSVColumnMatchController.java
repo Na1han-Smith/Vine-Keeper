@@ -6,6 +6,9 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.stage.Stage;
+import seng202.team4.models.Wine;
+import seng202.team4.repository.DatabaseManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import seng202.team4.services.CSVImportService;
@@ -57,16 +60,18 @@ public class CSVColumnMatchController {
     private File csvFile;
     private WineService wineService;
     CSVImportService csvImportService;
+    Stage stage;
 
     /**
      * Initialises the dropdown lists containing column names from the imported CSV file.
      * @param headerFields List of CSV column names
      */
-    public void init(List<String> headerFields, File file, WineService wineService) {
+    public void init(List<String> headerFields, File file, WineService wineService, Stage stage) {
         this.headerFields = headerFields;
         this.csvFile = file;
         this.wineService = wineService;
         this.csvImportService = new CSVImportService(wineService);
+        this.stage = stage;
         setColumnNameDropdowns();
     }
 
@@ -103,12 +108,14 @@ public class CSVColumnMatchController {
     public void onConfirmPressed() {
         getDropdownSelections();
         Alert confirmImport = new Alert(Alert.AlertType.CONFIRMATION, "Import " + colNumPerDBAttribute.size() + " columns into application from " + dropdowns.size() + " columns in CSV?");
-
+        confirmImport.setTitle("Confirm Import");
+        confirmImport.setHeaderText(null);
         Optional<ButtonType> result = confirmImport.showAndWait();
         if (result.isPresent() && result.get() == ButtonType.OK) {
             csvImportService.addToDatabase(colNumPerDBAttribute, csvFile);
             Alert winesAddedAlert = new Alert(Alert.AlertType.INFORMATION, "Wines successfully extracted from CSV file.");
             winesAddedAlert.show();
+            stage.close();
         }
     }
 
@@ -134,7 +141,11 @@ public class CSVColumnMatchController {
     }
 
     public void onCancelPressed() {
-        //not yet implemented
+        stage.close();
+    }
+
+    public List<String> getHeaderFields() {
+        return headerFields;
     }
 
     public void setHeaderFields(List<String> headerFields) {
