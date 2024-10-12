@@ -7,6 +7,7 @@ import javafx.scene.control.*;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.stage.Stage;
+import seng202.team4.models.Wine;
 import seng202.team4.repository.DatabaseManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -59,6 +60,7 @@ public class CSVColumnMatchController {
     private File csvFile;
     private WineService wineService;
     CSVImportService csvImportService;
+    Stage stage;
     Stage stage;
 
     /**
