@@ -201,9 +201,14 @@
             <Insets bottom="30.0" left="20.0" />
          </GridPane.margin>
       </Label>
+      <Button fx:id="applyFilters" mnemonicParsing="false" onAction="#onApplyFiltersPressed" prefHeight="30.0" prefWidth="153.0" text="Apply Filters" GridPane.halignment="CENTER" GridPane.valignment="BOTTOM">
+         <GridPane.margin>
+            <Insets bottom="85.0" />
+         </GridPane.margin>
+      </Button>
       <Button fx:id="resetFilters" mnemonicParsing="false" onAction="#onResetFilters" prefHeight="30.0" prefWidth="153.0" text="Reset Filters" GridPane.halignment="CENTER" GridPane.valignment="BOTTOM">
          <GridPane.margin>
-            <Insets bottom="90.0" />
+            <Insets bottom="40.0" />
          </GridPane.margin>
       </Button>
    </GridPane>
