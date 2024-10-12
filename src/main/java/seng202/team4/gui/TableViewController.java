@@ -426,7 +426,7 @@ public class TableViewController implements Initializable, Originator, Filters {
                 Stage popupStage = new Stage();
 
                 CSVColumnMatchController columnMatchController = loader.getController();
-                columnMatchController.init(headerFields, file, wineService);
+                columnMatchController.init(headerFields, file, wineService, popupStage);
 
                 Scene scene = new Scene(root);
                 popupStage.setScene(scene);
