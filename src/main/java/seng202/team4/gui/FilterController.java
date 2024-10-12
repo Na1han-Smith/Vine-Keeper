@@ -221,13 +221,14 @@ public class FilterController {
         filters.getYearMinDropdown().getEditor().textProperty().addListener(new InputFilterController(filters.getYearMinDropdown(), filteredYearMin));
         filters.getYearMinDropdown().setItems(filteredYearMin);
 
-        filters.getCountryDropdown().getSelectionModel().selectedItemProperty().addListener(countryListener = (observable, oldValue, newValue) -> {
-            if (!filters.getCountryDropdown().isFocused()) {
-                if (newValue == null || newValue.isEmpty()) {
-                    filters.getCountryDropdown().setValue(""); // Reset to empty
-                } else {
-                    setRegionFilter(); // Update related filter if needed
-                }
+        filters.getCountryDropdown().getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue == null || newValue.isEmpty() || newValue.equals("Any Country")) {
+                // Invalid country selection: clear and disable region dropdown
+                filters.getRegionDropdown().setValue(""); // Reset to empty
+                filters.setRegionDisabled(true); // Disable the region dropdown
+            } else {
+                // Valid country selection: enable and update region dropdown
+                setRegionFilter();
             }
         });
     }
@@ -237,9 +238,14 @@ public class FilterController {
 
     public void setRegionFilter() {
         try {
-            tableViewService.validateCountry(filters.getCountryDropdown().getValue());
+            String selectedCountry = filters.getCountryDropdown().getValue();
+            if (selectedCountry == null || selectedCountry.isEmpty() || selectedCountry.equals("Any Country")) {
+                filters.setRegionDisabled(true);
+                return;
+            }
+            tableViewService.validateCountry(selectedCountry);
             filters.setRegionDisabled(false);
-            ArrayList<String> databaseRegions = locationService.getRegions(filters.getCountryDropdown().getEditor().getText());
+            ArrayList<String> databaseRegions = locationService.getRegions(selectedCountry);
             ArrayList<String> regions = new ArrayList<>();
             regions.add("Any Region");
             Collections.sort(databaseRegions);
@@ -252,6 +258,7 @@ public class FilterController {
             filters.setRegionDisabled(true);
         }
     }
+
     /**
      * Resets several dropdown box filters, also setting region to disable.
      */
