@@ -70,7 +70,6 @@
                 newWinery = new L.Marker(latlng, {opacity: 0.5});
                 newWinery.bindPopup("Winery will be placed here").openPopup();
                 newWinery.addTo(markersLayer);
-
                 javaScriptBridge.setTargetLatLong(`{"lat": ${latlng.lat}, "lng": ${latlng.lng}}`);
             }
         });
@@ -112,11 +111,9 @@
             const marker = marker_event.target;
             const latlng = marker.getLatLng();
             const popupContent = marker.getPopup() ? marker.getPopup().getContent() : '';
-
             // Pass lat, lng, and pop-up content to the JavaScript bridge
             javaScriptBridge.passMarkerInfo(`{"lat": ${latlng.lat}, "lng": ${latlng.lng}, "popupContent": ${JSON.stringify(popupContent)}}`);
         });
-
         markers.push(m)
         m.addTo(markersLayer)
     }
@@ -142,7 +139,7 @@
      * @param markerName name of the currently selected winery
      */
     function removeSelectedMarker(markerName) {
-        for (let i = 0; i < markers.length; i++) {
+        for (let i = 1; i < markers.length; i++) {
             const marker = markers[i];
             const popupContent = marker.getPopup() ? marker.getPopup().getContent() : '';
             if (popupContent === markerName) {
