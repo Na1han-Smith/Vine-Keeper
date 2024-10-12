@@ -37,6 +37,7 @@ public class FilterController {
     private Map<String, ChangeListener<Boolean>> focusListeners = new HashMap<>();
     private ChangeListener<String> countryListener;
     private ChangeListener<Boolean> countryFocusListener;
+    private boolean ignoreSelectionChange = false;
 
     /**
      * Constructor for FilterController for setting up service instances
@@ -200,33 +201,80 @@ public class FilterController {
         Collections.sort(databseCountries);
         countries.addAll(databseCountries);
         ObservableList<String> countriesList = FXCollections.observableArrayList(countries);
-        FilteredList<String> filteredCountries = new FilteredList<String>(countriesList);
+        FilteredList<String> filteredCountries = new FilteredList<>(countriesList);
         filters.getCountryDropdown().getEditor().textProperty().addListener(new InputFilterController(filters.getCountryDropdown(), filteredCountries));
         filters.getCountryDropdown().setItems(filteredCountries);
 
-
         ObservableList<String> wineVarieties = FXCollections.observableArrayList(wineService.getVarieties());
         Collections.sort(wineVarieties);
-        FilteredList<String> filteredVarieties = new FilteredList<String>(wineVarieties);
+        FilteredList<String> filteredVarieties = new FilteredList<>(wineVarieties);
         filters.getVarietyDropdown().getEditor().textProperty().addListener(new InputFilterController(filters.getVarietyDropdown(), filteredVarieties));
         filters.getVarietyDropdown().setItems(filteredVarieties);
 
         ObservableList<String> years = FXCollections.observableArrayList(wineService.getVintageRange());
 
-        FilteredList<String> filteredYearMax = new FilteredList<String>(years);
+        FilteredList<String> filteredYearMax = new FilteredList<>(years);
         filters.getYearMaxDropdown().getEditor().textProperty().addListener(new InputFilterController(filters.getYearMaxDropdown(), filteredYearMax));
         filters.getYearMaxDropdown().setItems(filteredYearMax);
 
-        FilteredList<String> filteredYearMin = new FilteredList<String>(years);
+        FilteredList<String> filteredYearMin = new FilteredList<>(years);
         filters.getYearMinDropdown().getEditor().textProperty().addListener(new InputFilterController(filters.getYearMinDropdown(), filteredYearMin));
         filters.getYearMinDropdown().setItems(filteredYearMin);
-    }
 
+        filters.getCountryDropdown().getSelectionModel().selectedItemProperty().addListener(countryListener = (observable, oldValue, newValue) -> {
+            if (!filters.getCountryDropdown().isFocused()) {
+                if (newValue == null || newValue.isEmpty()) {
+                    filters.getCountryDropdown().setValue(""); // Reset to empty
+                } else {
+                    setRegionFilter(); // Update related filter if needed
+                }
+            }
+        });
+    }
+/**
+ * Sets the region filter based on the selected country and updates the dropdown box.
+ */
+
+    public void setRegionFilter() {
+        try {
+            tableViewService.validateCountry(filters.getCountryDropdown().getValue());
+            filters.setRegionDisabled(false);
+            ArrayList<String> databaseRegions = locationService.getRegions(filters.getCountryDropdown().getEditor().getText());
+            ArrayList<String> regions = new ArrayList<>();
+            regions.add("Any Region");
+            Collections.sort(databaseRegions);
+            regions.addAll(databaseRegions);
+            ObservableList<String> regionsList = FXCollections.observableArrayList(regions);
+            FilteredList<String> filteredRegions = new FilteredList<String>(regionsList);
+            filters.getRegionDropdown().getEditor().textProperty().addListener(new InputFilterController(filters.getRegionDropdown(), filteredRegions));
+            filters.getRegionDropdown().setItems(filteredRegions);
+        } catch (InvalidParameterException e) {
+            filters.setRegionDisabled(true);
+        }
+    }
     /**
+     * Resets several dropdown box filters, also setting region to disable.
+     */
+    public void resetFilters() {
+        filters.setRegionDisabled(true);
+        filters.getPriceMinField().setText(null);
+        filters.getPriceMaxField().setText(null);
+        filters.getRegionDropdown().setValue(null);
+        filters.getVarietyDropdown().setValue(null);
+        filters.getYearMinDropdown().setValue(null);
+        filters.getYearMaxDropdown().setValue(null);
+        filters.getCountryDropdown().setValue(null);
+    }
+}
+/*
+
+    */
+/**
      * Helper function for creating the dropdown listeners which creates the selection listener
      * @param dropdown A combo box from one of the pages which filters
      * @return A listener for a given dropdown so that it searches when an item is selected from the dropdown list
-     */
+     *//*
+
     private ChangeListener<String> createSelectionListener(ComboBox<String> dropdown) {
         return (observable, oldValue, newValue) -> {
             if (newValue == null || newValue.isEmpty()) {
@@ -237,11 +285,13 @@ public class FilterController {
         };
     }
 
-    /**
+    */
+/**
      * Helper function for creating the dropdown listeners which creates the focus listener
      * @param dropdown A combo box from one of the pages which filters
      * @return A listener for a given dropdown so that it searches when the combo box loses the users focus
-     */
+     *//*
+
     private ChangeListener<Boolean> createFocusListener(ComboBox<String> dropdown) {
         return (observable, wasFocused, isFocused) -> {
             if (!isFocused) {
@@ -254,11 +304,13 @@ public class FilterController {
         };
     }
 
-    /**
+    */
+/**
      * Calls the function to set up the listeners for a combo box
      * @param key The category of the combo box which will be its key ion the hash map
      * @param dropdown A combo box from one of the pages which filters
-     */
+     *//*
+
     private void setupDropdownListeners(String key, ComboBox<String> dropdown) {
         ChangeListener<String> selectionListener = createSelectionListener(dropdown);
         dropdown.getSelectionModel().selectedItemProperty().addListener(selectionListener);
@@ -269,23 +321,26 @@ public class FilterController {
         focusListeners.put(key, focusListener);
     }
 
-    /**
+    */
+/**
      * Creates action events for filters, executing applyFilters if dropdown detects a change
      * Country also resets the Region and remaining filters so validation passes.
-     */
-    public void checkFilters() {
+     *//*
 
+    public void checkFilters() {
         setupDropdownListeners("region", filters.getRegionDropdown());
         setupDropdownListeners("variety", filters.getVarietyDropdown());
         setupDropdownListeners("yearMin", filters.getYearMinDropdown());
         setupDropdownListeners("yearMax", filters.getYearMaxDropdown());
         //Country Listener
         filters.getCountryDropdown().getSelectionModel().selectedItemProperty().addListener(countryListener = (observable, oldValue, newValue) -> {
-            if (newValue == null || newValue.isEmpty()) {
-                filters.getCountryDropdown().setValue(""); // Reset to empty
-            } else {
-                setRegionFilter(); // Update related filter if needed
-                onFilterChange(); // Trigger search
+            if (!filters.getCountryDropdown().isFocused()) {
+                if (newValue == null || newValue.isEmpty()) {
+                    filters.getCountryDropdown().setValue(""); // Reset to empty
+                } else {
+                    setRegionFilter(); // Update related filter if needed
+                    onFilterChange(); // Trigger search
+                }
             }
         });
 
@@ -300,9 +355,11 @@ public class FilterController {
         });
     }
 
-    /**
+    */
+/**
      * Sets the region filter based on the selected country and updates the dropdown box.
-     */
+     *//*
+
     public void setRegionFilter() {
         try {
             tableViewService.validateCountry(filters.getCountryDropdown().getValue());
@@ -321,25 +378,16 @@ public class FilterController {
         }
     }
 
-    /**
-     * Resets several dropdown box filters, also setting region to disable.
-     */
-    public void resetFilters() {
-        filters.setRegionDisabled(true);
-        filters.getPriceMinField().setText(null);
-        filters.getPriceMaxField().setText(null);
-        filters.getRegionDropdown().setValue(null);
-        filters.getVarietyDropdown().setValue(null);
-        filters.getYearMinDropdown().setValue(null);
-        filters.getYearMaxDropdown().setValue(null);
-        filters.getCountryDropdown().setValue(null);
-    }
+    */
 
-    /**
+
+
+/**
      * Removes the selection and focus listeners from the dropdowns so when resetting occurs multiple searches aren't done
      * @param key The key for the hash maps to select a certain combo boxes listeners
      * @param dropdown A combo box from one of the pages which filters
-     */
+     *//*
+
     public void removeDropdownListeners(String key, ComboBox<String> dropdown) {
         // Remove selection listener
         ChangeListener<String> selectionListener = selectionListeners.get(key);
@@ -354,9 +402,11 @@ public class FilterController {
         }
     }
 
-    /**
+    */
+/**
      * Disables country listeners and calls function to turn off other combo boxes listeners
-     */
+     *//*
+
     public void detachFilterListeners() {
         filters.getCountryDropdown().getSelectionModel().selectedItemProperty().removeListener(countryListener);
         filters.getCountryDropdown().getEditor().focusedProperty().removeListener(countryFocusListener);
@@ -365,13 +415,17 @@ public class FilterController {
         removeDropdownListeners("yearmin", filters.getYearMinDropdown());
         removeDropdownListeners("yearmax", filters.getYearMaxDropdown());
     }
+*/
+/*
 
-    /**
+    */
+/**
      * Method to handle changes in the filter selection.
      * It checks if the filter parameters have changed from the previous state, and if so,
      * it triggers a search based on the new parameters.
      * @throws InvalidParameterException if any filter parameters are invalid.
-     */
+     *//*
+
     public void onFilterChange() {
         try {
 
@@ -388,3 +442,4 @@ public class FilterController {
     }
 }
 
+*/

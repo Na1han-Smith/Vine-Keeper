@@ -155,7 +155,6 @@ public class TableViewController implements Initializable, Originator, Filters {
 
         searchButton.setDefaultButton(true);
         setupColumns();
-        filterController.checkFilters();
 
         preventSpaceAutoComplete(countryDropdown);
         preventSpaceAutoComplete(regionDropdown);
@@ -265,7 +264,6 @@ public class TableViewController implements Initializable, Originator, Filters {
         List<String> parameters = homePageMemento.getSearchParameters();
         //wines = FXCollections.observableArrayList(homePageMemento.getWines());
 
-        filterController.detachFilterListeners();
 
         filterController.restoreFilters(parameters);
         if (!Objects.equals(parameters.get(0), null)) {
@@ -282,7 +280,6 @@ public class TableViewController implements Initializable, Originator, Filters {
 
         updateFinalPageText();
 
-        filterController.checkFilters();
         setupRows();
     }
 
@@ -389,6 +386,11 @@ public class TableViewController implements Initializable, Originator, Filters {
         mainPageController.launchAddEntryPage(-1);
     }
 
+    @FXML
+    private void onApplyFiltersPressed() {
+        executeSearch();
+    }
+
     /**
      * Creates a file chooser to open files of type *.csv, then passes the chosen CSV file into processCSV().
      */
@@ -460,7 +462,6 @@ public class TableViewController implements Initializable, Originator, Filters {
      */
     @FXML
     public void onResetFilters(ActionEvent actionEvent) {
-        filterController.detachFilterListeners();
 
         sorted = false;
         sortByDropdown.setValue("None");
@@ -468,7 +469,7 @@ public class TableViewController implements Initializable, Originator, Filters {
 
         executeSearch();
 
-        filterController.checkFilters();
+
     }
 
     /**

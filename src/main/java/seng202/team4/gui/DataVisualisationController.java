@@ -114,7 +114,7 @@ public class DataVisualisationController implements Initializable, Originator, F
         filterController.addPriceFormatters();
         filterController.addYearFormatters();
         filterController.setFilteredLists();
-        filterController.checkFilters();
+/*        filterController.checkFilters();*/
         distributionData = new HashMap<>();
         wineCategories = new HashMap<>();
         previousButton.setDisable(true);
@@ -571,10 +571,10 @@ public class DataVisualisationController implements Initializable, Originator, F
     public void onResetFilters() {
         scatterChart.getData().clear();
         barChart.getData().clear();
-        filterController.detachFilterListeners();
+/*        filterController.detachFilterListeners();*/
         filterController.resetFilters();
         executeSearch();
-        filterController.checkFilters();
+/*        filterController.checkFilters();*/
     }
 
     /**
@@ -585,12 +585,12 @@ public class DataVisualisationController implements Initializable, Originator, F
     public void restoreState(Memento memento) {
         GraphingMemento graphingMemento = (GraphingMemento) memento;
         List<String> parameters = graphingMemento.getSearchParameters();
-        filterController.detachFilterListeners();
+/*        filterController.detachFilterListeners();*/
         filterController.restoreFilters(parameters);
         if (Objects.equals(parameters.get(1), null)) {
             regionDropdown.setDisable(true);
         }
-        filterController.checkFilters();
+/*        filterController.checkFilters();*/
     }
 
     @Override

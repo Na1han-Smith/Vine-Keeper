@@ -18,7 +18,7 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<AnchorPane prefHeight="510.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.TableViewController">
+<AnchorPane prefHeight="510.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/21.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.TableViewController">
    <GridPane prefHeight="510.0" prefWidth="1200.0">
       <columnConstraints>
          <ColumnConstraints hgrow="SOMETIMES" maxWidth="594.0" minWidth="10.0" prefWidth="207.0" />
@@ -201,9 +201,14 @@
             <Insets bottom="30.0" left="20.0" />
          </GridPane.margin>
       </Label>
+      <Button fx:id="applyFilters" mnemonicParsing="false" onAction="#onApplyFiltersPressed" prefHeight="30.0" prefWidth="153.0" text="Apply Filters" GridPane.halignment="CENTER" GridPane.valignment="BOTTOM">
+         <GridPane.margin>
+            <Insets bottom="85.0" />
+         </GridPane.margin>
+      </Button>
       <Button fx:id="resetFilters" mnemonicParsing="false" onAction="#onResetFilters" prefHeight="30.0" prefWidth="153.0" text="Reset Filters" GridPane.halignment="CENTER" GridPane.valignment="BOTTOM">
          <GridPane.margin>
-            <Insets bottom="90.0" />
+            <Insets bottom="40.0" />
          </GridPane.margin>
       </Button>
    </GridPane>
