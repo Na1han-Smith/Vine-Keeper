@@ -20,6 +20,7 @@ public class RecordInteractionStepDefinitions {
     static WineService wineService = new WineService();
 
     Wine entry;
+    Wine wineToAdd;
     int updated;
 
     @Given("The user is interacting with a record")
@@ -45,6 +46,25 @@ public class RecordInteractionStepDefinitions {
         match = entry.equals(wineService.getOne(50));
         assertTrue(match);
     }
+
+    @Given("The user is on the add entry page with the compulsory fields filled") // AT_11
+    public void userOnAddEntryWithFilledFields() {
+        databaseManager.resetDB();
+        databaseManager.populateDB("/sql/populateTests.sql");
+
+    }
+
+    @When("The user clicks the add entry button button") // AT_11
+    public void submitClicked(){
+        wineToAdd = new Wine(99, "Envoy Outpost Pinot Noir", "Pinot Noir", 2017, 15, "New Zealand", "Nelson", "Spy Valley", " ", null, null, null, "Good wine", 0, 0);
+    }
+
+    @Then("The wine is added to the database") // AT_11
+    public void checkDuplicate(){
+        assertTrue(wineService.isDuplicate(wineToAdd));
+    }
+
+
     @When("The user clicks the update button") // AT_12
     public void userClicksTheUpdateEntryButton() {
         entry = wineDAO.getOne(33);

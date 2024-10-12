@@ -8,6 +8,8 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.stage.Stage;
 import seng202.team4.repository.DatabaseManager;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import seng202.team4.services.CSVImportService;
 import seng202.team4.services.WineService;
 
@@ -15,7 +17,6 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.logging.Logger;
 
 /**
  * Controller class for the popup window which allows users to select the column names from the CSV they wish to import.
@@ -51,7 +52,7 @@ public class CSVColumnMatchController {
     private Button confirmButton;
     private List<String> headerFields;
     private List<ComboBox<String>> dropdowns = new ArrayList<>();
-    private static final Logger logger = Logger.getLogger(CSVColumnMatchController.class.getName());
+    private static final Logger logger = LogManager.getLogger(CSVColumnMatchController.class);
     private List<Integer> colNumPerDBAttribute = new ArrayList<>();
     private List<String> colNamePerDBAttribute = new ArrayList<>();
     List<String> attrNames = List.of("name", "winery", "variety", "vintage", "description", "country", "region", "price", "score", "taster");
@@ -82,7 +83,7 @@ public class CSVColumnMatchController {
                 scoreColDropdown, tasterColDropdown);
 
         if (dropdowns.isEmpty()) {
-            logger.severe("No ComboBox elements were initialized");
+            logger.warn("No ComboBox elements were initialized");
             return;
         }
         ObservableList<String> headers = FXCollections.observableArrayList();
@@ -94,7 +95,7 @@ public class CSVColumnMatchController {
                 dropdown.setItems(headers);
             }
         } else {
-            logger.severe("No header fields found to set items for.");
+            logger.warn("No header fields found to set items for.");
         }
     }
 
