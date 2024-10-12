@@ -468,6 +468,7 @@ public class TableViewController implements Initializable, Originator, Filters {
      */
     public void onSortBySelected(ActionEvent actionEvent) {
         sorted = true;
+        startIndex = 0;
         setupRows();
     }
 
