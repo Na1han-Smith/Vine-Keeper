@@ -1,53 +1,48 @@
-package seng202.team4.services;
+package seng202.team4.gui;
 
+import com.sun.javafx.property.adapter.PropertyDescriptor;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextFormatter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import seng202.team4.exceptions.InvalidParameterException;
-import seng202.team4.gui.InputFilterController;
-import seng202.team4.gui.TableViewController;
-import seng202.team4.repository.DatabaseManager;
+import seng202.team4.services.Filters;
+import seng202.team4.services.LocationService;
+import seng202.team4.services.TableViewService;
+import seng202.team4.services.WineService;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
+import java.net.http.WebSocket;
+import java.util.*;
 import java.util.function.UnaryOperator;
 
 /**
- * The FilterService class manages filtering logic for a wine search application.
+ * The FilterController class manages filtering logic for a wine search application.
  * It provides methods to collect, validate, and restore filter parameters based on user input.
  * The service integrates with various controller classes that implement the Filters interface.
  *
  * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
-public class FilterService {
+public class FilterController {
 
     private final Filters filters;  // set to either TableViewController or DataVisualisationController instance
     private final TableViewService tableViewService;
     private final LocationService locationService;
     private final WineService wineService;
-    private static final Logger log = LogManager.getLogger(FilterService.class);
+    private static final Logger log = LogManager.getLogger(FilterController.class);
+    private Map<String, ChangeListener<String>> selectionListeners = new HashMap<>();
+    private Map<String, ChangeListener<Boolean>> focusListeners = new HashMap<>();
     private ChangeListener<String> countryListener;
     private ChangeListener<Boolean> countryFocusListener;
-    private ChangeListener<String> regionListener;
-    private ChangeListener<Boolean> regionFocusListener;
-    private ChangeListener<String> varietyListener;
-    private ChangeListener<Boolean> varietyFocusListener;
-    private ChangeListener<String> yearMinListener;
-    private ChangeListener<Boolean> yearMinFocusListener;
-    private ChangeListener<String> yearMaxListener;
-    private ChangeListener<Boolean> yearMaxFocusListener;
 
     /**
-     * Constructor for FilterService for setting up service instances
-     * @param controller The controller that uses FilterService, which must implement the Filters
+     * Constructor for FilterController for setting up service instances
+     * @param controller The controller that uses FilterController, which must implement the Filters
      */
-    public FilterService(Filters controller) {
+    public FilterController(Filters controller) {
         this.filters = controller;
         tableViewService = new TableViewService(new LocationService(), new WineService());
         locationService = new LocationService();
@@ -63,7 +58,7 @@ public class FilterService {
      */
     public List<String> collateParameters() throws InvalidParameterException {
         filters.setErrorLabelVisibility(false);
-        int expectedLength = 8;
+        int expectedLength = 7;
         List<String> parameters = new ArrayList<>(Collections.nCopies(expectedLength, null));
         Object country = filters.getCountryDropdown().getValue();
         Object region = filters.getRegionDropdown().getValue();
@@ -174,6 +169,9 @@ public class FilterService {
         filters.getPriceMaxField().setTextFormatter(priceMaxTextFormatter);
     }
 
+    /**
+     * Ensures that entered years are between 0 and 4 and entering are only numeric characters
+     */
     public void addYearFormatters() {
         // Create a filter that only allows digits
         UnaryOperator<TextFormatter.Change> yearFilter = change -> {
@@ -224,108 +222,78 @@ public class FilterService {
         filters.getYearMinDropdown().setItems(filteredYearMin);
     }
 
+    /**
+     * Helper function for creating the dropdown listeners which creates the selection listener
+     * @param dropdown A combo box from one of the pages which filters
+     * @return A listener for a given dropdown so that it searches when an item is selected from the dropdown list
+     */
+    private ChangeListener<String> createSelectionListener(ComboBox<String> dropdown) {
+        return (observable, oldValue, newValue) -> {
+            if (newValue == null || newValue.isEmpty()) {
+                dropdown.setValue(""); // Reset to empty
+            } else {
+                onFilterChange(); // Trigger search
+            }
+        };
+    }
+
+    /**
+     * Helper function for creating the dropdown listeners which creates the focus listener
+     * @param dropdown A combo box from one of the pages which filters
+     * @return A listener for a given dropdown so that it searches when the combo box loses the users focus
+     */
+    private ChangeListener<Boolean> createFocusListener(ComboBox<String> dropdown) {
+        return (observable, wasFocused, isFocused) -> {
+            if (!isFocused) {
+                String currentText = dropdown.getEditor().getText();
+                if (currentText == null || currentText.isEmpty()) {
+                    dropdown.setValue(""); // Reset to null if no item is selected
+                }
+                onFilterChange();
+            }
+        };
+    }
+
+    /**
+     * Calls the function to set up the listeners for a combo box
+     * @param key The category of the combo box which will be its key ion the hash map
+     * @param dropdown A combo box from one of the pages which filters
+     */
+    private void setupDropdownListeners(String key, ComboBox<String> dropdown) {
+        ChangeListener<String> selectionListener = createSelectionListener(dropdown);
+        dropdown.getSelectionModel().selectedItemProperty().addListener(selectionListener);
+        selectionListeners.put(key, selectionListener);
+
+        ChangeListener<Boolean> focusListener = createFocusListener(dropdown);
+        dropdown.getEditor().focusedProperty().addListener(focusListener);
+        focusListeners.put(key, focusListener);
+    }
 
     /**
      * Creates action events for filters, executing applyFilters if dropdown detects a change
      * Country also resets the Region and remaining filters so validation passes.
      */
     public void checkFilters() {
+
+        setupDropdownListeners("region", filters.getRegionDropdown());
+        setupDropdownListeners("variety", filters.getVarietyDropdown());
+        setupDropdownListeners("yearMin", filters.getYearMinDropdown());
+        setupDropdownListeners("yearMax", filters.getYearMaxDropdown());
         //Country Listener
         filters.getCountryDropdown().getSelectionModel().selectedItemProperty().addListener(countryListener = (observable, oldValue, newValue) -> {
             if (newValue == null || newValue.isEmpty()) {
                 filters.getCountryDropdown().setValue(""); // Reset to empty
             } else {
                 setRegionFilter(); // Update related filter if needed
-                onFilterChange(); // Trigger search when an item is selected
+                onFilterChange(); // Trigger search
             }
         });
 
-        // Country Dropdown - Focus Listener (Trigger Search when focus is lost)
         filters.getCountryDropdown().getEditor().focusedProperty().addListener(countryFocusListener = (observable, wasFocused, isFocused) -> {
             if (!isFocused) {
                 String currentText = filters.getCountryDropdown().getEditor().getText();
                 if (currentText == null || currentText.isEmpty()) {
-                    filters.getCountryDropdown().setValue(""); // Set value to null to ensure no item is selected
-                }
-                onFilterChange();
-            }
-        });
-
-        //Region Listener
-        filters.getRegionDropdown().getSelectionModel().selectedItemProperty().addListener(regionListener = (observable, oldValue, newValue) -> {
-            if (newValue == null || newValue.isEmpty()) {
-                filters.getRegionDropdown().setValue(""); // Reset to empty
-            } else {
-                onFilterChange(); // Trigger search when an item is selected
-            }
-        });
-
-        // Region Dropdown - Focus Listener (Trigger Search when focus is lost)
-        filters.getRegionDropdown().getEditor().focusedProperty().addListener(regionFocusListener = (observable, wasFocused, isFocused) -> {
-            if (!isFocused) {
-                String currentText = filters.getRegionDropdown().getEditor().getText();
-                if (currentText == null || currentText.isEmpty()) {
-                    filters.getRegionDropdown().setValue(""); // Set value to null to ensure no item is selected
-                }
-                onFilterChange();
-            }
-        });
-
-        // Variety Listener
-        filters.getVarietyDropdown().getSelectionModel().selectedItemProperty().addListener(varietyListener = (observable, oldValue, newValue) -> {
-            if (newValue == null || newValue.isEmpty()) {
-                filters.getVarietyDropdown().setValue(""); // Reset to empty
-            } else {
-                onFilterChange(); // Trigger search when an item is selected
-            }
-        });
-
-        // Variety Dropdown - Focus Listener (Trigger Search when focus is lost)
-        filters.getVarietyDropdown().getEditor().focusedProperty().addListener(varietyFocusListener = (observable, wasFocused, isFocused) -> {
-            if (!isFocused) {
-                String currentText = filters.getVarietyDropdown().getEditor().getText();
-                if (currentText == null || currentText.isEmpty()) {
-                    filters.getVarietyDropdown().setValue(""); // Set value to null to ensure no item is selected
-                }
-                onFilterChange();
-            }
-        });
-
-        // Year Minimum Listener
-        filters.getYearMinDropdown().getSelectionModel().selectedItemProperty().addListener(yearMinListener = (observable, oldValue, newValue) -> {
-            if (newValue == null || newValue.isEmpty()) {
-                filters.getYearMinDropdown().setValue(""); // Reset to empty
-            } else {
-                onFilterChange();  // Centralized change handling
-            }
-        });
-
-        // Year Minimum Dropdown - Focus Listener (Trigger Search when focus is lost)
-        filters.getYearMinDropdown().getEditor().focusedProperty().addListener(yearMinFocusListener = (observable, wasFocused, isFocused) -> {
-            if (!isFocused) {
-                String currentText = filters.getYearMinDropdown().getEditor().getText();
-                if (currentText == null || currentText.isEmpty()) {
-                    filters.getYearMinDropdown().setValue(""); // Set value to null to ensure no item is selected
-                }
-                onFilterChange();
-            }
-        });
-
-        // Year Maximum Listener
-        filters.getYearMaxDropdown().getSelectionModel().selectedItemProperty().addListener(yearMaxListener = (observable, oldValue, newValue) -> {
-            if (newValue == null || newValue.isEmpty()) {
-                filters.getYearMaxDropdown().setValue(""); // Reset to empty
-            } else {
-                onFilterChange();  // Centralized change handling
-            }
-        });
-
-        // Year Maximum Dropdown - Focus Listener (Trigger Search when focus is lost)
-        filters.getYearMaxDropdown().getEditor().focusedProperty().addListener(yearMaxFocusListener = (observable, wasFocused, isFocused) -> {
-            if (!isFocused) {
-                String currentText = filters.getYearMaxDropdown().getEditor().getText();
-                if (currentText == null || currentText.isEmpty()) {
-                    filters.getYearMaxDropdown().setValue(""); // Set value to null to ensure no item is selected
+                    filters.getCountryDropdown().setValue(""); // Reset to null if no item is selected
                 }
                 onFilterChange();
             }
@@ -367,17 +335,35 @@ public class FilterService {
         filters.getCountryDropdown().setValue(null);
     }
 
+    /**
+     * Removes the selection and focus listeners from the dropdowns so when resetting occurs multiple searches aren't done
+     * @param key The key for the hash maps to select a certain combo boxes listeners
+     * @param dropdown A combo box from one of the pages which filters
+     */
+    public void removeDropdownListeners(String key, ComboBox<String> dropdown) {
+        // Remove selection listener
+        ChangeListener<String> selectionListener = selectionListeners.get(key);
+        if (selectionListener != null) {
+            dropdown.getSelectionModel().selectedItemProperty().removeListener(selectionListener);
+        }
+
+        // Remove focus listener
+        ChangeListener<Boolean> focusListener = focusListeners.get(key);
+        if (focusListener != null) {
+            dropdown.getEditor().focusedProperty().removeListener(focusListener);
+        }
+    }
+
+    /**
+     * Disables country listeners and calls function to turn off other combo boxes listeners
+     */
     public void detachFilterListeners() {
         filters.getCountryDropdown().getSelectionModel().selectedItemProperty().removeListener(countryListener);
         filters.getCountryDropdown().getEditor().focusedProperty().removeListener(countryFocusListener);
-        filters.getRegionDropdown().getSelectionModel().selectedItemProperty().removeListener(regionListener);
-        filters.getRegionDropdown().getEditor().focusedProperty().removeListener(regionFocusListener);
-        filters.getVarietyDropdown().getSelectionModel().selectedItemProperty().removeListener(varietyListener);
-        filters.getVarietyDropdown().getEditor().focusedProperty().removeListener(varietyFocusListener);
-        filters.getYearMinDropdown().getSelectionModel().selectedItemProperty().removeListener(yearMinListener);
-        filters.getYearMinDropdown().getEditor().focusedProperty().removeListener(yearMinFocusListener);
-        filters.getYearMaxDropdown().getSelectionModel().selectedItemProperty().removeListener(yearMaxListener);
-        filters.getYearMaxDropdown().getEditor().focusedProperty().removeListener(yearMaxFocusListener);
+        removeDropdownListeners("region", filters.getRegionDropdown());
+        removeDropdownListeners("variety", filters.getVarietyDropdown());
+        removeDropdownListeners("yearmin", filters.getYearMinDropdown());
+        removeDropdownListeners("yearmax", filters.getYearMaxDropdown());
     }
 
     /**
@@ -388,6 +374,7 @@ public class FilterService {
      */
     public void onFilterChange() {
         try {
+
             List<String> currentParameters = collateParameters();
 
             if (!currentParameters.equals(filters.getPreviousParameters())) {

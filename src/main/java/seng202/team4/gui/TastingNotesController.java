@@ -27,11 +27,11 @@ public class TastingNotesController implements Originator {
     @FXML
     public TableView<Wine> notes;
     @FXML
-    public TableColumn<Wine, String> NameCol;
+    public TableColumn<Wine, String> nameCol;
     @FXML
-    public TableColumn<Wine, String> WineryCol;
+    public TableColumn<Wine, String> wineryCol;
     @FXML
-    public TableColumn<Wine, Integer> VintageCol;
+    public TableColumn<Wine, Integer> vintageCol;
     @FXML
     public Button removeNote;
     @FXML
@@ -63,7 +63,6 @@ public class TastingNotesController implements Originator {
             selected = mainPageController.getWine();
             if (selected.getNote() == null) {
                 selected.setNote("");
-                wineService.update(selected.getId(), selected);
             }
             wineName.setText(selected.getName());
             noteMainText.setText(selected.getNote());
@@ -102,6 +101,9 @@ public class TastingNotesController implements Originator {
             return row;
         });
         List<Wine> wines = wineService.getNotedWines();
+        if (select) {
+            wines.add(selected);
+        }
         ObservableList<Wine> goodWines = FXCollections.observableArrayList(wines);
         notes.setItems(goodWines);
         if (select) {
@@ -109,7 +111,6 @@ public class TastingNotesController implements Originator {
             if (index != -1) {
                 notes.getSelectionModel().select(index);
                 notes.getFocusModel().focus(index);
-
                 Platform.runLater(() -> notes.requestFocus());
             }
         }
@@ -165,15 +166,15 @@ public class TastingNotesController implements Originator {
      * non-reorder-able to ensure a consistent layout.
      */
     public void setColumns() {
-        NameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
-        NameCol.setResizable(false);
-        NameCol.setReorderable(false);
-        WineryCol.setCellValueFactory(new PropertyValueFactory<>("winery"));
-        WineryCol.setResizable(false);
-        WineryCol.setReorderable(false);
-        VintageCol.setCellValueFactory(new PropertyValueFactory<>("vintage"));
-        VintageCol.setResizable(false);
-        VintageCol.setReorderable(false);
+        nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
+        nameCol.setResizable(false);
+        nameCol.setReorderable(false);
+        wineryCol.setCellValueFactory(new PropertyValueFactory<>("winery"));
+        wineryCol.setResizable(false);
+        wineryCol.setReorderable(false);
+        vintageCol.setCellValueFactory(new PropertyValueFactory<>("vintage"));
+        vintageCol.setResizable(false);
+        vintageCol.setReorderable(false);
     }
 
     /**
@@ -191,6 +192,6 @@ public class TastingNotesController implements Originator {
      */
     @Override
     public void restoreState(Memento memento) {
-        //not yet implemented
+        //not implemented
     }
 }

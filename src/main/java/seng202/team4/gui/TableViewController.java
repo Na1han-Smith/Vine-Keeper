@@ -82,21 +82,21 @@ public class TableViewController implements Initializable, Originator, Filters {
     @FXML
     private TableView<Wine> mainTableView;
     @FXML
-    private TableColumn<Wine, String> NameCol;
+    private TableColumn<Wine, String> nameCol;
     @FXML
-    private TableColumn<Wine, String> WineryCol;
+    private TableColumn<Wine, String> wineryCol;
     @FXML
-    private TableColumn<Wine, String> VarietyCol;
+    private TableColumn<Wine, String> varietyCol;
     @FXML
-    private TableColumn<Wine, Integer> VintageCol;
+    private TableColumn<Wine, Integer> vintageCol;
     @FXML
-    private TableColumn<Wine, String> CountryCol;
+    private TableColumn<Wine, String> countryCol;
     @FXML
-    private TableColumn<Wine, String> RegionCol;
+    private TableColumn<Wine, String> regionCol;
     @FXML
-    private TableColumn<Wine, String> PriceCol;
+    private TableColumn<Wine, String> priceCol;
     @FXML
-    private TableColumn<Wine, String> ScoreCol;
+    private TableColumn<Wine, String> scoreCol;
     @FXML
     private Text currentPageText;
     @FXML
@@ -108,7 +108,7 @@ public class TableViewController implements Initializable, Originator, Filters {
     private boolean isNewSearch = false;
     private TableViewService tableViewService;
     private LocationService locationService;
-    private FilterService filterService;
+    private FilterController filterController;
     private final ObservableList<String> sortByOptions =
             FXCollections.observableArrayList("None", "Vintage (Low to High)","Vintage (High to Low)",
                     "Price (Low to High)", "Price (High to Low)", "Score (Low to High)", "Score (High to Low)");
@@ -125,7 +125,7 @@ public class TableViewController implements Initializable, Originator, Filters {
 
 
     /**
-     * Initialises the controller class. This method is called automatically after the FXML file has been loaded.
+     * Initializes the controller class. This method is called automatically after the FXML file has been loaded.
      * It sets up the services required for the table view, initialises the UI components, and configures the state of
      * various controls. This includes disabling the "Get Previous" button and region dropdown, and populating the wine
      * list with the initial batch of wines based on the collated parameters.
@@ -136,7 +136,7 @@ public class TableViewController implements Initializable, Originator, Filters {
     public void initialize(URL url, ResourceBundle resourceBundle) {
         tableViewService = new TableViewService(new LocationService(), new WineService());
         locationService = new LocationService();
-        filterService = new FilterService(this);
+        filterController = new FilterController(this);
         wineService = new WineService();
 
         searchField.setText("");
@@ -147,15 +147,15 @@ public class TableViewController implements Initializable, Originator, Filters {
         yearMaxDropdown.setValue("");
         regionDropdown.setDisable(true);
         sortByDropdown.setItems(sortByOptions);
-        filterService.addPriceFormatters();
-        filterService.addYearFormatters();
-        filterService.setFilteredLists();
+        filterController.addPriceFormatters();
+        filterController.addYearFormatters();
+        filterController.setFilteredLists();
 
         wines = FXCollections.observableArrayList();
 
         searchButton.setDefaultButton(true);
         setupColumns();
-        filterService.checkFilters();
+        filterController.checkFilters();
 
         preventSpaceAutoComplete(countryDropdown);
         preventSpaceAutoComplete(regionDropdown);
@@ -235,7 +235,6 @@ public class TableViewController implements Initializable, Originator, Filters {
         errorLabel.setVisible(state);
     }
 
-
     public ComboBox<String> getSortByDropdown() {
         return sortByDropdown;
     }
@@ -250,7 +249,7 @@ public class TableViewController implements Initializable, Originator, Filters {
     @Override
     public void saveState(){
         try {
-            History.addMemento(new HomePageMemento(filterService.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex, wines, sortByDropdown.getValue()));
+            History.addMemento(new HomePageMemento(filterController.collateParameters(),"/fxml/table_view.fxml", TableViewController.class, startIndex, sortByDropdown.getValue()));
         } catch (InvalidParameterException e){
             log.info("User entered at least 1 invalid parameter " + e.getMessage());
         }
@@ -264,11 +263,11 @@ public class TableViewController implements Initializable, Originator, Filters {
     public void restoreState(Memento memento) {
         HomePageMemento homePageMemento = (HomePageMemento) memento;
         List<String> parameters = homePageMemento.getSearchParameters();
-        wines = FXCollections.observableArrayList(homePageMemento.getWines());
+        //wines = FXCollections.observableArrayList(homePageMemento.getWines());
 
-        filterService.detachFilterListeners();
+        filterController.detachFilterListeners();
 
-        filterService.restoreFilters(parameters);
+        filterController.restoreFilters(parameters);
         if (!Objects.equals(parameters.get(0), null)) {
             searchField.setText(parameters.get(0));
         }
@@ -278,13 +277,13 @@ public class TableViewController implements Initializable, Originator, Filters {
         }
         searchField.requestFocus();
         searchField.positionCaret(searchField.getText().length());
+        executeSearch();
         startIndex = homePageMemento.getStartIndex();
 
         updateFinalPageText();
 
-        filterService.checkFilters();
+        filterController.checkFilters();
         setupRows();
-
     }
 
     /**
@@ -320,14 +319,11 @@ public class TableViewController implements Initializable, Originator, Filters {
             });
             return row;
         });
-
         updateNavigationState();
         updateCurrentPageText();
-
         if (sorted) {
             sortBy(sortByDropdown.getValue());
         }
-
         List<Wine> sublist = wines.subList(startIndex, endIndex);
         ObservableList<Wine> observableSublist = FXCollections.observableArrayList(sublist);
         mainTableView.setItems(observableSublist);
@@ -337,40 +333,41 @@ public class TableViewController implements Initializable, Originator, Filters {
      * Sets up the columns for the table view with appropriate value factories.
      */
     private void setupColumns() {
-        NameCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("name"));
-        NameCol.setResizable(false);
-        NameCol.setReorderable(false);
+        nameCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("name"));
+        nameCol.setResizable(false);
+        nameCol.setReorderable(false);
 
-        WineryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("winery"));
-        WineryCol.setResizable(false);
-        WineryCol.setReorderable(false);
+        wineryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("winery"));
+        wineryCol.setResizable(false);
+        wineryCol.setReorderable(false);
 
-        VarietyCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("variety"));
-        VarietyCol.setResizable(false);
-        VarietyCol.setReorderable(false);
+        varietyCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("variety"));
+        varietyCol.setResizable(false);
+        varietyCol.setReorderable(false);
 
-        VintageCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("vintage"));
-        VintageCol.setResizable(false);
-        VintageCol.setReorderable(false);
+        vintageCol.setCellValueFactory(new PropertyValueFactory<Wine, Integer>("vintage"));
+        vintageCol.setResizable(false);
+        vintageCol.setReorderable(false);
 
-        CountryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("country"));
-        CountryCol.setResizable(false);
-        CountryCol.setReorderable(false);
+        countryCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("country"));
+        countryCol.setResizable(false);
+        countryCol.setReorderable(false);
 
-        RegionCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("region"));
-        RegionCol.setResizable(false);
-        RegionCol.setReorderable(false);
+        regionCol.setCellValueFactory(new PropertyValueFactory<Wine, String>("region"));
+        regionCol.setResizable(false);
+        regionCol.setReorderable(false);
 
-        PriceCol.setCellValueFactory(wines ->{
+        priceCol.setCellValueFactory(wines ->{
             String price = "N/A";
             if (wines.getValue().getPrice() != 0) {
                 price = String.format("%.2f", wines.getValue().getPrice());
             }
             return new SimpleStringProperty(price);
         });
-        PriceCol.setResizable(false);
-        PriceCol.setReorderable(false);
-        ScoreCol.setCellValueFactory(wines ->{
+        priceCol.setResizable(false);
+        priceCol.setReorderable(false);
+
+        scoreCol.setCellValueFactory(wines ->{
             List<Integer> scores = wines.getValue().getScores();
             if (scores.isEmpty()) {
                 return new SimpleStringProperty("N/A");
@@ -378,8 +375,8 @@ public class TableViewController implements Initializable, Originator, Filters {
             Integer score = scores.stream().max(Integer::compareTo).get();
             return new SimpleStringProperty(score.toString());
         });
-        ScoreCol.setResizable(false);
-        ScoreCol.setReorderable(false);
+        scoreCol.setResizable(false);
+        scoreCol.setReorderable(false);
     }
 
     /**
@@ -391,7 +388,6 @@ public class TableViewController implements Initializable, Originator, Filters {
         saveState();
         mainPageController.launchAddEntryPage(-1);
     }
-
 
     /**
      * Creates a file chooser to open files of type *.csv, then passes the chosen CSV file into processCSV().
@@ -410,7 +406,6 @@ public class TableViewController implements Initializable, Originator, Filters {
         if (file != null) {
             processCSV(file);
         }
-
     }
 
     /**
@@ -423,27 +418,29 @@ public class TableViewController implements Initializable, Originator, Filters {
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             String headerLine = reader.readLine();
 
-            if (headerLine != null) {
+            if (headerLine != null && !headerLine.trim().isEmpty()) {
                 this.headerFields = List.of(headerLine.split(","));
+
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/csv_column_select.fxml"));
+                AnchorPane root = loader.load();
+
+                Stage popupStage = new Stage();
+
+                CSVColumnMatchController columnMatchController = loader.getController();
+                columnMatchController.init(headerFields, file, wineService, popupStage);
+
+                Scene scene = new Scene(root);
+                popupStage.setScene(scene);
+                popupStage.setResizable(false);
+                popupStage.setTitle("Vinekeeper - Import CSV");
+                javafx.scene.image.Image icon = new Image(getClass().getResourceAsStream("/images/vk-icon.png"));
+                popupStage.getIcons().add(icon);
+                popupStage.show();
+            } else {
+                Alert emptyFileAlert = new Alert(Alert.AlertType.ERROR, "Selected file is empty; import cancelled.");
+                emptyFileAlert.setHeaderText(null);
+                emptyFileAlert.show();
             }
-
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/csv_column_select.fxml"));
-            AnchorPane root = loader.load();
-
-            Stage popupStage = new Stage();
-
-            CSVColumnMatchController columnMatchController = loader.getController();
-            columnMatchController.init(headerFields, file, wineService);
-
-            Scene scene = new Scene(root);
-            popupStage.setScene(scene);
-            popupStage.setResizable(false);
-            popupStage.setTitle("Vinekeeper - Import CSV");
-            javafx.scene.image.Image icon = new Image(getClass().getResourceAsStream("/images/vk-icon.png"));
-            popupStage.getIcons().add(icon);
-            popupStage.show();
-
-
         } catch (IOException ex) {
             log.warn("Error processing CSV file", ex);
         }
@@ -463,15 +460,15 @@ public class TableViewController implements Initializable, Originator, Filters {
      */
     @FXML
     public void onResetFilters(ActionEvent actionEvent) {
-        filterService.detachFilterListeners();
+        filterController.detachFilterListeners();
 
         sorted = false;
         sortByDropdown.setValue("None");
-        filterService.resetFilters();
+        filterController.resetFilters();
 
         executeSearch();
 
-        filterService.checkFilters();
+        filterController.checkFilters();
     }
 
     /**
@@ -560,8 +557,6 @@ public class TableViewController implements Initializable, Originator, Filters {
                 wines.sort(Comparator.comparing(Wine::getPrice));
                 int i = 0;
                 int firstVal = 0;
-
-
                 while (i < wines.size()) {
                     if (wines.get(i).getPrice() == 0.0) {
                         i++;
@@ -570,15 +565,11 @@ public class TableViewController implements Initializable, Originator, Filters {
                         i += wines.size();
                     }
                 }
-
                 List<Wine> bad = wines.subList(0, firstVal);
                 List<Wine> good = wines.subList(firstVal, wines.size());
-
                 ArrayList<Wine> goodList = new ArrayList<>();
                 goodList.addAll(good);
                 goodList.addAll(bad);
-
-                //wines = FXCollections.observableArrayList(goodList);
                 wines.setAll(goodList);
                 break;
 
@@ -590,7 +581,6 @@ public class TableViewController implements Initializable, Originator, Filters {
                 wines.sort(Comparator.comparing(wine -> wine.getScores().stream().max(Integer::compare).orElse(0)));
                 int j = 0;
                 int firstValS = 0;
-
                 while (j < wines.size()) {
                     if (wines.get(j).getAverageScores() == 0) {
                         j++;
@@ -599,15 +589,11 @@ public class TableViewController implements Initializable, Originator, Filters {
                         j += wines.size();
                     }
                 }
-
                 List<Wine> badS = wines.subList(0, firstValS);
                 List<Wine> goodS = wines.subList(firstValS, wines.size());
-
                 ArrayList<Wine> goodListS = new ArrayList<>();
                 goodListS.addAll(goodS);
                 goodListS.addAll(badS);
-
-                //wines = FXCollections.observableArrayList(goodListS);
                 wines.setAll(goodListS);
                 break;
 
@@ -622,7 +608,6 @@ public class TableViewController implements Initializable, Originator, Filters {
      */
     private void updateNavigationState() {
         endIndex = (int) Math.min(startIndex + pageSize, wines.size());
-
         getPreviousButton.setDisable(startIndex == 0);
         startButton.setDisable(startIndex == 0);
         getNextButton.setDisable(endIndex == wines.size());
@@ -640,13 +625,12 @@ public class TableViewController implements Initializable, Originator, Filters {
      * Updates the final page text based on the total number of pages.
      */
     private void updateFinalPageText() {
-        if (wines.size() == 0) {
+        if (wines.isEmpty()) {
             totalWinesPages = 1;
         } else
             totalWinesPages = (int) Math.ceil(wines.size() / pageSize);
         endButton.setText(String.valueOf(totalWinesPages));
     }
-
 
     /**
      * Gets the filter/search parameters and then calls getBatch
@@ -655,9 +639,8 @@ public class TableViewController implements Initializable, Originator, Filters {
     @Override
     public void executeSearch() {
         try {
-            List<String> parameters = filterService.collateParameters();
+            List<String> parameters = filterController.collateParameters();
             if (!parameters.equals(previousParameters)) {
-                //wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
                 wines.setAll((wineService.getBatch(parameters)));
                 mainPageController.setCurrentWines(wines);
                 mainPageController.setParameters(parameters);
@@ -666,11 +649,8 @@ public class TableViewController implements Initializable, Originator, Filters {
                 setupRows();
                 previousParameters = parameters;
             }
-
         } catch (InvalidParameterException e) {
             log.info("User entered at least 1 invalid parameter " + e.getMessage());
         }
     }
-
-
 }

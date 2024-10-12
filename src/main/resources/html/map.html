@@ -28,6 +28,7 @@
     let heat;
     let markers = [];
     let newWinery;
+    let isMarkerModeEnabled = true;
 
     /**
      * This object can be returned to our java code, where we can call the functions we define inside it
@@ -39,11 +40,12 @@
         addHeatMapMarker: addHeatMapMarker,
         addHeatMapLayer: addHeatMapLayer,
         removeHeatMapLayer: removeHeatMapLayer,
-        removeSelectedMarker: removeSelectedMarker
+        removeSelectedMarker: removeSelectedMarker,
+        toggleMarkerMode: toggleMarkerMode,
     };
 
     /**
-     * creates and initialises the map, also defines on click event for both the whole map
+     * creates and initialises the map, also defines on click event for both map tiles
      * and a winery marker.
      */
     function initMap() {
@@ -59,16 +61,17 @@
         }).addTo(map)
 
         map.on("click", (map_event) => {
-            if (newWinery) {
-                map.removeLayer(newWinery); // Remove the old marker
+            if (isMarkerModeEnabled) {
+                if (newWinery) {
+                    map.removeLayer(newWinery); // Remove the old marker
+                }
+
+                const latlng = map.mouseEventToLatLng(map_event.originalEvent);
+                newWinery = new L.Marker(latlng, {opacity: 0.5});
+                newWinery.bindPopup("Winery will be placed here").openPopup();
+                newWinery.addTo(markersLayer);
+                javaScriptBridge.setTargetLatLong(`{"lat": ${latlng.lat}, "lng": ${latlng.lng}}`);
             }
-
-            const latlng = map.mouseEventToLatLng(map_event.originalEvent);
-            newWinery = new L.Marker(latlng, {opacity: 0.5});
-            newWinery.bindPopup("Winery will be placed here").openPopup();
-            newWinery.addTo(markersLayer);
-
-            javaScriptBridge.setTargetLatLong(`{"lat": ${latlng.lat}, "lng": ${latlng.lng}}`);
         });
 
     }
@@ -92,6 +95,9 @@
         heat.addLatLng(hm)
     }
 
+    function toggleMarkerMode(enable) {
+        isMarkerModeEnabled = enable;
+    }
     /**
      * Adds a marker to the winery layer where specified
      * @param title name of the winery
@@ -105,11 +111,9 @@
             const marker = marker_event.target;
             const latlng = marker.getLatLng();
             const popupContent = marker.getPopup() ? marker.getPopup().getContent() : '';
-
             // Pass lat, lng, and pop-up content to the JavaScript bridge
             javaScriptBridge.passMarkerInfo(`{"lat": ${latlng.lat}, "lng": ${latlng.lng}, "popupContent": ${JSON.stringify(popupContent)}}`);
         });
-
         markers.push(m)
         m.addTo(markersLayer)
     }
@@ -135,7 +139,7 @@
      * @param markerName name of the currently selected winery
      */
     function removeSelectedMarker(markerName) {
-        for (let i = 0; i < markers.length; i++) {
+        for (let i = 1; i < markers.length; i++) {
             const marker = markers[i];
             const popupContent = marker.getPopup() ? marker.getPopup().getContent() : '';
             if (popupContent === markerName) {

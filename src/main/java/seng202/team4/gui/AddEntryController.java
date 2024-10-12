@@ -5,6 +5,9 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.control.skin.ComboBoxListViewSkin;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import seng202.team4.models.Wine;
 import seng202.team4.repository.WineDAO;
 import seng202.team4.services.WineService;
@@ -126,6 +129,11 @@ public class AddEntryController {
         regionMenuButton.setDisable(true);
         submitResultLabel.setText("");
 
+        preventSpaceAutoComplete(countryMenuButton);
+        preventSpaceAutoComplete(regionMenuButton);
+        preventSpaceAutoComplete(vintageComboBox);
+        preventSpaceAutoComplete(varietyComboBox);
+
         // populate countries dropdown combo box, make it searchable and filtered
         ObservableList<String> countries = FXCollections.observableArrayList("Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo (Congo-Brazzaville)", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czechia (Czech Republic)", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar (Burma)", "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Korea", "North Macedonia", "Norway", "Oman", "Pakistan", "Palau", "Palestine State", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", "Romania", "Russia", "Rwanda", "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Turkey", "Turkmenistan", "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "US", "Uruguay", "Uzbekistan", "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe");
         FilteredList<String> filteredCountries = new FilteredList<>(countries);
@@ -184,6 +192,21 @@ public class AddEntryController {
     }
 
     /**
+     * Prevents the ComboBox from auto-completing when the space key is pressed.
+     * This method applies a custom skin to the ComboBox, which filters out the space key event
+     * to avoid triggering auto-complete when the user presses the space key.
+     * @param comboBox the ComboBox to apply the space key prevention behavior to.
+     */
+    private void preventSpaceAutoComplete(ComboBox<String> comboBox) {
+        ComboBoxListViewSkin<String> comboBoxListViewSkin = new ComboBoxListViewSkin<>(comboBox);
+        comboBoxListViewSkin.getPopupContent().addEventFilter(KeyEvent.ANY, (event) -> {
+            if (event.getCode() == KeyCode.SPACE) {
+                event.consume();
+            }
+        });
+        comboBox.setSkin(comboBoxListViewSkin);
+    }
+    /**
      * Sets wine data for editing based on the provided wine ID.
      * @param id the ID of the wine to be edited
      */
@@ -221,6 +244,13 @@ public class AddEntryController {
         if (wine.getDescription() != null) {
             descriptionTextArea.setText(wine.getDescription());
         }
+        populateAccolades();
+    }
+
+    /**
+     * Populates the input fields with the existing wine tasters, scores, and awards for updating.
+     */
+    private void populateAccolades() {
         List<String> tastersList = wine.getTasters();
         for (int i = 0; i < tastersList.size(); i++) {
             if (tastersList.get(i) != null) {
@@ -249,7 +279,6 @@ public class AddEntryController {
             }
         }
     }
-
     /**
      * Handles the action event for clicking on the logo in the header.
      * This method resets the main page and then displays the table view.
@@ -289,87 +318,9 @@ public class AddEntryController {
     private void addEntry() {
         boolean error = false;
         resetErrors();
-        for (int i = 0; i < 5; i++) {
-            TextField score = scores.get(i);
-            TextField taster = tasters.get(i);
-            score.setStyle("");
-            taster.setStyle("");
-            if (score.isDisabled()) {
-                break;
-            }
-            if ((score.getText().isEmpty() != taster.getText().isEmpty()) || AddEntryService.scoreError(score.getText())) {
-                score.setStyle("-fx-border-color: #EE4B2B;");
-                taster.setStyle("-fx-border-color: #EE4B2B;");
-                // Error in taster and score pair
-                submitResultLabel.setText("Every score must be between 0-100 and have a corresponding taster.");
-                error = true;
-            }
-        }
-        if (AddEntryService.priceError(priceTextField.getText())) {
-            submitResultLabel.setText("Please enter a valid Wine Price."); // No wine price
-            priceTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
-            error = true;
-        }
-        if (varietyComboBox.getValue() == null) {
-            submitResultLabel.setText("Please select a Wine Variety."); // No wine variety
-            varietyComboBox.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
-            error = true;
-        }
-        if (vintageComboBox.getValue() == null || !(vintageComboBox.getValue().matches("^(19|20)\\d{2}$")) || Integer.parseInt(vintageComboBox.getValue().toString()) > Year.now().getValue()) {
-            submitResultLabel.setText("Please select a valid Wine Vintage e.g. YYYY."); // No wine vintage or invalid
-            vintageComboBox.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
-            error = true;
-        }
-        if (regionMenuButton.isDisabled() || regionMenuButton.getValue() == null || regionMenuButton.getValue().equals("")) {
-            submitResultLabel.setText("Please enter a Region."); // No wine region
-            regionMenuButton.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
-            error = true;
-        }
-        if (countryMenuButton.getValue() == null) {
-            submitResultLabel.setText("Please select a Country from the dropdown."); // No wine country
-            countryMenuButton.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
-            error = true;
-        }
-        if (wineNameTextField.getText().isBlank() || wineNameTextField.getText().length() < 1 || wineNameTextField.getText().length() > 150) {
-            // Error in Wine name
-            submitResultLabel.setText("Wine name must be between 3 and 150 characters. Special characters are not allowed.");
-            wineNameTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
-            error = true;
-        }
-        if (wineryTextField.getText().isBlank() || wineryTextField.getText().length() < 1 || wineryTextField.getText().length() > 150) {
-            // Error in Winery name
-            submitResultLabel.setText("Winery name must be between 3 and 150 characters. Special characters are not allowed.");
-            wineryTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
-            error = true;
-        }
+        checkErrors();
         if (!error) {
-            if (this.wine != null) {
-                Wine updatedEntry = updateWine();
-                if (!wineService.isDuplicate(updatedEntry) || updatedEntry.equals(this.wine)) {
-                    if (wineService.update(this.wineID, updatedEntry) == 0) {
-                        log.info("entry successfully updated");
-                        History.getLastMemento();
-                        mainPageController.setWine(updatedEntry);
-                        mainPageController.resetMainPage();
-                        mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
-                    }
-                } else {
-                    submitResultLabel.setText("A wine entry with the same name, variety, vintage, winery and country exists. Please enter a unique wine.");
-                }
-            } else {
-                Wine newEntry = createWine();
-                if (!wineService.isDuplicate(newEntry)) {
-                    if (wineService.add(newEntry)) {
-                        log.info("entry successfully created");
-                        History.getLastMemento();
-                        mainPageController.setWine(newEntry);
-                        mainPageController.resetMainPage();
-                        mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
-                    }
-                } else {
-                    submitResultLabel.setText("A wine entry with the same name, variety, vintage, winery and country exists. Please enter a unique wine.");
-                }
-            }
+            processWine();
             ObservableList<Wine> wines = FXCollections.observableArrayList();
             List<String> parameters = new ArrayList<>(Collections.nCopies(8, null));
             wines.setAll((wineService.getBatch(parameters)));
@@ -469,6 +420,104 @@ public class AddEntryController {
                 wine.getNote(),
                 wine.getWishlisted(),
                 wine.getFavourited());
+    }
+
+    /**
+     * Processes a wine entry, updating it if it exists or creating a new one if it doesn't.
+     * This method validates if the wine is a duplicate before adding or updating.
+     * If the wine is successfully created or updated, the main page is refreshed and
+     * displays the new or updated wine details.
+     */
+    private void processWine() {
+        if (this.wine != null) {
+            Wine updatedEntry = updateWine();
+            if (!wineService.isDuplicate(updatedEntry) || updatedEntry.equals(this.wine)) {
+                if (wineService.update(this.wineID, updatedEntry) == 0) {
+                    log.info("entry successfully updated");
+                    History.getLastMemento();
+                    mainPageController.setWine(updatedEntry);
+                    mainPageController.resetMainPage();
+                    mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
+                }
+            } else {
+                submitResultLabel.setText("A wine entry with the same name, variety, vintage, winery and country exists. Please enter a unique wine.");
+            }
+        } else {
+            Wine newEntry = createWine();
+            if (!wineService.isDuplicate(newEntry)) {
+                if (wineService.add(newEntry)) {
+                    log.info("entry successfully created");
+                    History.getLastMemento();
+                    mainPageController.setWine(newEntry);
+                    mainPageController.resetMainPage();
+                    mainPageController.setMainDisplay("/fxml/individual_wine.fxml", IndividualWineController.class);
+                }
+            } else {
+                submitResultLabel.setText("A wine entry with the same name, variety, vintage, winery and country exists. Please enter a unique wine.");
+            }
+        }
+    }
+
+    /**
+     * Validates the user inputs and checks for any errors in the form fields before submission.
+     * Highlights erroneous fields in red and displays appropriate error messages.
+     * @return true if any errors are found, false otherwise.
+     */
+    private boolean checkErrors() {
+        boolean error = false;
+        for (int i = 0; i < 5; i++) {
+            TextField score = scores.get(i);
+            TextField taster = tasters.get(i);
+            score.setStyle("");
+            taster.setStyle("");
+            if (score.isDisabled()) {
+                break;
+            }
+            if ((score.getText().isEmpty() != taster.getText().isEmpty()) || AddEntryService.scoreError(score.getText())) {
+                score.setStyle("-fx-border-color: #EE4B2B;");
+                taster.setStyle("-fx-border-color: #EE4B2B;"); // Error in taster and score pair
+                submitResultLabel.setText("Every score must be between 0-100 and have a corresponding taster.");
+                error = true;
+            }
+        }
+        if (AddEntryService.priceError(priceTextField.getText())) {
+            submitResultLabel.setText("Please enter a valid Wine Price."); // No wine price
+            priceTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
+            error = true;
+        }
+        if (varietyComboBox.getValue() == null) {
+            submitResultLabel.setText("Please select a Wine Variety."); // No wine variety
+            varietyComboBox.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
+            error = true;
+        }
+        if (vintageComboBox.getValue() == null) {
+            submitResultLabel.setText("Please select a Wine Vintage."); // No wine vintage
+            vintageComboBox.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
+            error = true;
+        }
+        if (regionMenuButton.isDisabled() || regionMenuButton.getValue() == null || regionMenuButton.getValue().equals("")) {
+            submitResultLabel.setText("Please enter a Region."); // No wine region
+            regionMenuButton.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
+            error = true;
+        }
+        if (countryMenuButton.getValue() == null) {
+            submitResultLabel.setText("Please select a Country from the dropdown."); // No wine country
+            countryMenuButton.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
+            error = true;
+        }
+        if (wineNameTextField.getText().isBlank() || wineNameTextField.getText().length() < 1 || wineNameTextField.getText().length() > 150) {
+            // Error in Wine name
+            submitResultLabel.setText("Wine name must be between 3 and 150 characters. Special characters are not allowed.");
+            wineNameTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
+            error = true;
+        }
+        if (wineryTextField.getText().isBlank() || wineryTextField.getText().length() < 1 || wineryTextField.getText().length() > 150) {
+            // Error in Winery name
+            submitResultLabel.setText("Winery name must be between 3 and 150 characters. Special characters are not allowed.");
+            wineryTextField.setStyle("-fx-border-color: #EE4B2B;"); // Set text field to red error colour
+            error = true;
+        }
+        return error;
     }
 
     // Reset text fields to empty strings.

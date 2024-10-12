@@ -34,6 +34,7 @@ import java.util.stream.Collectors;
  */
 public class DataVisualisationController implements Initializable, Originator, Filters {
     private static final Log log = LogFactory.getLog(DataVisualisationController.class);
+
     // FXML fields for UI components
     @FXML
     public TextField inputPage;
@@ -87,8 +88,11 @@ public class DataVisualisationController implements Initializable, Originator, F
     private int endIndex;
     private int lastPageNumber;
     private final int NUM_CATEGORIES = 10;
+
+    // Data fields for wine storage and filtering services
+    private MainPageController mainPageController;
     private WineService wineService;
-    private FilterService filterService;
+    private FilterController filterController;
     private ObservableList<Wine> wines;
     private ObservableList<String> categoryOptions;
     private HashMap<String, Integer> distributionData;
@@ -104,12 +108,12 @@ public class DataVisualisationController implements Initializable, Originator, F
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        filterService = new FilterService(this);
+        filterController = new FilterController(this);
         wineService = new WineService();
-        filterService.addPriceFormatters();
-        filterService.addYearFormatters();
-        filterService.setFilteredLists();
-        filterService.checkFilters();
+        filterController.addPriceFormatters();
+        filterController.addYearFormatters();
+        filterController.setFilteredLists();
+        filterController.checkFilters();
         distributionData = new HashMap<>();
         wineCategories = new HashMap<>();
         previousButton.setDisable(true);
@@ -127,7 +131,7 @@ public class DataVisualisationController implements Initializable, Originator, F
         // Data fields for wine storage and filtering services
         wines = mainPageController.getCurrentWinesWines();
         List<String> parameters = mainPageController.getParameters();
-        filterService.restoreFilters(parameters);
+        filterController.restoreFilters(parameters);
     }
 
     /**
@@ -194,7 +198,7 @@ public class DataVisualisationController implements Initializable, Originator, F
      */
     @Override
     public void executeSearch() {
-        List<String> parameters = filterService.collateParameters();
+        List<String> parameters = filterController.collateParameters();
         if (!parameters.equals(previousParameters)) {
             alterCategoryOptions();
             executeGraphs();
@@ -223,7 +227,7 @@ public class DataVisualisationController implements Initializable, Originator, F
      */
     public void executeBatch() {
         try {
-            List<String> parameters = filterService.collateParameters();
+            List<String> parameters = filterController.collateParameters();
             wines = FXCollections.observableArrayList(wineService.getBatch(parameters));
             getWineCategories();
         } catch (InvalidParameterException e) {
@@ -239,7 +243,7 @@ public class DataVisualisationController implements Initializable, Originator, F
         String axisY = numericSelector.getValue();
         List<String> axisFields = Arrays.asList(axisX, axisY);
         try {
-            List<String> parameters = filterService.collateParameters();
+            List<String> parameters = filterController.collateParameters();
             distributionData = wineService.getAverageBatch(parameters, axisFields);
         } catch (InvalidParameterException e) {
             log.error("Error occurred when searching", e);
@@ -411,6 +415,7 @@ public class DataVisualisationController implements Initializable, Originator, F
                 .stream()
                 .map(Map.Entry::getKey)
                 .collect(Collectors.toList());
+
         // Set the categories on the X-axis
         ObservableList<String> categories = FXCollections.observableArrayList(categoriesToPlot);
         xAxis.setCategories(categories);
@@ -559,6 +564,7 @@ public class DataVisualisationController implements Initializable, Originator, F
             dataPoints.add(new XYChart.Data<>(blankCategory, 0));
             wineCount++;
         }
+
         // Add the data to the BarChart
         xAxis.setCategories(categories);
         XYChart.Series<String, Number> series = new XYChart.Series<>(dataPoints);
@@ -583,7 +589,7 @@ public class DataVisualisationController implements Initializable, Originator, F
     public void saveState() {
         try {
             String activeTab = tabPane.getSelectionModel().getSelectedItem().getText();
-            History.addMemento(new GraphingMemento(filterService.collateParameters(), "/fxml/data_visualisation.fxml", DataVisualisationController.class, categorySelector.getValue(),numericSelector.getValue(), currentIndex, currentIndexAvg, activeTab, wineCategories, distributionData));
+            History.addMemento(new GraphingMemento(filterController.collateParameters(), "/fxml/data_visualisation.fxml", DataVisualisationController.class, categorySelector.getValue(),numericSelector.getValue(), currentIndex, currentIndexAvg, activeTab, wineCategories, distributionData));
         } catch (InvalidParameterException e){
             log.info("User entered at least 1 invalid parameter " + e.getMessage());
         }
@@ -596,10 +602,10 @@ public class DataVisualisationController implements Initializable, Originator, F
     public void onResetFilters() {
         scatterChart.getData().clear();
         barChart.getData().clear();
-        filterService.detachFilterListeners();
-        filterService.resetFilters();
+        filterController.detachFilterListeners();
+        filterController.resetFilters();
         executeSearch();
-        filterService.checkFilters();
+        filterController.checkFilters();
     }
 
     /**
@@ -618,8 +624,8 @@ public class DataVisualisationController implements Initializable, Originator, F
         }
         distributionData = graphingMemento.getDistributionData();
         wineCategories = graphingMemento.getWineCategories();
-        filterService.detachFilterListeners();
-        filterService.restoreFilters(parameters);
+        filterController.detachFilterListeners();
+        filterController.restoreFilters(parameters);
         if (Objects.equals(parameters.get(1), null)) {
             regionDropdown.setDisable(true);
         }
@@ -630,7 +636,7 @@ public class DataVisualisationController implements Initializable, Originator, F
         currentIndexAvg = graphingMemento.getCurrentIndexAvg();
         updateGraphs();
         updatePageNumbers();
-        filterService.checkFilters();
+        filterController.checkFilters();
     }
 
     @Override
