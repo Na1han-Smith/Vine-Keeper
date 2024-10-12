@@ -222,9 +222,14 @@
                <Insets bottom="45.0" right="45.0" />
             </GridPane.margin>
          </Label>
+         <Button mnemonicParsing="false" onAction="#onApplyFilters" prefHeight="30.0" prefWidth="150.0" text="Apply Filters" GridPane.halignment="CENTER" GridPane.valignment="BOTTOM">
+            <GridPane.margin>
+               <Insets bottom="85.0" />
+            </GridPane.margin>
+         </Button>
          <Button mnemonicParsing="false" onAction="#onResetFilters" prefHeight="30.0" prefWidth="150.0" text="Reset Filters" GridPane.halignment="CENTER" GridPane.valignment="BOTTOM">
             <GridPane.margin>
-               <Insets bottom="90.0" />
+               <Insets bottom="40.0" />
             </GridPane.margin>
          </Button>
       </children>
