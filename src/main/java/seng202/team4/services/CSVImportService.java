@@ -1,7 +1,8 @@
 package seng202.team4.services;
 
-import seng202.team4.gui.CSVColumnMatchController;
-import seng202.team4.gui.TableViewController;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import seng202.team4.gui.MappingController;
 import seng202.team4.models.Wine;
 import seng202.team4.repository.DatabaseManager;
 
@@ -13,8 +14,6 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 /**
  * Service class for handling logic database operations for the CSV import process.
@@ -49,8 +48,7 @@ public class CSVImportService {
     private String taster = "Unknown";
     private List<Integer> colNumPerDBAttribute = new ArrayList<>();
     private File csvFile;
-    private static final Logger logger = Logger.getLogger(CSVColumnMatchController.class.getName());
-
+    private static final Logger logger = LogManager.getLogger(MappingController.class);
     /**
      * Constructs a new CSVImportService with the specified WineService and Logger.
      * @param wineService The WineService used for adding Wines to the database
@@ -163,7 +161,7 @@ public class CSVImportService {
                 wines.add(wine);
             }
         } catch (IOException | SQLException ex) {
-            Logger.getLogger(TableViewController.class.getName()).log(Level.SEVERE, "Error extracting wines from CSV file", ex);
+            logger.warn("Error extracting wines from CSV file", ex);
         }
         return wines;
     }
