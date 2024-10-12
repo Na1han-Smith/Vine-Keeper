@@ -77,7 +77,7 @@ public class FilterController {
         try {
             if (filters instanceof TableViewController) {
                 if (!((TableViewController) filters).getSearchField().getText().isBlank()) {
-                    parameters.set(0, ((TableViewController) filters).getSearchField().getText());  // Index 0: search bar
+                    parameters.set(0, ((TableViewController) filters).getSearchField().getText());
                 }
             }
             if (country == "Any Country" || country == "") {
@@ -95,19 +95,19 @@ public class FilterController {
             filters.getErrorLabel().setText(e.getMessage());
             throw new InvalidParameterException(e.getMessage());
         }
-        parameters.set(1, validCountry);  // Index 1: Country
-        parameters.set(2, validRegion);   // Index 2: Region
-        parameters.add(3, validVariety);  // Index 3: Variety
+        parameters.set(1, validCountry);
+        parameters.set(2, validRegion);
+        parameters.add(3, validVariety);
         if (!yearRange.isEmpty()) {
-            parameters.set(4, yearRange.get(0));  // Index 4: Min Vintage
+            parameters.set(4, yearRange.get(0));
             if (yearRange.size() > 1) {
-                parameters.set(5, yearRange.get(1));  // Index 5: Max Vintage
+                parameters.set(5, yearRange.get(1));
             }
         }
         if (!priceRange.isEmpty()) {
-            parameters.set(6, priceRange.get(0));  // Index 6: Min Price
+            parameters.set(6, priceRange.get(0));
             if (priceRange.size() > 1) {
-                parameters.set(7, priceRange.get(1));  // Index 7: Max Price
+                parameters.set(7, priceRange.get(1));
             }
         }
         return parameters;
@@ -156,16 +156,14 @@ public class FilterController {
         // Create a filter that only allows digits and a single decimal point
         UnaryOperator<TextFormatter.Change> priceFilter = change -> {
             String newText = change.getControlNewText();
-            // Regular expression allows digits, optional decimal point, and up to two decimal places
             if (newText.matches("|\\d+(\\.\\d{0,2})?|\\.\\d{1,2}")) {
-                return change; // Accept input if it matches the pattern
+                return change;
             }
-            return null; // Reject invalid input
+            return null;
         };
         // Create text formatters using the price filter
         TextFormatter<String> priceMinTextFormatter = new TextFormatter<>(priceFilter);
         TextFormatter<String> priceMaxTextFormatter = new TextFormatter<>(priceFilter);
-        // Set the text formatters to the respective text fields
         filters.getPriceMinField().setTextFormatter(priceMinTextFormatter);
         filters.getPriceMaxField().setTextFormatter(priceMaxTextFormatter);
     }

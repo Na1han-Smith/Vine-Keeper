@@ -67,7 +67,7 @@ public class MainPageController {
     private Node originalTop;
     private Wine individualWine;
     private Originator currentController;
-    private ObservableList<Wine> wines;  // wines returned from getBatch()
+    private ObservableList<Wine> wines;
     private Stage stage;
     private ObservableList<Wine> currentWines;
     private List<String> parameters;

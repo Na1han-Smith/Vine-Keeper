@@ -250,7 +250,6 @@ public class TableViewController implements Initializable, Originator, Filters {
     public void restoreState(Memento memento) {
         HomePageMemento homePageMemento = (HomePageMemento) memento;
         List<String> parameters = homePageMemento.getSearchParameters();
-        //wines = FXCollections.observableArrayList(homePageMemento.getWines());
 
 
         filterController.restoreFilters(parameters);
@@ -312,6 +311,10 @@ public class TableViewController implements Initializable, Originator, Filters {
         List<Wine> sublist = wines.subList(startIndex, endIndex);
         ObservableList<Wine> observableSublist = FXCollections.observableArrayList(sublist);
         mainTableView.setItems(observableSublist);
+        if (wines.size() == 0) {
+            Label placeholderLabel = new Label("No data available. Please adjust your filters or try a different search.");
+            mainTableView.setPlaceholder(placeholderLabel);
+        }
     }
 
     /**
