@@ -84,7 +84,7 @@ public class WineGuideController implements Initializable, Originator {
         wineTypeLabel.setText(wineType.getWineTypeName());
         pronunciationLabel.setText(wineType.getPronunciation());
         descriptionLabel.setText(wineType.getDescription());
-        tryWithLabel.setText(wineType.getDescription());
+        tryWithLabel.setText(wineType.getTryWith());
     }
 
     /**
