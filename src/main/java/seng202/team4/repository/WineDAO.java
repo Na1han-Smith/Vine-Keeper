@@ -4,7 +4,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.message.ParameterizedMessage;
 import seng202.team4.models.Location;
-import org.jetbrains.annotations.NotNull;
 import seng202.team4.models.Wine;
 import java.sql.*;
 import java.util.*;
@@ -128,11 +127,25 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
 
         int paramIndex = 1;
 
-        // Set filter parameters
-        for (int i = 1; i <= 7; i++) {
+        // Set filter parameters for country, region, and variety (string filters)
+        for (int i = 1; i <= 3; i++) {
             if (parameters.get(i) != null) {
                 stmt.setString(paramIndex++, "%" + parameters.get(i) + "%");
             }
+        }
+
+        // Set filter parameters for vintage and price (numeric filters)
+        if (parameters.get(4) != null) {
+            stmt.setInt(paramIndex++, Integer.parseInt(parameters.get(4)));
+        }
+        if (parameters.get(5) != null) {
+            stmt.setInt(paramIndex++, Integer.parseInt(parameters.get(5)));
+        }
+        if (parameters.get(6) != null) {
+            stmt.setFloat(paramIndex++, Float.parseFloat(parameters.get(6)));
+        }
+        if (parameters.get(7) != null) {
+            stmt.setFloat(paramIndex++, Float.parseFloat(parameters.get(7)));
         }
 
         // Set search words for each field in the search bar input
