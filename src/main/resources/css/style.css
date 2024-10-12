@@ -162,3 +162,30 @@ Off white: #f7f3f3
     -fx-border-insets: 0 0 0 0;
     -fx-border-radius: 0;
 }
+
+/* Style wine guide */
+
+.wineTypeButton {
+    -fx-pref-width: 150;
+    -fx-pref-height: 80;
+    -fx-background-color: linear-gradient(to bottom, #e6cdc4, #f7f3f3);
+    -fx-text-fill: #e6cdc4;
+}
+
+.wineTypeButton:hover {
+    -fx-background-color: #e6cdc4;
+    -fx-cursor: hand;
+}
+
+#wineTypeDisplayPane {
+    -fx-background-color: #f7f3f3;
+}
+
+#wineTypeVBox {
+    -fx-spacing: 20px;
+    -fx-border-radius: 20;
+}
+
+.wineTypeButtonText {
+    -fx-text-fill: #e6cdc4;
+}
