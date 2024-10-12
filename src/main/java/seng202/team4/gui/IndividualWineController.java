@@ -155,9 +155,9 @@ public class IndividualWineController implements Originator {
         tastingNotesLabel.setText(wine.getNote());
 
         if (tastingNotesLabel.getText() == null) {
-            editNotesButton.setText("Add Notes");
+            editNotesButton.setText("Add Note");
         } else {
-            editNotesButton.setText("Edit Notes");
+            editNotesButton.setText("Edit Note");
         }
 
         if (wine.getWishlisted() == 1) {

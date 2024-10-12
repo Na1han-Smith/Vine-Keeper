@@ -16,7 +16,6 @@ public class HomePageMemento implements Memento {
     private final String fxmlPath;
     private final Class<TableViewController> controller;
     private final int startIndex;
-    private final List<Wine> wines;
     private String sorting;
 
     /**
@@ -26,12 +25,11 @@ public class HomePageMemento implements Memento {
      * @param controller The class of the associated TableViewController.
      * @param startIndex The starting index of the results.
      */
-    public HomePageMemento(List<String> searchParameters, String fxmlPath, Class<TableViewController> controller, int startIndex, List<Wine> wines, String sorting) {
+    public HomePageMemento(List<String> searchParameters, String fxmlPath, Class<TableViewController> controller, int startIndex, String sorting) {
         this.searchParameters = searchParameters;
         this.fxmlPath = fxmlPath;
         this.controller = controller;
         this.startIndex = startIndex;
-        this.wines = wines;
         this.sorting = sorting;
     }
 
@@ -51,8 +49,5 @@ public class HomePageMemento implements Memento {
     }
     public int getStartIndex() {
         return startIndex;
-    }
-    public List<Wine> getWines() {
-        return wines;
     }
 }
