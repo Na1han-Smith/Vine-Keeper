@@ -63,7 +63,6 @@ public class TastingNotesController implements Originator {
             selected = mainPageController.getWine();
             if (selected.getNote() == null) {
                 selected.setNote("");
-                wineService.update(selected.getId(), selected);
             }
             wineName.setText(selected.getName());
             noteMainText.setText(selected.getNote());
@@ -102,6 +101,9 @@ public class TastingNotesController implements Originator {
             return row;
         });
         List<Wine> wines = wineService.getNotedWines();
+        if (select) {
+            wines.add(selected);
+        }
         ObservableList<Wine> goodWines = FXCollections.observableArrayList(wines);
         notes.setItems(goodWines);
         if (select) {
