@@ -56,3 +56,14 @@ CREATE TABLE IF NOT EXISTS "Wineries" (
                                           "Longitude"	FLOAT NOT NULL,
                                           PRIMARY KEY ("Name")
 );
+
+DROP TABLE IF EXISTS "WineType";
+CREATE TABLE IF NOT EXISTS "WineType" (
+                                          "WineTypeID"	INTEGER,
+                                          "WTName"	TEXT,
+                                          "Pronunciation"	TEXT,
+                                          "Description"	TEXT,
+                                          "TryWith"	TEXT,
+                                          "Colour"	TEXT,
+                                          PRIMARY KEY("WineTypeID")
+);
