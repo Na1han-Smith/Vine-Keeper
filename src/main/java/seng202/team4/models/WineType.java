@@ -29,4 +29,24 @@ public class WineType {
         this.tryWith = tryWith;
         this.colour = colour;
     }
+
+    public String getWineTypeName() {
+        return wineTypeName;
+    }
+
+    public String getPronunciation() {
+        return pronunciation;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public String getTryWith() {
+        return tryWith;
+    }
+
+    public String getColour() {
+        return colour;
+    }
 }

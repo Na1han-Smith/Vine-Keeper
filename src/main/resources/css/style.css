@@ -166,7 +166,7 @@ Off white: #f7f3f3
 /* Style wine guide */
 
 .wineTypeButton {
-    -fx-pref-width: 150;
+    -fx-pref-width: 170;
     -fx-pref-height: 80;
     -fx-background-color: linear-gradient(to bottom, #e6cdc4, #f7f3f3);
     -fx-text-fill: #e6cdc4;

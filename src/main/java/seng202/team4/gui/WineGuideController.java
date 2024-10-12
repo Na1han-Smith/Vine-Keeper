@@ -1,12 +1,19 @@
 package seng202.team4.gui;
 
 import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
+import seng202.team4.models.WineType;
+import seng202.team4.services.WineGuideService;
 import seng202.team4.utils.History;
 import seng202.team4.utils.Memento;
 import seng202.team4.utils.Originator;
 import seng202.team4.utils.StandardMemento;
+
+import java.net.URL;
+import java.util.ResourceBundle;
 
 /**
  * Controller for the Wine Guide page.
@@ -15,7 +22,7 @@ import seng202.team4.utils.StandardMemento;
  *
  * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
-public class WineGuideController implements Originator {
+public class WineGuideController implements Initializable, Originator {
 
     // class not yet implemented
     @FXML
@@ -36,6 +43,20 @@ public class WineGuideController implements Originator {
     private Button tastingNotesButton;
     @FXML
     private Button favouritesButton;
+    @FXML
+    private Label wineTypeLabel;
+    @FXML
+    private Label pronunciationLabel;
+    @FXML
+    private Label descriptionLabel;
+    @FXML
+    private Label tryWithLabel;
+    private WineGuideService wineGuideService;
+
+    @Override
+    public void initialize(URL url, ResourceBundle resourceBundle) {
+        this.wineGuideService = new WineGuideService();
+    }
 
     /**
      * Stores the current page details as a memento in the {@link History} class,
@@ -53,5 +74,80 @@ public class WineGuideController implements Originator {
     @Override
     public void restoreState(Memento memento) {
 
+    }
+
+    /**
+     * Sets label text for the right-hand-side wine type information pane.
+     * @param wineType The type of wine to be displayed.
+     */
+    public void setWineTypeInfo(WineType wineType) {
+        wineTypeLabel.setText(wineType.getWineTypeName());
+        pronunciationLabel.setText(wineType.getPronunciation());
+        descriptionLabel.setText(wineType.getDescription());
+        tryWithLabel.setText(wineType.getDescription());
+    }
+
+    /**
+     * Loads right-hand-side pane with information on the Riesling wine type.
+     */
+    public void onRieslingPressed() {
+        WineType riesling = wineGuideService.getWineType("Riesling");
+        setWineTypeInfo(riesling);
+    }
+
+    /**
+     * Loads right-hand-side pane with information on the Pinot Gris wine type.
+     */
+    public void onPinotGrisPressed() {
+        WineType pinotGris = wineGuideService.getWineType("Pinot Gris");
+        setWineTypeInfo(pinotGris);
+    }
+
+    /**
+     * Loads right-hand-side pane with information on the Chardonnay wine type.
+     */
+    public void onChardonnayPressed() {
+        WineType chardonnay = wineGuideService.getWineType("Chardonnay");
+        setWineTypeInfo(chardonnay);
+    }
+
+    /**
+     * Loads right-hand-side pane with information on the Sauvignon Blanc wine type.
+     */
+    public void onSauvignonBlancPressed() {
+        WineType sauvignonBlanc = wineGuideService.getWineType("Sauvignon Blanc");
+        setWineTypeInfo(sauvignonBlanc);
+    }
+
+    /**
+     * Loads right-hand-side pane with information on the Pinot Noir wine type.
+     */
+    public void onPinotNoirPressed() {
+        WineType pinotNoir = wineGuideService.getWineType("Pinot Noir");
+        setWineTypeInfo(pinotNoir);
+    }
+
+    /**
+     * Loads right-hand-side pane with information on the Zinfandel wine type.
+     */
+    public void onZinfandelPressed() {
+        WineType zinfandel = wineGuideService.getWineType("Zinfandel");
+        setWineTypeInfo(zinfandel);
+    }
+
+    /**
+     * Loads right-hand-side pane with information on the Syrah wine type.
+     */
+    public void onSyrahPressed() {
+        WineType syrah = wineGuideService.getWineType("Syrah");
+        setWineTypeInfo(syrah);
+    }
+
+    /**
+     * Loads right-hand-side pane with information on the Cabernet wine type.
+     */
+    public void onCabernetPressed() {
+        WineType cabernet = wineGuideService.getWineType("Cabernet Sauvignon");
+        setWineTypeInfo(cabernet);
     }
 }
