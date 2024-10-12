@@ -34,7 +34,6 @@ import java.util.stream.Collectors;
  */
 public class DataVisualisationController implements Initializable, Originator, Filters {
     private static final Log log = LogFactory.getLog(DataVisualisationController.class);
-
     // FXML fields for UI components
     @FXML
     public TextField inputPage;
@@ -88,13 +87,9 @@ public class DataVisualisationController implements Initializable, Originator, F
     private int endIndex;
     private int lastPageNumber;
     private final int NUM_CATEGORIES = 10;
-
-    // Data fields for wine storage and filtering services
-    private MainPageController mainPageController;
     private WineService wineService;
     private FilterService filterService;
     private ObservableList<Wine> wines;
-    private ObservableList<String> numericOptions;
     private ObservableList<String> categoryOptions;
     private HashMap<String, Integer> distributionData;
     private Map<String, Map<String, List<Wine>>> wineCategories;
@@ -129,7 +124,7 @@ public class DataVisualisationController implements Initializable, Originator, F
      * @param mainPageController instance of mainPageController required to inject addEntry and upload into the scene
      */
     public void setMainPageController(MainPageController mainPageController) {
-        this.mainPageController = mainPageController;
+        // Data fields for wine storage and filtering services
         wines = mainPageController.getCurrentWinesWines();
         List<String> parameters = mainPageController.getParameters();
         filterService.restoreFilters(parameters);
@@ -142,7 +137,7 @@ public class DataVisualisationController implements Initializable, Originator, F
      */
     public void setupAxisSelectors() {
         // setup observable list of options
-        numericOptions = FXCollections.observableArrayList("Score", "Price");
+        ObservableList<String> numericOptions = FXCollections.observableArrayList("Score", "Price");
         categoryOptions = FXCollections.observableArrayList("Country", "Region", "Variety", "Winery");
         // Add the options to the ComboBoxes
         numericSelector.setItems(numericOptions);
@@ -151,9 +146,7 @@ public class DataVisualisationController implements Initializable, Originator, F
         numericSelector.setOnAction(event -> executeGraphs());
         categorySelector.setOnAction(event -> executeGraphs());
         // Give tab pane and action event to set up graphs on tab change
-        tabPane.getSelectionModel().selectedItemProperty().addListener((observable, oldTab, newTab) -> {
-            executeGraphs();
-        });
+        tabPane.getSelectionModel().selectedItemProperty().addListener((observable, oldTab, newTab) -> executeGraphs());
     }
 
     /**
@@ -253,6 +246,10 @@ public class DataVisualisationController implements Initializable, Originator, F
         }
     }
 
+    /**
+     * Sets up the starting and ending indexes, runs updatePageNumbers
+     * and adds trigger for page number input.
+     */
     public void initializePages() {
         currentIndexAvg = 0;
         currentIndex = 0;
@@ -267,6 +264,9 @@ public class DataVisualisationController implements Initializable, Originator, F
         updatePageNumbers();
     }
 
+    /**
+     * Validation for when the user inputs incorrect page numbers.
+     */
     public void handlePageInput() {
         String inputText = inputPage.getText();
         // Check if the input is a valid integer
@@ -284,6 +284,9 @@ public class DataVisualisationController implements Initializable, Originator, F
         }
     }
 
+    /**
+     * Updates the graphs with new data, depending on what graph the user is looking at.
+     */
     public void updateGraphs() {
         if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
             initializeScatterChart();
@@ -292,6 +295,11 @@ public class DataVisualisationController implements Initializable, Originator, F
         }
     }
 
+    /**
+     * Checks if a given input can be cast to an integer or not
+     * @param input the string we are testing
+     * @return true is the string input can be made into an integer.
+     */
     private boolean isInteger(String input) {
         try {
             Integer.parseInt(input);
@@ -301,7 +309,11 @@ public class DataVisualisationController implements Initializable, Originator, F
         }
     }
 
-
+    /**
+     * When the user inputs a page number, we need to recalculate the
+     * indexes for the graphs to plot the right slice of data
+     * @param newPage the updated page number the user has inputted.
+     */
     public void updateCurrentIndex(int newPage) {
         // Calculate currentIndex based on which tab is selected
         if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
@@ -311,6 +323,10 @@ public class DataVisualisationController implements Initializable, Originator, F
         }
     }
 
+    /**
+     * Updates the display of page numbers when data indexes have been incremented or decremented
+     * Also disables and enables next and previous buttons
+     */
     public void updatePageNumbers() {
         String currentPage = "";
         String lastPage = "";
@@ -329,18 +345,13 @@ public class DataVisualisationController implements Initializable, Originator, F
         totalPageLabel.setText(" /" + lastPage);
 
         // Disable or enable next previous buttons
-        if (currentPage.equals(lastPage)) {
-            nextButton.setDisable(true);
-        } else {
-            nextButton.setDisable(false);
-        }
-        if ((Integer.parseInt(currentPage)) == 1) {
-            previousButton.setDisable(true);
-        } else {
-            previousButton.setDisable(false);
-        }
+        nextButton.setDisable(currentPage.equals(lastPage));
+        previousButton.setDisable((Integer.parseInt(currentPage)) == 1);
     }
 
+    /**
+     * Creates wineCategories HashMap for the scatter chart to use when plotting
+     */
     public void getWineCategories() {
         wineCategories.clear();
         for (Wine wine : wines) {
@@ -400,7 +411,6 @@ public class DataVisualisationController implements Initializable, Originator, F
                 .stream()
                 .map(Map.Entry::getKey)
                 .collect(Collectors.toList());
-
         // Set the categories on the X-axis
         ObservableList<String> categories = FXCollections.observableArrayList(categoriesToPlot);
         xAxis.setCategories(categories);
@@ -427,6 +437,11 @@ public class DataVisualisationController implements Initializable, Originator, F
         return category;
     }
 
+    /**
+     * Gets the value from the axis selector and gets the y data for the graphs to use.
+     * @param wine the object we are plotting, that we extract our data from
+     * @return the corresponding numeric data from a wine object for the graphs to plot
+     */
     private double getData(Wine wine) {
         double numericData = 0;
         if (Objects.equals(numericSelector.getValue(), "Score")) {
@@ -457,7 +472,10 @@ public class DataVisualisationController implements Initializable, Originator, F
         return new XYChart.Data<>(category, numericData);
     }
 
-
+    /**
+     * Detects what graph the user is looking at and decrements the graph
+     * and updates displays, run by previous button
+     */
     public void onGetPreviousPressed() {
         if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
             if (currentIndex >= NUM_CATEGORIES) {
@@ -474,6 +492,11 @@ public class DataVisualisationController implements Initializable, Originator, F
         }
     }
 
+    /**
+     * Detects what graph the user is looking at and increments the graph
+     * and updates displays, run by next button
+     */
+    @FXML
     public void onGetNextPressed() {
         if (tabPane.getSelectionModel().getSelectedItem() == pickerTab) {
             if (currentIndex + NUM_CATEGORIES <= endIndex) {
@@ -536,7 +559,6 @@ public class DataVisualisationController implements Initializable, Originator, F
             dataPoints.add(new XYChart.Data<>(blankCategory, 0));
             wineCount++;
         }
-
         // Add the data to the BarChart
         xAxis.setCategories(categories);
         XYChart.Series<String, Number> series = new XYChart.Series<>(dataPoints);
@@ -545,6 +567,9 @@ public class DataVisualisationController implements Initializable, Originator, F
         barChart.layout();
     }
 
+    /**
+     * Sets the first few javaFX bar chart colours
+     */
     public void setBarColours() {
         for (int i = 0; i < 12; i++) {
             barChart.lookupAll(".default-color"+ i +".chart-bar").forEach(node -> node.setStyle("-fx-bar-fill: #e6cdc4;"));
@@ -557,8 +582,8 @@ public class DataVisualisationController implements Initializable, Originator, F
     @Override
     public void saveState() {
         try {
-            History.addMemento(new GraphingMemento(filterService.collateParameters(), "/fxml/data_visualisation.fxml", DataVisualisationController.class));
-
+            String activeTab = tabPane.getSelectionModel().getSelectedItem().getText();
+            History.addMemento(new GraphingMemento(filterService.collateParameters(), "/fxml/data_visualisation.fxml", DataVisualisationController.class, categorySelector.getValue(),numericSelector.getValue(), currentIndex, currentIndexAvg, activeTab, wineCategories, distributionData));
         } catch (InvalidParameterException e){
             log.info("User entered at least 1 invalid parameter " + e.getMessage());
         }
@@ -585,11 +610,26 @@ public class DataVisualisationController implements Initializable, Originator, F
     public void restoreState(Memento memento) {
         GraphingMemento graphingMemento = (GraphingMemento) memento;
         List<String> parameters = graphingMemento.getSearchParameters();
+        String savedTab = graphingMemento.getActiveTab();
+        if (savedTab.equals(pickerTab.getText())) {
+            tabPane.getSelectionModel().select(pickerTab);
+        } else if (savedTab.equals(distributionTab.getText())) {
+            tabPane.getSelectionModel().select(distributionTab);
+        }
+        distributionData = graphingMemento.getDistributionData();
+        wineCategories = graphingMemento.getWineCategories();
         filterService.detachFilterListeners();
         filterService.restoreFilters(parameters);
         if (Objects.equals(parameters.get(1), null)) {
             regionDropdown.setDisable(true);
         }
+        categorySelector.setValue(graphingMemento.getxSelector());
+        numericSelector.setValue(graphingMemento.getySelector());
+        initializePages();
+        currentIndex = graphingMemento.getCurrentIndex();
+        currentIndexAvg = graphingMemento.getCurrentIndexAvg();
+        updateGraphs();
+        updatePageNumbers();
         filterService.checkFilters();
     }
 
@@ -639,7 +679,6 @@ public class DataVisualisationController implements Initializable, Originator, F
         return priceMaxField;
     }
 
-
     @Override
     public Label getErrorLabel() {
         return errorLabel;
@@ -649,5 +688,4 @@ public class DataVisualisationController implements Initializable, Originator, F
     public void setErrorLabelVisibility(boolean state) {
         errorLabel.setVisible(state);
     }
-
 }
