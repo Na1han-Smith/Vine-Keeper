@@ -153,7 +153,6 @@ public class WineService {
         parameters.set(2,wine.getCountry());
         parameters.set(3, wine.getVariety());
         parameters.set(4, Integer.toString(wine.getVintage()));
-        System.out.println(parameters);
         List<Wine> matches = wineDAO.checkDuplicate(parameters);
         if (matches == null || matches.isEmpty()) { // no matches, no possible duplicates
             return false;

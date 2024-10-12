@@ -29,7 +29,6 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
 
     @Override
     public List<Wine> getBatch(List<String> parameters) {
-        //System.out.println(parameters);
         String query = buildWineBatchQuery(parameters);
         try (Connection conn = manager.connect();
              PreparedStatement stmt = conn.prepareStatement(query)) {
@@ -262,7 +261,6 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
         while (rs.next()) {
             graphData.put(rs.getString(1), rs.getInt("AxisY"));
         }
-        //System.out.println("Data: " + graphData);
         return graphData;
     }
 
@@ -917,9 +915,7 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
 
             conn.setAutoCommit(false);
             setDuplicatePreparedStatement(stmt, parameters, null);
-            System.out.println("statement = " + stmt);
             ResultSet rs = stmt.executeQuery();
-            System.out.println("Result = " + rs);
 
             return getDuplicatesFromResult(rs);
         } catch (SQLException e) {
