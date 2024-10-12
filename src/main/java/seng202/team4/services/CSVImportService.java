@@ -155,7 +155,7 @@ public class CSVImportService {
                         awards,
                         List.of(score),
                         List.of(taster),
-                        "",
+                        null,
                         0,
                         0);
                 wines.add(wine);

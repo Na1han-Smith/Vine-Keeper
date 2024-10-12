@@ -1,51 +1,45 @@
-# SENG202 Template Project Overview
-Welcome to the template project for SENG202-2024 which you will transform into your own.
-This README file includes some useful information to help you get started.
-However, we expect that this README becomes your own
+# VineKeeper: SENG202 Project Overview
+VineKeeper is a powerful tool designed to help you manage, explore, and expand your knowledge of wine. Built specifically for Linux systems, VineKeeper offers a comprehensive range of features aimed at both casual enthusiasts and dedicated collectors.
+## Key Features
 
-## Authors
-- SENG202 Teaching team
+### 1. **Advanced Wine Filtering and Search**
+- **Filter Wines**: Find the perfect wine by filtering based on country, region, price, or vintage.
+- **Keyword Search**: Quickly access wines from our extensive database using keyword-based search.
+
+### 2. **Personalized Wine Lists**
+- **Favorites List**: Curate your own collection of favorite wines to keep track of the ones you love.
+- **Wishlist**: Save wines you'd like to try in the future to your wishlist, helping you track of wines you'd love to try.
+
+### 3. **Tasting Notes**
+- **Wine Journey Tracking**: Document and manage your wine tasting experiences by writing personalized tasting notes for the wines you've tried. This feature helps you record details like flavors, aromas, and your overall impressions of each wine.
+
+### 4. **Wine Database Management**
+- **Custom Wine Entries**: Seamlessly add, edit, and delete wine entries to keep your database tailored to your personal needs.
+
+### 5. **Data Visualization**
+- **Custom Graphs**: Visualize your data by creating custom graphs based on wine attributes, allowing you to better understand trends and preferences in your collection.
+- **Winery Mapping**: Plot wineries on an integrated map, making it easy to locate and explore wine-producing regions and vineyards.
+
+### 6. **CSV Data Import**
+- **Data Expansion**: If you need additional data, VineKeeper allows you to import wine information from external CSV files, ensuring your database stays up to date with the latest trends.
+
+
+## Running the App
+To run the application navigate to the directory where the file is stored via the terminal. The app can be launched with the command "java -jar VineKeeper.jar". This will launch the app with the data we provide 
+which includes 126,000 wines for you to view. A file called appData will be generated containing the wine data from the application. A second artifact generated is the logs directory. You don’t need to concern 
+yourself with either of these and to ensure the smooth running of the application we ask that you not alter these.
 
 ## Prerequisites
 - JDK >= 21 [click here to get the latest stable OpenJDK release (as of writing this README)](https://jdk.java.net/18/)
 - Gradle [Download](https://gradle.org/releases/) and [Install](https://gradle.org/install/)
 
+## Authors
+- Hannah Grace
+- Tannin Heeley
+- Ben Irvine
+- Alex McLaughlan
+- Fergus Ord
+- Nathan Smith
+- SENG202 Teaching team
 
-## What's Included
-This project comes with some basic examples of the following (including dependencies in the build.gradle file):
-- JavaFX
-- Logging (with Log4J)
-- Junit 5
-- Mockito (mocking unit tests)
-- Cucumber (for acceptance testing)
 
-We have also included a basic setup of the Gradle project and Tasks required for the course including:
-- Required dependencies for the functionality above
-- Build plugins:
-    - JavaFX Gradle plugin for working with (and packaging) JavaFX applications easily
-
-You are expected to understand the content provided and build your application on top of it. If there is anything you
-would like more information about please reach out to the tutors.
-
-## Importing Project (Using IntelliJ)
-IntelliJ has built-in support for Gradle. To import your project:
-
-- Launch IntelliJ and choose `Open` from the start-up window.
-- Select the project and click open
-- At this point in the bottom right notifications you may be prompted to 'load gradle scripts', If so, click load
-
-**Note:** *If you run into dependency issues when running the app or the Gradle pop up doesn't appear then open the Gradle sidebar and click the Refresh icon.*
-
-# TODO
-
-## Rename Project
-- Open `build.gradle` and change all references to `team0` with your team number eg. `team13`
-- Rename the directory `src/main/java/seng202/team0` to your team number eg. `src/main/java/seng202/team13`
-
-## Build Project 
-1. Open a command line interface inside the project directory and run `./gradlew run` to build a .jar file. The file is located at target/wino-1.0-SNAPSHOT.jar
-
-## Run App
-- If you haven't already, Build the project.
-- Open a command line interface inside the project directory and run `cd target` to change into the target directory.
-- Run the command `java -jar wino-1.0-SNAPSHOT.jar` to open the application.
