@@ -60,10 +60,6 @@ public class TableViewController implements Initializable, Originator, Filters {
     @FXML
     private ComboBox<String> sortByDropdown;
     @FXML
-    private Button uploadSourceButton;
-    @FXML
-    private Button addEntryButton;
-    @FXML
     private ComboBox<String> countryDropdown;
     @FXML
     private ComboBox<String> regionDropdown;
@@ -105,22 +101,16 @@ public class TableViewController implements Initializable, Originator, Filters {
     private Button endButton;
     private MainPageController mainPageController;
     private WineService wineService;
-    private boolean isNewSearch = false;
-    private TableViewService tableViewService;
-    private LocationService locationService;
     private FilterController filterController;
     private final ObservableList<String> sortByOptions =
             FXCollections.observableArrayList("None", "Vintage (Low to High)","Vintage (High to Low)",
                     "Price (Low to High)", "Price (High to Low)", "Score (Low to High)", "Score (High to Low)");
     private  ObservableList<Wine> wines;
     private Desktop desktop = Desktop.getDesktop();
-    private List<String> headerFields = new ArrayList<>();
-    private int totalWinesPages;
-    private double pageSize = 14.0;
+    private final double pageSize = 14.0;
     private int startIndex;
     private int endIndex;
     private boolean sorted = false;
-    private int searchNumber = 0;
     private List<String> previousParameters = new ArrayList<>();
 
 
@@ -134,8 +124,6 @@ public class TableViewController implements Initializable, Originator, Filters {
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        tableViewService = new TableViewService(new LocationService(), new WineService());
-        locationService = new LocationService();
         filterController = new FilterController(this);
         wineService = new WineService();
 
@@ -419,7 +407,7 @@ public class TableViewController implements Initializable, Originator, Filters {
             String headerLine = reader.readLine();
 
             if (headerLine != null && !headerLine.trim().isEmpty()) {
-                this.headerFields = List.of(headerLine.split(","));
+                List<String> headerFields = List.of(headerLine.split(","));
 
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/csv_column_select.fxml"));
                 AnchorPane root = loader.load();
@@ -444,14 +432,6 @@ public class TableViewController implements Initializable, Originator, Filters {
         } catch (IOException ex) {
             log.warn("Error processing CSV file", ex);
         }
-    }
-
-    /**
-     * Opens a pop-up window to confirm which fields to import from the CSV file.
-     * @param headerFields List of all header field names on the CSV
-     */
-    private void confirmFieldOrder(String[] headerFields) {
-        // To be implemented
     }
 
     /**
@@ -643,6 +623,7 @@ public class TableViewController implements Initializable, Originator, Filters {
      * Updates the final page text based on the total number of pages.
      */
     private void updateFinalPageText() {
+        int totalWinesPages;
         if (wines.isEmpty()) {
             totalWinesPages = 1;
         } else

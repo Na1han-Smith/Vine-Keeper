@@ -25,10 +25,14 @@ import java.util.*;
  * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class IndividualWineController implements Originator {
-    public ImageView starImage;
-    public ImageView heartImage;
-    public Button editNotesButton;
-    public GridPane scoreTasterGrid;
+    @FXML
+    private ImageView starImage;
+    @FXML
+    private ImageView heartImage;
+    @FXML
+    private Button editNotesButton;
+    @FXML
+    private GridPane scoreTasterGrid;
     @FXML
     private ToggleButton wishlistButton;
     @FXML
@@ -42,17 +46,11 @@ public class IndividualWineController implements Originator {
     @FXML
     private Label priceLabel;
     @FXML
-    private Button editButton;
-    @FXML
-    private Button deleteButton;
-    @FXML
     private Label awardsLabel;
     @FXML
     private Label tastingNotesLabel;
     @FXML
     private Label varietyLabel;
-    @FXML
-    private Button tastingNotesButton;
     @FXML
     private Label wineName;
     @FXML
