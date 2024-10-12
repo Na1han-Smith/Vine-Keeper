@@ -26,7 +26,6 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
      * @param parameters List of form [searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax]
      * @return list of wines which match ALL search conditions entered by filters and search bar.
      */
-
     @Override
     public List<Wine> getBatch(List<String> parameters) {
         String query = buildWineBatchQuery(parameters);
@@ -44,6 +43,12 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
         return Collections.emptyList();
     }
 
+    /**
+     * Builds a dynamic SQL query for retrieving a batch of wines.
+     *
+     * @param parameters The list of filter and search parameters.
+     * @return The SQL query as a string.
+     */
     private String buildWineBatchQuery(List<String> parameters) {
         StringBuilder query = new StringBuilder();
         query.append("SELECT * FROM WineTable ")
@@ -60,6 +65,12 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
         return query.toString();
     }
 
+    /**
+     * Adds filter conditions to the SQL query based on provided parameters.
+     *
+     * @param parameters The list of filter parameters.
+     * @param query The SQL query being constructed.
+     */
     private void addFiltersToQuery(List<String> parameters, StringBuilder query) {
         if (parameters.get(1) != null) query.append(" AND country LIKE ?");
         if (parameters.get(2) != null) query.append(" AND region LIKE ?");
@@ -70,6 +81,12 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
         if (parameters.get(7) != null) query.append(" AND price <= ?");
     }
 
+    /**
+     * Adds search conditions to the SQL query for search bar input.
+     *
+     * @param searchText The search text entered by the user.
+     * @param query The SQL query being constructed.
+     */
     private void addSearchConditionsToQuery(String searchText, StringBuilder query) {
         if (searchText != null && !searchText.isEmpty()) {
             // Split the search text into individual terms by whitespace
@@ -240,6 +257,12 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
         return null;
     }
 
+    /**
+     * Builds a dynamic SQL query for retrieving a batch of wines for graphing.
+     *
+     * @param parameters The list of filter and search parameters.
+     * @return The SQL query as a string.
+     */
     private String buildGraphBatchQuery(List<String> parameters, List<String> graphAxis) {
         String axisX = graphAxis.get(0);
         String axisY = graphAxis.get(1);
@@ -256,6 +279,12 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
         return query.toString();
     }
 
+    /**
+     * Converts the ResultSet from a SQL query into a HashMap.
+     *
+     * @param rs The ResultSet containing the results of a SQL query.
+     * @return A List of Wine objects representing the wines in the ResultSet.
+     */
     private HashMap<String, Integer> extractGraphData(ResultSet rs) throws SQLException {
         HashMap<String, Integer> graphData = new HashMap<>();
         while (rs.next()) {
@@ -264,7 +293,12 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
         return graphData;
     }
 
-
+    /**
+     * Finds details of a wine given an ID.
+     *
+     * @param id ID of the wine user is looking to get the details of
+     * @return Wine object matching the ID given.
+     */
     @Override
     public Wine getOne(Integer id) {
         StringBuilder queryBuild = new StringBuilder();
@@ -378,6 +412,12 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
         }
     }
 
+    /**
+     * Adds a new Wine entry to the database.
+     *
+     * @param entry The Wine object to be added.
+     * @return true if the addition is successful, false otherwise.
+     */
     @Override
     public boolean add(Wine entry) {
         try (Connection conn = manager.connect()) {
@@ -398,6 +438,14 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
         }
     }
 
+    /**
+     * Inserts a new location or retrieves an existing one for the given wine.
+     *
+     * @param entry The Wine object containing location details.
+     * @param conn  The database connection.
+     * @return The Location ID.
+     * @throws SQLException If a database access error occurs.
+     */
     private int insertOrRetrieveLocation(Wine entry, Connection conn) throws SQLException {
         String sqlFindLocation = "SELECT LocID FROM Location WHERE Country=? AND Region=?";
         try (PreparedStatement stmtFindLocation = conn.prepareStatement(sqlFindLocation)) {
@@ -423,6 +471,15 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
         throw new SQLException("Failed to insert or retrieve location");
     }
 
+    /**
+     * Inserts a new wine entry into the database.
+     *
+     * @param entry The Wine object containing the wine details.
+     * @param conn  The database connection.
+     * @param locID The Location ID for the wine.
+     * @return The Wine ID of the newly inserted wine.
+     * @throws SQLException If a database access error occurs.
+     */
     private int insertWineEntry(Wine entry, Connection conn, int locID) throws SQLException {
         String sqlWine = "INSERT INTO WineTable (Name, Vintage, Variety, Price, Winery, Wishlisted, Favourited, Description, LocID) VALUES(?,?,?,?,?,?,?,?,?)";
         try (PreparedStatement stmtWine = conn.prepareStatement(sqlWine, Statement.RETURN_GENERATED_KEYS)) {
@@ -445,6 +502,12 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
         throw new SQLException("Failed to insert wine entry");
     }
 
+    /**
+     * Deletes a wine entry from the database.
+     *
+     * @param id The ID of the wine to be deleted.
+     * @return true if the deletion is successful, false otherwise.
+     */
     @Override
     public boolean delete(Integer id) {
         try (Connection conn = manager.connect()) {
@@ -552,7 +615,13 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
         }
     }
 
-
+    /**
+     * Updates a wine entry in the database.
+     *
+     * @param id    The ID of the wine to be updated.
+     * @param entry The Wine object containing updated details.
+     * @return 0 if the update is successful, 1 if an error occurs.
+     */
     @Override
     public int update(Integer id, Wine entry) {
         try (Connection conn = manager.connect()) {
@@ -908,6 +977,12 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
         return lastID;
     }
 
+    /**
+     * Checks if a wine with the same properties as the provided parameters already exists in the database.
+     *
+     * @param parameters A list of parameters representing wine properties to check for duplicates [Name, Winery, Country, Variety, Vintage].
+     * @return A list of Wine objects that are considered duplicates.
+     */
     public List<Wine> checkDuplicate(List<String> parameters) {
         String query = buildDuplicateCheck(parameters);
         try (Connection conn = manager.connect();
@@ -924,6 +999,12 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
         return Collections.emptyList();
     }
 
+    /**
+     * Builds a SQL query to check for duplicate wines.
+     *
+     * @param parameters A list of parameters representing wine properties to check for duplicates.
+     * @return A string representing the SQL query for duplicate checking.
+     */
     private String buildDuplicateCheck(List<String> parameters) {
         StringBuilder query = new StringBuilder();
         query.append("SELECT * FROM WineTable ")
@@ -936,6 +1017,12 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
         return query.toString();
     }
 
+    /**
+     * Adds filter conditions to the SQL query to check for duplicate wine entries.
+     *
+     * @param parameters A list of parameters representing wine properties to check for duplicates.
+     * @param query      The SQL query being constructed.
+     */
     private void addDuplicateFiltersToQuery(List<String> parameters, StringBuilder query) {
         if (parameters.get(0) != null) query.append(" AND name = ?");
         if (parameters.get(1) != null) query.append(" AND winery = ?");
@@ -944,6 +1031,14 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
         if (parameters.get(4) != null) query.append(" AND vintage = ?");
     }
 
+    /**
+     * Sets the parameters for the prepared statement to check for duplicate wine entries.
+     *
+     * @param stmt       The PreparedStatement to set the parameters for.
+     * @param parameters A list of parameters representing wine properties to check for duplicates.
+     * @param searchWords Not used in this method, can be null.
+     * @throws SQLException If an error occurs while setting the statement parameters.
+     */
     private void setDuplicatePreparedStatement(PreparedStatement stmt, List<String> parameters, List<String> searchWords) throws SQLException {
         int paramIndex = 1;
 
@@ -955,6 +1050,12 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
         }
     }
 
+    /**
+     * Converts a ResultSet from a duplicate check query into a list of Wine objects.
+     *
+     * @param rs The ResultSet containing the results of the duplicate check query.
+     * @return A list of Wine objects that are considered duplicates.
+     */
     private List<Wine> getDuplicatesFromResult(ResultSet rs) {
         List<Wine> wines = new ArrayList<>();
 
@@ -982,7 +1083,6 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
         } catch (SQLException e) {
             log.error("Error occurred while retrieving wines from result set", e);
         }
-
         return wines;
     }
 }
