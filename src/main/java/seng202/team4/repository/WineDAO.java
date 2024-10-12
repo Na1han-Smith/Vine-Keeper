@@ -258,8 +258,6 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
         String query = buildGraphBatchQuery(parameters, graphAxis);
         try (Connection conn = manager.connect();
              PreparedStatement stmt = conn.prepareStatement(query)) {
-
-            //setParametersForGraphQuery(stmt, parameters);
             setPreparedStatementParameters(stmt, parameters, null);
             ResultSet rs = stmt.executeQuery();
             return extractGraphData(rs);
@@ -288,7 +286,7 @@ public class WineDAO implements DAOInterface<Wine, Integer> {
 
         addFiltersToQuery(parameters, query);
         query.append(" GROUP BY ").append(axisX);
-
+        System.out.println(query);
         return query.toString();
     }
 
