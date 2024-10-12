@@ -61,7 +61,6 @@ public class CSVColumnMatchController {
     private WineService wineService;
     CSVImportService csvImportService;
     Stage stage;
-    Stage stage;
 
     /**
      * Initialises the dropdown lists containing column names from the imported CSV file.
