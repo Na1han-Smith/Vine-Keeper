@@ -114,7 +114,7 @@ public class LocationDAO implements DAOInterface<Location, Integer> {
             pstmt.setInt(1, id);
             return pstmt.executeUpdate() >= 1;
         } catch (SQLException e) {
-            log.error("Error occurred while deleting location with ID " + id, e); // TODO display message to user
+            log.error("Error occurred while deleting location with ID " + id, e);
         }
         return false;
     }
