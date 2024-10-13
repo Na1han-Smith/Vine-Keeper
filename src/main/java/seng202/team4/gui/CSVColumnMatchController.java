@@ -52,7 +52,8 @@ public class CSVColumnMatchController {
     @FXML
     private Button confirmButton;
     private List<String> headerFields;
-    private List<ComboBox<String>> dropdowns = new ArrayList<>();
+    private List<ComboBox<String>> dropdownsOpt = new ArrayList<>();
+    private List<ComboBox<String>> dropdownsReq = new ArrayList<>();
     private static final Logger logger = LogManager.getLogger(CSVColumnMatchController.class);
     private List<Integer> colNumPerDBAttribute = new ArrayList<>();
     private List<String> colNamePerDBAttribute = new ArrayList<>();
@@ -79,11 +80,12 @@ public class CSVColumnMatchController {
      * Loops through each Combobox, setting their list of dropdown items to the imported column header names.
      */
     public void setColumnNameDropdowns() {
-        this.dropdowns = List.of(nameColDropdown, wineryColDropdown, varietyColDropdown, vintageColDropdown,
-                descriptionColDropdown, countryColDropdown, regionColDropdown, priceColDropdown,
+        this.dropdownsOpt = List.of(descriptionColDropdown, priceColDropdown,
                 scoreColDropdown, tasterColDropdown);
+        this.dropdownsReq = List.of(nameColDropdown, wineryColDropdown, varietyColDropdown, vintageColDropdown,
+                countryColDropdown, regionColDropdown);
 
-        if (dropdowns.isEmpty()) {
+        if (dropdownsOpt.isEmpty() && dropdownsReq.isEmpty()) {
             logger.warn("No ComboBox elements were initialized");
             return;
         }
@@ -92,7 +94,10 @@ public class CSVColumnMatchController {
         headers.addAll(headerFields);
 
         if (headerFields != null) {
-            for (ComboBox<String> dropdown : dropdowns) {
+            for (ComboBox<String> dropdown : dropdownsOpt) {
+                dropdown.setItems(headers);
+            }
+            for (ComboBox<String> dropdown : dropdownsReq) {
                 dropdown.setItems(headers);
             }
         } else {
@@ -107,7 +112,7 @@ public class CSVColumnMatchController {
      */
     public void onConfirmPressed() {
         getDropdownSelections();
-        Alert confirmImport = new Alert(Alert.AlertType.CONFIRMATION, "Import " + colNumPerDBAttribute.size() + " columns into application from " + dropdowns.size() + " columns in CSV?");
+        Alert confirmImport = new Alert(Alert.AlertType.CONFIRMATION, "Import " + colNumPerDBAttribute.size() + " columns into application from " + (dropdownsOpt.size() + dropdownsReq.size()) + " columns in CSV?");
         confirmImport.setTitle("Confirm Import");
         confirmImport.setHeaderText(null);
         Optional<ButtonType> result = confirmImport.showAndWait();
@@ -124,7 +129,21 @@ public class CSVColumnMatchController {
      */
     private void getDropdownSelections() {
         int i = 0;
-        for (ComboBox<String> dropdown: dropdowns) {
+        for (ComboBox<String> dropdown: dropdownsOpt) {
+            String selection = dropdown.getSelectionModel().getSelectedItem();
+            if (selection == null) {
+                colNamePerDBAttribute.add("");
+                colNumPerDBAttribute.add(null);
+            } else {
+                colNamePerDBAttribute.add(selection);
+                colNumPerDBAttribute.add(headerFields.indexOf(selection));
+            }
+            if (colNumPerDBAttribute.get(i) != null) {
+                logger.info("Column " + colNamePerDBAttribute.get(i) + " (col# " + colNumPerDBAttribute.get(i) + ") pending insertion into db attribute " + attrNames.get(i));
+            }
+            i++;
+        }
+        for (ComboBox<String> dropdown: dropdownsReq) {
             String selection = dropdown.getSelectionModel().getSelectedItem();
             if (selection == null) {
                 colNamePerDBAttribute.add("");
