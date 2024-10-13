@@ -33,7 +33,7 @@ yourself with either of these and to ensure the smooth running of the applicatio
 To run the JUnit tests, the command "./gradlew test" can be used in the terminal. This will run the tests and display whether the build was successful. The test coverage report can be accessed following the path team-4 -> build -> reports -> tests -> coverage -> index.html
 
 ## How to reset the database
-To reset the database to the default wine entries, the database can be deleted, under the name "DBwTestData.db". Any time the app is run, the build will automatically regenerate the default database, so deleting this will allow it to be reset in the next build.
+To reset the database to the default wine entries, the database can be deleted, under the name "appData.db". Any time the app is run, the build will automatically regenerate the default database, so deleting this will allow it to be reset in the next build.
 
 ## Prerequisites
 - JDK >= 21 [click here to get the latest stable OpenJDK release (as of writing this README)](https://jdk.java.net/18/)
