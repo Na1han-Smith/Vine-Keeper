@@ -114,16 +114,16 @@ Off white: #f7f3f3
 
 .table-view .column-header {
     -fx-background-color: transparent;
-
 }
 
-.table-view .column-header:hover {
+.table-view .favWishColHeader:hover {
     -fx-background-color: #e6cdc4;
     -fx-cursor: hand;
 }
 
 .table-view:row-selection .table-row-cell:hover {
     -fx-background-color: #e6cdc4;
+    -fx-cursor: hand;
 }
 
 /* Style tab-pane */
