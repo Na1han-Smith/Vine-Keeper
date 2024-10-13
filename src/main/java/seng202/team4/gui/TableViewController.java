@@ -155,11 +155,13 @@ public class TableViewController implements Initializable, Originator, Filters {
      */
     public void setMainPageController(MainPageController mainPageController) {
         this.mainPageController = mainPageController;
-        if (mainPageController.getWines() == null) {
+        if (mainPageController.getWines().isEmpty()) {
             executeSearch();
             mainPageController.setWines(wines);
+            System.out.println("if = " + wines.size());
         } else {
             wines = mainPageController.getWines();
+            System.out.println("else = " +wines.size());
             startIndex = 0;
             updateFinalPageText();
             setupRows();
@@ -644,6 +646,8 @@ public class TableViewController implements Initializable, Originator, Filters {
     public void executeSearch() {
         try {
             List<String> parameters = filterController.collateParameters();
+            System.out.println("current parameters = " + parameters);
+            System.out.println("previousParameters = " + previousParameters);
             if (!parameters.equals(previousParameters)) {
                 wines.setAll((wineService.getBatch(parameters)));
                 mainPageController.setCurrentWines(wines);
@@ -652,9 +656,15 @@ public class TableViewController implements Initializable, Originator, Filters {
                 updateFinalPageText();
                 setupRows();
                 previousParameters = parameters;
+                System.out.println("previousParameters = " + previousParameters);
             }
         } catch (InvalidParameterException e) {
             log.info("User entered at least 1 invalid parameter " + e.getMessage());
         }
+    }
+
+    public void refreshPage() {
+        filterController.resetFilters();
+        executeSearch();
     }
 }
