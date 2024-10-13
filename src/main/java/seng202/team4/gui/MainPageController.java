@@ -1,5 +1,6 @@
 package seng202.team4.gui;
 
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -67,7 +68,7 @@ public class MainPageController {
     private Node originalTop;
     private Wine individualWine;
     private Originator currentController;
-    private ObservableList<Wine> wines;
+    private ObservableList<Wine> wines = FXCollections.observableArrayList();
     private Stage stage;
     private ObservableList<Wine> currentWines;
     private List<String> parameters;
@@ -90,11 +91,12 @@ public class MainPageController {
     }
 
     public void setWines(ObservableList<Wine> wines) {
-        this.wines = wines;
+        System.out.println("setting wines");
+        this.wines.setAll(wines);
     }
 
-    public void setCurrentWines(ObservableList<Wine> wines) {
-        this.currentWines = wines;
+    public void setCurrentWines(ObservableList<Wine> currentWines) {
+        this.currentWines = currentWines;
     }
 
     public ObservableList<Wine> getCurrentWinesWines() {
@@ -239,11 +241,13 @@ public class MainPageController {
      */
     public void launchTableView() {
         optionsBar.setVisible(false);
-        if (!(currentController instanceof TableViewController)) {
+        if (currentController instanceof TableViewController) {
+            ((TableViewController) currentController).refreshPage();
+        } else {
             savePage();
+            setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
         }
         stage.setTitle("VineKeeper - Home");
-        setMainDisplay("/fxml/table_view.fxml", TableViewController.class);
     }
 
     @FXML
