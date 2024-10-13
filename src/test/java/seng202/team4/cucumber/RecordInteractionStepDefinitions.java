@@ -23,30 +23,30 @@ public class RecordInteractionStepDefinitions {
     Wine wineToAdd;
     int updated;
 
-    @Given("The user is on the add entry page with the compulsory fields filled") // AT_11
+    @Given("The user is on the add entry page with the compulsory fields filled") // AT_12
     public void userOnAddEntryWithFilledFields() {
         databaseManager.resetDB();
         databaseManager.populateDB("/sql/populateTests.sql");
 
     }
 
-    @When("The user clicks the add entry button button") // AT_11
+    @When("The user clicks the add entry button button") // AT_12
     public void submitClicked(){
         wineToAdd = new Wine(99, "Envoy Outpost Pinot Noir", "Pinot Noir", 2017, 15, "New Zealand", "Nelson", "Spy Valley", " ", null, null, null, "Good wine", 0, 0);
     }
 
-    @Then("The wine is added to the database") // AT_11
+    @Then("The wine is added to the database") // AT_12
     public void checkDuplicate(){
         assertTrue(wineService.isDuplicate(wineToAdd));
     }
 
-    @Given("The user is interacting with a record") // AT_12, AT_13
+    @Given("The user is interacting with a record") // AT_13, AT_14
     public void userIsOnMainPage() {
         databaseManager.resetDB();
         databaseManager.populateDB("/sql/populateTests.sql");
     }
 
-    @When("The user clicks the update button") // AT_12
+    @When("The user clicks the update button") // AT_13
     public void userClicksTheUpdateEntryButton() {
         entry = wineDAO.getOne(33);
         entry.setName("Updated Name");
@@ -55,12 +55,12 @@ public class RecordInteractionStepDefinitions {
         updated = wineService.update(33, entry);
     }
 
-    @Then("The wine is updated in the database") // AT_12
+    @Then("The wine is updated in the database") // AT_13
     public void wineIsUpdated() {
         assertEquals(0, updated);
     }
 
-    @When("The user clicks the submit button") // AT_13
+    @When("The user clicks the submit button") // AT_14
     public void userClicksTheAddEntryButton() {
         List<String> awards = new ArrayList<>();
         awards.add("Great Award");
@@ -72,7 +72,7 @@ public class RecordInteractionStepDefinitions {
         wineService.add(entry);
     }
 
-    @Then("The new wine is added to the database") // AT_13
+    @Then("The new wine is added to the database") // AT_14
     public void newWineIsAdded() {
         boolean match;
         match = entry.equals(wineService.getOne(50));

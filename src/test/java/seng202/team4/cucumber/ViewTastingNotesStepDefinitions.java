@@ -19,13 +19,13 @@ public class ViewTastingNotesStepDefinitions {
         databaseManager.resetDB();
         databaseManager.populateDB("/sql/populateTests.sql");
     }
-    @When("The user clicks once on a wine in the tasting notes page") // AT_27
+    @When("The user clicks once on a wine in the tasting notes page") // AT_31
     public void userClicksOnTastingNote() {
         entry = wineService.getOne(25);
         entry.setNote("Success");
         wineService.update(25, entry);
     }
-    @Then("The tasting note is displayed for that wine") // AT_27
+    @Then("The tasting note is displayed for that wine") // AT_31
     public void tastingNoteDisplayed() {
         assertEquals("Success", wineService.getOne(25).getNote());
     }

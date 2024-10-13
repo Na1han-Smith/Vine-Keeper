@@ -22,25 +22,25 @@ public class FavouritesStepDefinitions {
         databaseManager.populateDB("/sql/populateTests.sql");
     }
 
-    @When("The user clicks the empty heart to add a wine to favourites") // AT_22
+    @When("The user clicks the empty heart to add a wine to favourites") // AT_28
     public void userAddsWineToFavourites() {
         entry = wineService.getOne(11);
         entry.setFavourited(1);
         wineService.update(entry.getId(), entry);
     }
 
-    @Then("The wine is added to the favourites") // AT_22
+    @Then("The wine is added to the favourites") // AT_28
     public void wineIsFavourited() {
         assertEquals(1, entry.getFavourited());
     }
 
-    @When("The user clicks the heart to remove a wine from favourites") // AT_23
+    @When("The user clicks the heart to remove a wine from favourites") // AT_29
     public void userRemovesWineFromFavourites() {
         entry = wineService.getOne(11);
         entry.setFavourited(0);
         wineService.update(entry.getId(), entry);
     }
-    @Then("The wine is removed from the favourites") // AT_23
+    @Then("The wine is removed from the favourites") // AT_29
     public void wineIsNotFavourited() {
         assertEquals(0, entry.getFavourited());
     }

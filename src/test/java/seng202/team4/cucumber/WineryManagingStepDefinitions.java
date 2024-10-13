@@ -25,31 +25,31 @@ public class WineryManagingStepDefinitions {
         databaseManager.resetDB();
         databaseManager.populateDB("/sql/populateTests.sql");
     }
-    @And("a winery is selected") // AT_19
+    @And("a winery is selected") // AT_21
     public void winerySelected(){
         winery = new Winery("Loveblock", "New Zealand", -41.510303, 173.959181);
     }
-    @When("The user clicks delete") // AT_19
+    @When("The user clicks delete") // AT_21
     public void userClicksDelete() {
        operationSuccess = wineryService.delete(winery.getName());
     }
-    @Then("The winery is deleted") // AT_19
+    @Then("The winery is deleted") // AT_21
     public void wineryIsDeleted() {
         assertTrue(operationSuccess);
     }
 
-    @When("The user clicks on the map") //AT_20
+    @When("The user clicks on the map") //AT_22
     public void userClicksMap(){
         clickedPosition = new Position(20.0, 40.0);
     }
 
-    @And("clicks submit")   //AT_20
+    @And("clicks submit")   //AT_22
     public void clickSubmit(){
         winery = new Winery("Morgans Mansion", "Africa", -31.35354, 60.34634);
         wineryService.add(winery);
     }
 
-    @Then("The winery is added to the map") //AT_20
+    @Then("The winery is added to the map") //AT_22
     public void wineryAdded(){
         assertEquals(winery, wineryService.getOne("Morgans Mansion"));
     }

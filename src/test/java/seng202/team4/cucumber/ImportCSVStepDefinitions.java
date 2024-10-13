@@ -30,7 +30,7 @@ public class ImportCSVStepDefinitions {
     private List<String> headerFields;
     boolean hasFirstRowImported;
 
-    @Given("The user selects a CSV file named {string}")
+    @Given("The user selects a CSV file named {string}") // AT_7
     public void theUserSelectsACSVFileNamed(String fileName) throws IOException {
         databaseManager.resetDB();
         databaseManager.populateDB("/sql/populateTests.sql");

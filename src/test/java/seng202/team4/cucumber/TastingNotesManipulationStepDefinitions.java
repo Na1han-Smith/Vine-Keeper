@@ -20,13 +20,13 @@ public class TastingNotesManipulationStepDefinitions {
         databaseManager.resetDB();
         databaseManager.populateDB("/sql/populateTests.sql");
     }
-    @When("The user attempts to delete a tasting note from a wine") // AT_28
+    @When("The user attempts to delete a tasting note from a wine") // AT_35
     public void userDeletesATastingNote() {
         entry = wineService.getOne(22);
         entry.setNote(null);
         wineService.update(22, entry);
     }
-    @Then("The tasting note is removed from the database") // AT_28
+    @Then("The tasting note is removed from the database") // AT_35
     public void tastingNoteRemoved() {
         assertNull(wineService.getOne(22).getNote());
     }

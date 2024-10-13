@@ -19,12 +19,12 @@ public class RecordRemovalStepDefinitions {
         databaseManager.resetDB();
         databaseManager.populateDB("/sql/populateTests.sql");
     }
-    @When("The user clicks the confirm delete button") // AT_13
+    @When("The user clicks the confirm delete button") // AT_15
     public void userDeletesAWine() {
         deleted = wineService.delete(10);
     }
 
-    @Then("The wine is deleted from the database") // AT_13
+    @Then("The wine is deleted from the database") // AT_15
     public void wineIsDeleted() {
         assertTrue(deleted);
     }

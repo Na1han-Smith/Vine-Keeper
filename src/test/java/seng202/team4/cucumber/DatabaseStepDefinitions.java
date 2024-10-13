@@ -24,9 +24,6 @@ public class DatabaseStepDefinitions {
     }
     @When("The user opens the table view screen") // AT_1
     public void userOpensTableView() {
-        //[searchBar, country, region, variety, yearMin, yearMax, priceMin, priceMax, sortBy]
-        //List<String> parameters = List.of("null", "null", "null", "null", "null", "null", "null", "null", "null", "null", "null");
-        //List<String> parameters = List.of(null, null, null, null, null, null, null, null, null, null, null);
         List<String> parameters = new ArrayList<>(Collections.nCopies(8,null));
         entries = wineService.getBatch(parameters);
     }

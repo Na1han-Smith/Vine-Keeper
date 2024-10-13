@@ -18,26 +18,26 @@ public class WishlistStepDefinitions {
         databaseManager.resetDB();
         databaseManager.populateDB("/sql/populateTests.sql");
     }
-    @When("The user clicks the empty star to add a wine to wishlist") // AT_20
+    @When("The user clicks the empty star to add a wine to wishlist") // AT_26
     public void userAddsWineToWishlist() {
         entry = wineService.getOne(11);
         entry.setWishlisted(1);
         wineService.update(entry.getId(), entry);
     }
 
-    @Then("The wine is added to the wishlist") // AT_20
+    @Then("The wine is added to the wishlist") // AT_26
     public void wineIsWishlisted() {
         assertEquals(1, entry.getWishlisted());
     }
 
-    @When("The user clicks the star to remove a wine from wishlist") // AT_21
+    @When("The user clicks the star to remove a wine from wishlist") // AT_27
     public void userRemovesWineFromWishlist() {
         entry = wineService.getOne(11);
         entry.setWishlisted(0);
         wineService.update(entry.getId(), entry);
     }
 
-    @Then("The wine is removed from the wishlist") // AT_21
+    @Then("The wine is removed from the wishlist") // AT_27
     public void wineIsNotWishlisted() {
         assertEquals(0, entry.getWishlisted());
     }
