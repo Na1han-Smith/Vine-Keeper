@@ -51,6 +51,8 @@ public class CSVColumnMatchController {
     private Button cancelButton;
     @FXML
     private Button confirmButton;
+    @FXML
+    private Label errorLabel;
     private List<String> headerFields;
     private List<ComboBox<String>> dropdownsOpt = new ArrayList<>();
     private List<ComboBox<String>> dropdownsReq = new ArrayList<>();
@@ -58,6 +60,8 @@ public class CSVColumnMatchController {
     private List<Integer> colNumPerDBAttribute = new ArrayList<>();
     private List<String> colNamePerDBAttribute = new ArrayList<>();
     List<String> attrNames = List.of("name", "winery", "variety", "vintage", "description", "country", "region", "price", "score", "taster");
+    List<String> attrNamesOpt = List.of("description", "price", "score", "taster");
+    List<String> attrNamesReq = List.of("name", "winery", "variety", "vintage", "country", "region");
     private File csvFile;
     private WineService wineService;
     CSVImportService csvImportService;
@@ -111,44 +115,54 @@ public class CSVColumnMatchController {
      * Requests user confirmation before adding data to database.
      */
     public void onConfirmPressed() {
-        getDropdownSelections();
-        Alert confirmImport = new Alert(Alert.AlertType.CONFIRMATION, "Import " + colNumPerDBAttribute.size() + " columns into application from " + (dropdownsOpt.size() + dropdownsReq.size()) + " columns in CSV?");
-        confirmImport.setTitle("Confirm Import");
-        confirmImport.setHeaderText(null);
-        Optional<ButtonType> result = confirmImport.showAndWait();
-        if (result.isPresent() && result.get() == ButtonType.OK) {
-            csvImportService.addToDatabase(colNumPerDBAttribute, csvFile);
-            Alert winesAddedAlert = new Alert(Alert.AlertType.INFORMATION, "Wines successfully extracted from CSV file.");
-            winesAddedAlert.show();
-            stage.close();
+        errorLabel.setText("");
+        if (getDropdownSelections()) {
+            Alert confirmImport = new Alert(Alert.AlertType.CONFIRMATION, "Import " + colNumPerDBAttribute.size() + " columns into application from " + (dropdownsOpt.size() + dropdownsReq.size()) + " columns in CSV?");
+            confirmImport.setTitle("Confirm Import");
+            confirmImport.setHeaderText(null);
+            Optional<ButtonType> result = confirmImport.showAndWait();
+            if (result.isPresent() && result.get() == ButtonType.OK) {
+                csvImportService.addToDatabase(colNumPerDBAttribute, csvFile);
+                Alert winesAddedAlert = new Alert(Alert.AlertType.INFORMATION, "Wines successfully extracted from CSV file.");
+                winesAddedAlert.show();
+                stage.close();
+            }
+        } else {
+            errorLabel.setText("Please select a unique column for all required * attributes");
         }
     }
 
     /**
      * Retrieves the user's selections from the dropdowns and records the selected column names and their indices.
+     * @return boolean true if successful, or false if an error occurred (not all required columns selected)
      */
-    private void getDropdownSelections() {
+    private boolean getDropdownSelections() {
+        List<String> chosenAttributes = new ArrayList<>();
         int i = 0;
         for (ComboBox<String> dropdown: dropdownsOpt) {
             String selection = dropdown.getSelectionModel().getSelectedItem();
             if (selection == null) {
                 colNamePerDBAttribute.add("");
                 colNumPerDBAttribute.add(null);
-            } else {
+            } else if (csvImportService.validSelection(selection, chosenAttributes, headerFields)){
+                chosenAttributes.add(selection);
                 colNamePerDBAttribute.add(selection);
                 colNumPerDBAttribute.add(headerFields.indexOf(selection));
+            } else {
+                return false;
             }
             if (colNumPerDBAttribute.get(i) != null) {
                 logger.info("Column " + colNamePerDBAttribute.get(i) + " (col# " + colNumPerDBAttribute.get(i) + ") pending insertion into db attribute " + attrNames.get(i));
             }
             i++;
         }
+        i = 0;
         for (ComboBox<String> dropdown: dropdownsReq) {
             String selection = dropdown.getSelectionModel().getSelectedItem();
-            if (selection == null) {
-                colNamePerDBAttribute.add("");
-                colNumPerDBAttribute.add(null);
+            if (!csvImportService.validSelection(selection, chosenAttributes, headerFields)) {
+                return false;
             } else {
+                chosenAttributes.add(selection);
                 colNamePerDBAttribute.add(selection);
                 colNumPerDBAttribute.add(headerFields.indexOf(selection));
             }
@@ -157,6 +171,7 @@ public class CSVColumnMatchController {
             }
             i++;
         }
+        return true;
     }
 
     public void onCancelPressed() {
