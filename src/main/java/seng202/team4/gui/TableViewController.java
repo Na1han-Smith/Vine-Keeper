@@ -112,6 +112,7 @@ public class TableViewController implements Initializable, Originator, Filters {
     private int endIndex;
     private boolean sorted = false;
     private List<String> previousParameters = new ArrayList<>();
+    private boolean refreshPage = false;
 
 
     /**
@@ -422,7 +423,7 @@ public class TableViewController implements Initializable, Originator, Filters {
                 Stage popupStage = new Stage();
 
                 CSVColumnMatchController columnMatchController = loader.getController();
-                columnMatchController.init(headerFields, file, wineService, popupStage);
+                columnMatchController.init(headerFields, file, wineService, popupStage, mainPageController);
 
                 Scene scene = new Scene(root);
                 popupStage.setScene(scene);
@@ -648,7 +649,7 @@ public class TableViewController implements Initializable, Originator, Filters {
             List<String> parameters = filterController.collateParameters();
             System.out.println("current parameters = " + parameters);
             System.out.println("previousParameters = " + previousParameters);
-            if (!parameters.equals(previousParameters)) {
+            if ((!parameters.equals(previousParameters)) || refreshPage) {
                 wines.setAll((wineService.getBatch(parameters)));
                 mainPageController.setCurrentWines(wines);
                 mainPageController.setParameters(parameters);
@@ -664,7 +665,18 @@ public class TableViewController implements Initializable, Originator, Filters {
     }
 
     public void refreshPage() {
+        sorted = false;
         filterController.resetFilters();
+        sortByDropdown.setValue("None");
         executeSearch();
     }
+
+    public void setRefreshPageTrue() {
+        refreshPage = true;
+    }
+
+    public void setRefreshPageFalse() {
+        refreshPage = false;
+    }
+
 }

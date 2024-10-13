@@ -18,7 +18,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import seng202.team4.utils.History;
 
-import java.time.Year;
 import java.util.*;
 
 /**
@@ -108,6 +107,13 @@ public class AddEntryController {
     private int wineID;
     private Wine wine;
     private static final Logger log = LogManager.getLogger(WineDAO.class);
+
+    /**
+     * Default constructor for {@code AddEntryController}.
+     * Initializes a new instance of the controller.
+     */
+    public AddEntryController() {
+    }
 
     /**
      * Sets up the mainPageController instance.
