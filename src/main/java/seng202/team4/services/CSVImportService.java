@@ -2,7 +2,6 @@ package seng202.team4.services;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import seng202.team4.gui.MappingController;
 import seng202.team4.models.Wine;
 import seng202.team4.repository.DatabaseManager;
 

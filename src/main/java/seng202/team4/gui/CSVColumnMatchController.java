@@ -8,7 +8,6 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
-import seng202.team4.models.Wine;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import seng202.team4.services.CSVImportService;
@@ -16,7 +15,6 @@ import seng202.team4.services.WineService;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
@@ -65,8 +63,6 @@ public class CSVColumnMatchController {
     private List<Integer> colNumPerDBAttribute = new ArrayList<>();
     private List<String> colNamePerDBAttribute = new ArrayList<>();
     List<String> attrNames = List.of("name", "winery", "variety", "vintage", "description", "country", "region", "price", "score", "taster");
-    List<String> attrNamesOpt = List.of("description", "price", "score", "taster");
-    List<String> attrNamesReq = List.of("name", "winery", "variety", "vintage", "country", "region");
     private File csvFile;
     private WineService wineService;
     CSVImportService csvImportService;
@@ -130,10 +126,11 @@ public class CSVColumnMatchController {
             Optional<ButtonType> result = confirmImport.showAndWait();
 
             if (result.isPresent() && result.get() == ButtonType.OK) {
+                List<Integer> newColNumPerDBAttribute = colNumPerDBAttribute;
                 loadingPane.setVisible(true);
 
                 Future<?> future = executorService.submit(() -> {
-                    csvImportService.addToDatabase(colNumPerDBAttribute, csvFile);
+                    csvImportService.addToDatabase(newColNumPerDBAttribute, csvFile);
                 });
 
                 // Wait for the task to complete
@@ -204,10 +201,6 @@ public class CSVColumnMatchController {
 
     public void onCancelPressed() {
         stage.close();
-    }
-
-    public List<String> getHeaderFields() {
-        return headerFields;
     }
 
     public void setHeaderFields(List<String> headerFields) {

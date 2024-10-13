@@ -410,7 +410,6 @@ public class TableViewController implements Initializable, Originator, Filters {
      * @param file The chosen .csv file
      */
     private void processCSV(File file) {
-        // TEST CODE
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             String headerLine = reader.readLine();
 
