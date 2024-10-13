@@ -5,7 +5,7 @@ import org.apache.logging.log4j.Logger;
 import javafx.application.Application;
 
 /**
- * Basic wrapper class for running FXML application
+ * Basic wrapper class for running the FXML application.
  *
  * @author amc525, bir17, for21, hgr82, nsm96, the82
  */

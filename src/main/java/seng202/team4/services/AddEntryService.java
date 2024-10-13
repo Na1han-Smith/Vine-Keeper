@@ -13,6 +13,12 @@ import java.util.regex.Pattern;
  * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class AddEntryService {
+    /**
+     * Default constructor for {@code AddEntryService}.
+     * Initializes a new instance of the service class.
+     */
+    public AddEntryService() {
+    }
 
     /**
      * Validates if the given country is a valid country based on the list of countries

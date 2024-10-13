@@ -8,7 +8,6 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.stage.Stage;
 import seng202.team4.models.Wine;
-import seng202.team4.repository.DatabaseManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import seng202.team4.services.CSVImportService;
@@ -200,6 +199,10 @@ public class CSVColumnMatchController {
         this.wineService = wineService;
     }
 
+    /**
+     * Gets the {@code CSVImportService} instance associated with this controller.
+     * @return The {@code CSVImportService} used for importing CSV files.
+     */
     public CSVImportService getCsvImportService() {
         return csvImportService;
     }
