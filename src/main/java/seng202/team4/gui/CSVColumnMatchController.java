@@ -6,6 +6,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
 import seng202.team4.models.Wine;
 import seng202.team4.repository.DatabaseManager;
@@ -18,6 +19,9 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 /**
  * Controller class for the popup window which allows users to select the column names from the CSV they wish to import.
@@ -27,6 +31,7 @@ import java.util.Optional;
  */
 
 public class CSVColumnMatchController {
+    public AnchorPane loadingPane;
     @FXML
     private ComboBox<String> nameColDropdown;
     @FXML
@@ -114,22 +119,50 @@ public class CSVColumnMatchController {
      */
     public void onConfirmPressed() {
         errorLabel.setText("");
+        ExecutorService executorService = Executors.newSingleThreadExecutor();
+
         if (getDropdownSelections()) {
             Alert confirmImport = new Alert(Alert.AlertType.CONFIRMATION, "Import " + colNumPerDBAttribute.size() + " columns into application from " + (dropdowns.size()) + " columns in CSV?");
             confirmImport.setTitle("Confirm Import");
             confirmImport.setHeaderText(null);
             Optional<ButtonType> result = confirmImport.showAndWait();
+
             if (result.isPresent() && result.get() == ButtonType.OK) {
-                csvImportService.addToDatabase(colNumPerDBAttribute, csvFile);
-                Alert winesAddedAlert = new Alert(Alert.AlertType.INFORMATION, "Wines successfully extracted from CSV file.");
-                winesAddedAlert.show();
-                stage.close();
+                loadingPane.setVisible(true);
+
+                Future<?> future = executorService.submit(() -> {
+                    csvImportService.addToDatabase(colNumPerDBAttribute, csvFile);
+                });
+
+                // Wait for the task to complete
+                executorService.submit(() -> {
+                    try {
+                        future.get();
+                        javafx.application.Platform.runLater(() -> {
+                            Alert winesAddedAlert = new Alert(Alert.AlertType.INFORMATION, "Wines successfully extracted from CSV file.");
+                            winesAddedAlert.show();
+                            loadingPane.setVisible(false);
+                            stage.close();
+                            logger.info("Finished uploading");
+                        });
+                    } catch (Exception e) {
+                        javafx.application.Platform.runLater(() -> {
+                            Alert errorAlert = new Alert(Alert.AlertType.ERROR, "Error occurred during CSV import.");
+                            errorAlert.show();
+                            loadingPane.setVisible(false);
+                        });
+                        logger.error("Error while waiting for task to complete", e);
+                    } finally {
+                        executorService.shutdown();
+                    }
+                });
             }
         } else {
             errorLabel.setText("Please select a unique column for all required * attributes");
         }
         colNumPerDBAttribute = new ArrayList<>();
     }
+
 
     /**
      * Retrieves the user's selections from the dropdowns and records the selected column names and their indices.
