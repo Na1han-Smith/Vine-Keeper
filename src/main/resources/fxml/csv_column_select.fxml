@@ -59,12 +59,12 @@
                <Insets left="3.0" />
             </GridPane.margin>
          </Text>
-         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Variety*" wrappingWidth="46.6044921875" GridPane.columnIndex="2" GridPane.halignment="LEFT" GridPane.valignment="TOP">
+         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Variety*" wrappingWidth="84.6044921875" GridPane.columnIndex="2" GridPane.halignment="LEFT" GridPane.valignment="TOP">
             <GridPane.margin>
                <Insets left="3.0" />
             </GridPane.margin>
          </Text>
-         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Vintage*" GridPane.columnIndex="3" GridPane.halignment="LEFT" GridPane.valignment="TOP">
+         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Vintage*" wrappingWidth="108.16943359375" GridPane.columnIndex="3" GridPane.halignment="LEFT" GridPane.valignment="TOP">
             <GridPane.margin>
                <Insets left="3.0" />
             </GridPane.margin>
