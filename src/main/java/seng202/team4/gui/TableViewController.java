@@ -19,6 +19,7 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.image.Image;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.StackPane;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.scene.text.Text;
@@ -417,7 +418,7 @@ public class TableViewController implements Initializable, Originator, Filters {
                 List<String> headerFields = List.of(headerLine.split(","));
 
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/csv_column_select.fxml"));
-                AnchorPane root = loader.load();
+                StackPane root = loader.load();
 
                 Stage popupStage = new Stage();
 
