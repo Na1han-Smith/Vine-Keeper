@@ -10,7 +10,7 @@ Actor "Map API" as api
 
 ' Define use cases
 Package Application {
-(UC_1 Database Viewing) as (UC_1)
+(UC_1 Database Table Viewing) as (UC_1)
 (UC_2: Data Source Upload) as (UC_2)
 (UC_3: Table Filter) as (UC_3)
 (UC_4: Data Sorting) as (UC_4)
@@ -19,31 +19,36 @@ Package Application {
 (UC_7: Wine Record Data Manipulation) as (UC_7)
 (UC_8: Database Wine Record Removal) as (UC_8)
 (UC_9: Graph Interaction) as (UC_9)
-(UC_10: Map Interaction) as (UC_10)
-(UC_11: Wine Guide) as (UC_11)
-(UC_12: Tasting Notes Manipulation) as (UC_12)
-(UC_13: View Tasting Notes) as (UC_13)
-(UC_14: Enhanced Wine Information) as (UC_14)
-(UC_15: Wishlist/Favourite List Viewing) as (UC_15)
+(UC_10: Winery Map Interaction) as (UC_10)
+(UC_11: Winery Managing) as (UC_11)
+(UC_12: Heatmap Interaction) as (UC_12)
+(UC_13: Wine Guide) as (UC_13)
+(UC_14: Tasting Notes Manipulation) as (UC_14)
+(UC_15: View Tasting Notes) as (UC_15)
+(UC_16: Enhanced Wine Information) as (UC_16)
+(UC_17: Wishlist/Favourite List Viewing) as (UC_17)
 
 u --> (UC_1)
 u --> (UC_9)
 u --> (UC_10)
-u --> (UC_11)
 u --> (UC_13)
 u --> (UC_15)
+u --> (UC_17)
 
 (UC_1) <.. (UC_4) : <<extends>>
 (UC_1) <.. (UC_8) : <<extends>>
 (UC_1) <.. (UC_3) : <<extends>>
 (UC_1) <.. (UC_2) : <<extends>>
-(UC_1) <.. (UC_14) : <<extends>>
+(UC_1) <.. (UC_16) : <<extends>>
 
-(UC_14) <.. (UC_5) : <<extends>>
-(UC_14) <.. (UC_6) : <<extends>>
-(UC_14) <.. (UC_7) : <<extends>>
+(UC_10) <.. (UC_11) : <<extends>>
+(UC_10) <.. (UC_12) : <<extends>>
 
-(UC_13) <.. (UC_12) : <<extends>>
+(UC_16) <.. (UC_5) : <<extends>>
+(UC_16) <.. (UC_6) : <<extends>>
+(UC_16) <.. (UC_7) : <<extends>>
+
+(UC_15) <.. (UC_14) : <<extends>>
 
 (UC_10) <--- api
 

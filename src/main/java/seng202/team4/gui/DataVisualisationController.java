@@ -14,8 +14,8 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import seng202.team4.exceptions.InvalidParameterException;
 import seng202.team4.models.Wine;
 import seng202.team4.services.*;
@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
  * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class DataVisualisationController implements Initializable, Originator, Filters {
-    private static final Log log = LogFactory.getLog(DataVisualisationController.class);
+    private static final Logger log = LogManager.getLogger(DataVisualisationController.class);
 
     // FXML fields for UI components
     @FXML
