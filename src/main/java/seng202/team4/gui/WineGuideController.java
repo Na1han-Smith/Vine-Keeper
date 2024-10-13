@@ -5,6 +5,7 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
+import seng202.team4.models.WineCharacteristic;
 import seng202.team4.models.WineType;
 import seng202.team4.services.WineGuideService;
 import seng202.team4.utils.History;
@@ -51,6 +52,14 @@ public class WineGuideController implements Initializable, Originator {
     private Label descriptionLabel;
     @FXML
     private Label tryWithLabel;
+    @FXML
+    private Label wineCharacteristicLabel;
+    @FXML
+    private Label definitionLabel;
+    @FXML
+    private Label secondaryInfoLabel;
+    @FXML
+    private Label examplesLabel;
     private WineGuideService wineGuideService;
 
     @Override
@@ -85,6 +94,13 @@ public class WineGuideController implements Initializable, Originator {
         pronunciationLabel.setText(wineType.getPronunciation());
         descriptionLabel.setText(wineType.getDescription());
         tryWithLabel.setText(wineType.getTryWith());
+    }
+
+    public void setWineCharacteristicInfo(WineCharacteristic wineCharacteristic) {
+        wineCharacteristicLabel.setText(wineCharacteristic.getName());
+        definitionLabel.setText(wineCharacteristic.getDefinition());
+        secondaryInfoLabel.setText(wineCharacteristic.getSecondaryInfo());
+        examplesLabel.setText(wineCharacteristic.getExamples());
     }
 
     /**
@@ -149,5 +165,45 @@ public class WineGuideController implements Initializable, Originator {
     public void onCabernetPressed() {
         WineType cabernet = wineGuideService.getWineType("Cabernet Sauvignon");
         setWineTypeInfo(cabernet);
+    }
+
+    public void onTanninsPressed() {
+        WineCharacteristic tannins = wineGuideService.getWineCharacteristic("What are Tannins?");
+        setWineCharacteristicInfo(tannins);
+    }
+
+    public void onBodyPressed() {
+        WineCharacteristic body = wineGuideService.getWineCharacteristic("What is Body?");
+        setWineCharacteristicInfo(body);
+    }
+
+    public void onAcidityPressed() {
+        WineCharacteristic acidity = wineGuideService.getWineCharacteristic("What is Acidity?");
+        setWineCharacteristicInfo(acidity);
+    }
+
+    public void onVintagePressed() {
+        WineCharacteristic vintage = wineGuideService.getWineCharacteristic("What is Vintage?");
+        setWineCharacteristicInfo(vintage);
+    }
+
+    public void onOakPressed() {
+        WineCharacteristic oak = wineGuideService.getWineCharacteristic("What is Oak?");
+        setWineCharacteristicInfo(oak);
+    }
+
+    public void onWineLegsPressed() {
+        WineCharacteristic wineLegs = wineGuideService.getWineCharacteristic("What are Wine Legs?");
+        setWineCharacteristicInfo(wineLegs);
+    }
+
+    public void onSweetVsDryPressed() {
+        WineCharacteristic sweetVsDry = wineGuideService.getWineCharacteristic("Sweet vs Dry");
+        setWineCharacteristicInfo(sweetVsDry);
+    }
+
+    public void onFortifiedPressed() {
+        WineCharacteristic fortified = wineGuideService.getWineCharacteristic("Fortified Wines");
+        setWineCharacteristicInfo(fortified);
     }
 }

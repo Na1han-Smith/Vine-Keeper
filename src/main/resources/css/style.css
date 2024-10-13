@@ -179,7 +179,7 @@ Off white: #f7f3f3
     -fx-text-fill: #290a08;
 }
 
-.wineTypeButton:hover {
+.wineTypeButton:hover, .characteristicsButton:hover {
     -fx-background-color: #e6cdc4;
     -fx-cursor: hand;
 }
