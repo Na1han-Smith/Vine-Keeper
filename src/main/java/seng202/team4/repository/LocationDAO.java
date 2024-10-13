@@ -12,16 +12,17 @@ import java.util.Objects;
 /**
  * An implementation of the DAOInterface designed to access and
  * manipulate database information related to a country region pair.
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
-public class LocationDAO implements DAOInterface<Location> {
+public class LocationDAO implements DAOInterface<Location, Integer> {
     private static final Logger log = LogManager.getLogger(LocationDAO.class);
     DatabaseManager manager = DatabaseManager.getInstance(false);
 
     /**
      * Returns either all the countries in the Location table or all the regions from a certain country
-     * @param parameters List of strings where the first entry decides whether all the countries are returned or the
-     * regions for a country are returned. If country is what is being asked for then the second
-     * parameter is the country being searched for.
+     * @param parameters A list of strings where the first entry is "Country" for fetching all countries, or the name
+     * of a specific country to retrieve its regions. The second parameter is the country name (if applicable).
      * @return A list of country region pairs
      */
     @Override
@@ -30,7 +31,7 @@ public class LocationDAO implements DAOInterface<Location> {
         String sqlCountry = "SELECT DISTINCT Country FROM Location";
         String request = parameters.get(0);
         PreparedStatement pstmt;
-
+        ArrayList<Location> locations = new ArrayList<>();
         try (Connection conn = manager.connect()) {
             if (Objects.equals(request, "Country")) {
                 pstmt = conn.prepareStatement(sqlCountry);
@@ -39,7 +40,6 @@ public class LocationDAO implements DAOInterface<Location> {
                 pstmt.setString(1, parameters.get(1));
             }
             ResultSet rs = pstmt.executeQuery();
-            ArrayList<Location> locations = new ArrayList<>();
             Location location;
             while (rs.next()) {
                 if (Objects.equals(request, "Country")) {
@@ -52,9 +52,9 @@ public class LocationDAO implements DAOInterface<Location> {
             }
             return locations;
         } catch (SQLException e) {
-            log.error("Error occurred while retrieving countries " + e);
+            log.error("Error occurred while retrieving countries or regions " + e);
         }
-       return null;
+       return locations;
     }
 
     /**
@@ -63,7 +63,7 @@ public class LocationDAO implements DAOInterface<Location> {
      * @return A country region pair
      */
     @Override
-    public Location getOne(int id) {
+    public Location getOne(Integer id) {
         String sql = "SELECT Country, Region FROM Location WHERE LocID=?";
 
         try (Connection conn = manager.connect();
@@ -74,7 +74,7 @@ public class LocationDAO implements DAOInterface<Location> {
                 return new Location(rs.getString("Country"), rs.getString("Region"));
             }
         } catch (SQLException e) {
-            log.error("Error occurred when adding location to location table", e);
+            log.error("Error occurred when retrieving location", e);
         }
         return null;
     }
@@ -106,18 +106,17 @@ public class LocationDAO implements DAOInterface<Location> {
      * @return A boolean for if a row was deleted or not
      */
     @Override
-    public boolean delete(int id) {
+    public boolean delete(Integer id) {
         String sql = "DELETE FROM Location WHERE LocId=?";
 
         try (Connection conn = manager.connect();
             PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, id);
-            ResultSet rs = pstmt.executeQuery();
-            return rs.rowDeleted();
+            return pstmt.executeUpdate() >= 1;
         } catch (SQLException e) {
-            log.error("Error occurred while deleting location with ID " + id, e); // TODO display message to user
+            log.error("Error occurred while deleting location with ID " + id, e);
         }
-        return true;
+        return false;
     }
 
     /**
@@ -127,7 +126,7 @@ public class LocationDAO implements DAOInterface<Location> {
      * @return the LocID in the location table of the country region pair the wine should link to
      */
     @Override
-    public int update(int id, Location entry) {
+    public int update(Integer id, Location entry) {
         String sqlMakeLocation = "SELECT Country, Region FROM Location WHERE LocID=?";
         String checkRemaining = "SELECT COUNT(*) FROM main.WineTable WHERE LocID=?";
         String deleteFromLocationTable = "DELETE FROM Location WHERE LocID=?";
@@ -151,8 +150,7 @@ public class LocationDAO implements DAOInterface<Location> {
                             hasRemainingEntries = rs.getLong(1) > 0;
                         }
                     }
-                    // If no Remaining Entries, remove LocID from the Location Table
-                    if (!hasRemainingEntries) {
+                    if (!hasRemainingEntries) { // If no Remaining Entries, remove LocID from the Location Table
                         try (PreparedStatement removeLocationPstmt = conn.prepareStatement(deleteFromLocationTable)) {
                             removeLocationPstmt.setInt(1, id);
                             removeLocationPstmt.executeUpdate();

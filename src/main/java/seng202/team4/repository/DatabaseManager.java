@@ -2,12 +2,15 @@ package seng202.team4.repository;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.sqlite.SQLiteException;
 
 import java.io.*;
 import java.sql.*;
 
 /**
  * Singleton class that manages database connections and operations.
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class DatabaseManager {
     private final String url;
@@ -16,18 +19,17 @@ public class DatabaseManager {
 
     /**
      * Private constructor to initialize the database connection.
-     *
      * @param testing a boolean indicating if the database is for testing purposes.
      */
     private DatabaseManager(boolean testing) {
         if (testing) {
             url = "jdbc:sqlite:./src/test/resources/DBwNoData.db";
         } else {
-            url = "jdbc:sqlite:./DBwTestData.db";
+            url = "jdbc:sqlite:./appData.db";
             if (!checkDatabaseExists(url)) {
                 createDBFile();
                 resetDB();
-                populateDB("/sql/Deliv2DBPopulate.sql");
+                populateDB("/sql/DBPopulate.sql");
             }
         }
     }
@@ -45,7 +47,6 @@ public class DatabaseManager {
 
     /**
      * Gets the singleton instance of the DatabaseManager.
-     *
      * @param testing a boolean indicating if the database is for testing purposes.
      * @return the singleton instance of the DatabaseManager.
      */
@@ -58,7 +59,6 @@ public class DatabaseManager {
 
     /**
      * Checks if the database file exists.
-     *
      * @param url the URL of the database.
      * @return true if the database file exists, false otherwise.
      */
@@ -69,10 +69,10 @@ public class DatabaseManager {
 
     /**
      * Establishes a connection to the database.
-     *
+     * @throws SQLException if exception
      * @return a Connection object if successful, null otherwise.
      */
-        public Connection connect() throws SQLException {
+    public Connection connect() throws SQLException {
         return DriverManager.getConnection(url);
     }
 
@@ -105,7 +105,6 @@ public class DatabaseManager {
 
     /**
      * Executes SQL statements read from an input stream.
-     *
      * @param script an InputStream containing SQL script to be executed.
      */
     public void executeSQL(InputStream script) {
@@ -116,7 +115,6 @@ public class DatabaseManager {
         try (Connection conn = connect();
              BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(script), 65536)) {
             conn.setAutoCommit(false);
-
             try (Statement statement = conn.createStatement()) {
                 while ((line = bufferedReader.readLine()) != null) {
                     line = line.trim();
@@ -130,19 +128,26 @@ public class DatabaseManager {
                         exeStatement.setLength(0);
 
                         if (statementsExecuted == batchSize) {
-                            statement.executeBatch();
-                            conn.commit();
+                            try {
+                                statement.executeBatch();
+                                conn.commit();
+                            } catch (SQLiteException e) {
+                                log.error("Error executing batch, rolling back", e);
+                                conn.rollback();
+                            }
                             statementsExecuted = 0;
                         }
                     }
                 }
                 if (statementsExecuted > 0) {
-                    statement.executeBatch();
-                    conn.commit();
+                    try {
+                        statement.executeBatch();
+                        conn.commit();
+                    } catch (SQLiteException e) {
+                        log.error("Error executing final batch, rolling back", e);
+                        conn.rollback();
+                    }
                 }
-            } catch (SQLException e) {
-                log.error("Error executing the SQL statement {}", exeStatement, e);
-                conn.rollback();
             }
         } catch (SQLException e) {
             log.error("Error connecting to database when running script", e);

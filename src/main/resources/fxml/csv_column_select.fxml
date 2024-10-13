@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
+
+<StackPane xmlns="http://javafx.com/javafx/21.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="seng202.team4.gui.CSVColumnMatchController">
+   <AnchorPane prefHeight="510.0" prefWidth="1200.0" stylesheets="@../css/style.css">
+      <GridPane layoutX="99.0" layoutY="105.0" prefHeight="267.0" prefWidth="989.0">
+         <columnConstraints>
+            <ColumnConstraints hgrow="SOMETIMES" maxWidth="286.0" minWidth="10.0" prefWidth="154.0" />
+            <ColumnConstraints hgrow="SOMETIMES" maxWidth="518.0" minWidth="0.0" prefWidth="156.0" />
+            <ColumnConstraints hgrow="SOMETIMES" maxWidth="511.0" minWidth="10.0" prefWidth="162.0" />
+            <ColumnConstraints hgrow="SOMETIMES" maxWidth="446.0" minWidth="10.0" prefWidth="156.0" />
+            <ColumnConstraints hgrow="SOMETIMES" maxWidth="449.0" minWidth="10.0" prefWidth="157.0" />
+         </columnConstraints>
+         <rowConstraints>
+            <RowConstraints maxHeight="181.0" minHeight="5.0" prefHeight="59.0" vgrow="SOMETIMES" />
+            <RowConstraints maxHeight="181.0" minHeight="0.0" prefHeight="84.0" vgrow="SOMETIMES" />
+            <RowConstraints maxHeight="181.0" minHeight="10.0" prefHeight="56.0" vgrow="SOMETIMES" />
+            <RowConstraints maxHeight="181.0" minHeight="10.0" prefHeight="57.0" vgrow="SOMETIMES" />
+         </rowConstraints>
+         <ComboBox fx:id="nameColDropdown" focusTraversable="false" prefHeight="24.0" prefWidth="140.0" promptText="Select column" GridPane.halignment="LEFT" GridPane.valignment="BOTTOM" VBox.vgrow="ALWAYS">
+            <GridPane.margin>
+               <Insets bottom="10.0" />
+            </GridPane.margin>
+            <VBox.margin>
+               <Insets />
+            </VBox.margin>
+         </ComboBox>
+         <ComboBox fx:id="varietyColDropdown" prefHeight="26.0" prefWidth="140.0" promptText="Select column" GridPane.columnIndex="2" GridPane.halignment="LEFT" GridPane.valignment="BOTTOM">
+            <GridPane.margin>
+               <Insets bottom="10.0" />
+            </GridPane.margin>
+         </ComboBox>
+         <ComboBox fx:id="wineryColDropdown" focusTraversable="false" prefHeight="24.0" prefWidth="140.0" promptText="Select column" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.valignment="BOTTOM">
+            <GridPane.margin>
+               <Insets bottom="10.0" />
+            </GridPane.margin>
+         </ComboBox>
+         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Name*" GridPane.halignment="LEFT" GridPane.valignment="TOP">
+            <GridPane.margin>
+               <Insets left="3.0" />
+            </GridPane.margin>
+            <VBox.margin>
+               <Insets />
+            </VBox.margin>
+         </Text>
+         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Winery*" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.valignment="TOP">
+            <GridPane.margin>
+               <Insets left="3.0" />
+            </GridPane.margin>
+         </Text>
+         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Variety*" wrappingWidth="84.6044921875" GridPane.columnIndex="2" GridPane.halignment="LEFT" GridPane.valignment="TOP">
+            <GridPane.margin>
+               <Insets left="3.0" />
+            </GridPane.margin>
+         </Text>
+         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Vintage*" wrappingWidth="108.16943359375" GridPane.columnIndex="3" GridPane.halignment="LEFT" GridPane.valignment="TOP">
+            <GridPane.margin>
+               <Insets left="3.0" />
+            </GridPane.margin>
+         </Text>
+         <ComboBox fx:id="vintageColDropdown" prefHeight="26.0" prefWidth="140.0" promptText="Select column" GridPane.columnIndex="3" GridPane.halignment="LEFT" GridPane.valignment="BOTTOM">
+            <GridPane.margin>
+               <Insets bottom="10.0" />
+            </GridPane.margin>
+         </ComboBox>
+         <ComboBox fx:id="descriptionColDropdown" layoutX="482.0" layoutY="35.0" prefHeight="26.0" prefWidth="140.0" promptText="Select column" GridPane.columnIndex="4" GridPane.halignment="LEFT" GridPane.valignment="BOTTOM">
+            <GridPane.margin>
+               <Insets bottom="10.0" />
+            </GridPane.margin>
+         </ComboBox>
+         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Description" GridPane.columnIndex="4" GridPane.halignment="LEFT" GridPane.valignment="TOP" />
+         <ComboBox fx:id="countryColDropdown" focusTraversable="false" prefHeight="24.0" prefWidth="140.0" promptText="Select column" GridPane.halignment="LEFT" GridPane.rowIndex="2" GridPane.valignment="BOTTOM">
+            <GridPane.margin>
+               <Insets bottom="10.0" />
+            </GridPane.margin>
+         </ComboBox>
+         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Country*" GridPane.halignment="LEFT" GridPane.rowIndex="2" GridPane.valignment="TOP">
+            <GridPane.margin>
+               <Insets left="3.0" />
+            </GridPane.margin>
+         </Text>
+         <ComboBox fx:id="regionColDropdown" focusTraversable="false" prefHeight="24.0" prefWidth="140.0" promptText="Select column" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.rowIndex="2" GridPane.valignment="BOTTOM">
+            <GridPane.margin>
+               <Insets bottom="10.0" />
+            </GridPane.margin>
+         </ComboBox>
+         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Region*" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.rowIndex="2" GridPane.valignment="TOP">
+            <GridPane.margin>
+               <Insets left="3.0" />
+            </GridPane.margin>
+         </Text>
+         <ComboBox fx:id="priceColDropdown" prefHeight="26.0" prefWidth="140.0" promptText="Select column" GridPane.columnIndex="2" GridPane.halignment="LEFT" GridPane.rowIndex="2" GridPane.valignment="BOTTOM">
+            <GridPane.margin>
+               <Insets bottom="10.0" />
+            </GridPane.margin>
+         </ComboBox>
+         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Price" wrappingWidth="46.6044921875" GridPane.columnIndex="2" GridPane.halignment="LEFT" GridPane.rowIndex="2" GridPane.valignment="TOP">
+            <GridPane.margin>
+               <Insets left="3.0" />
+            </GridPane.margin>
+         </Text>
+         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Score" GridPane.columnIndex="3" GridPane.halignment="LEFT" GridPane.rowIndex="2" GridPane.valignment="TOP">
+            <GridPane.margin>
+               <Insets left="3.0" />
+            </GridPane.margin>
+         </Text>
+         <ComboBox fx:id="scoreColDropdown" prefHeight="26.0" prefWidth="140.0" promptText="Select column" GridPane.columnIndex="3" GridPane.halignment="LEFT" GridPane.rowIndex="2" GridPane.valignment="BOTTOM">
+            <GridPane.margin>
+               <Insets bottom="10.0" />
+            </GridPane.margin>
+         </ComboBox>
+         <ComboBox fx:id="tasterColDropdown" prefHeight="26.0" prefWidth="140.0" promptText="Select column" GridPane.columnIndex="4" GridPane.halignment="LEFT" GridPane.rowIndex="2" GridPane.valignment="BOTTOM">
+            <GridPane.margin>
+               <Insets bottom="10.0" />
+            </GridPane.margin>
+         </ComboBox>
+         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Taster" GridPane.columnIndex="4" GridPane.halignment="LEFT" GridPane.rowIndex="2" GridPane.valignment="TOP" />
+      </GridPane>
+      <GridPane fx:id="csvSelectHeader" layoutX="-2.0" prefHeight="106.0" prefWidth="1207.0">
+         <columnConstraints>
+            <ColumnConstraints hgrow="SOMETIMES" maxWidth="1207.0" minWidth="10.0" prefWidth="1088.0" />
+         </columnConstraints>
+         <rowConstraints>
+            <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+         </rowConstraints>
+         <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Match Columns From CSV" wrappingWidth="486.28271484375" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
+            <font>
+               <Font size="36.0" />
+            </font>
+         </Text>
+      </GridPane>
+      <Button fx:id="confirmButton" layoutX="896.0" layoutY="404.0" mnemonicParsing="false" onAction="#onConfirmPressed" prefHeight="28.0" prefWidth="90.0" text="Confirm" />
+      <Button fx:id="cancelButton" layoutX="754.0" layoutY="406.0" mnemonicParsing="false" onAction="#onCancelPressed" prefHeight="28.0" prefWidth="90.0" text="Cancel" />
+      <Label fx:id="errorLabel" layoutX="331.0" layoutY="399.0" prefHeight="42.0" prefWidth="400.0" textFill="#d01010" />
+
+</AnchorPane>
+   <AnchorPane fx:id="loadingPane" prefHeight="510.0" prefWidth="1205.0" stylesheets="@../css/style.css" visible="false">
+      <opaqueInsets>
+         <Insets />
+      </opaqueInsets>
+      <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#d7d4d4" height="510.0" opacity="0.42" stroke="BLACK" strokeType="INSIDE" width="1205.0" />
+      <ImageView fitHeight="191.0" fitWidth="180.0" layoutX="513.0" layoutY="82.0" pickOnBounds="true" preserveRatio="true">
+         <image>
+            <Image url="@../images/logo-pulse.gif" />
+         </image>
+      </ImageView>
+      <Text layoutX="429.0" layoutY="343.0" strokeType="OUTSIDE" strokeWidth="0.0" text="This may take some time, please be patient" textAlignment="CENTER">
+         <font>
+            <Font size="16.0" />
+         </font>
+      </Text>
+   </AnchorPane>
+</StackPane>

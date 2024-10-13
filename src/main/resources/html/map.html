@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>VineKeeper Mapping Interface</title>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.2.0/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
+    <meta name="viewport" content="initial-scale=1.0">
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        #map {
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.2.0/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+<script src="./leaflet-heat.js"></script>
+<script>
+    let map;
+    let markersLayer;
+    let heat;
+    let markers = [];
+    let newWinery;
+    let isMarkerModeEnabled = true;
+
+    /**
+     * This object can be returned to our java code, where we can call the functions we define inside it
+     */
+    let jsConnector = {
+        initMap: initMap,
+        addWineryMarker: addWineryMarker,
+        removeAllMarkers: removeAllMarkers,
+        addHeatMapMarker: addHeatMapMarker,
+        addHeatMapLayer: addHeatMapLayer,
+        removeHeatMapLayer: removeHeatMapLayer,
+        removeSelectedMarker: removeSelectedMarker,
+        toggleMarkerMode: toggleMarkerMode,
+    };
+
+    /**
+     * creates and initialises the map, also defines on click event for both map tiles
+     * and a winery marker.
+     */
+    function initMap() {
+        var mapOptions = {
+            center: [-44.0, 171.0],
+            zoom: 6
+        }
+        markers.push(newWinery)
+        map = new L.map('map', mapOptions);
+        markersLayer = L.layerGroup().addTo(map);
+        new L.TileLayer('https://tile.csse.canterbury.ac.nz/hot/{z}/{x}/{y}.png', { // UCs tilemap server
+            attribution: '© OpenStreetMap contributors<br>Served by University of Canterbury'
+        }).addTo(map)
+
+        map.on("click", (map_event) => {
+            if (isMarkerModeEnabled) {
+                if (newWinery) {
+                    map.removeLayer(newWinery); // Remove the old marker
+                }
+
+                const latlng = map.mouseEventToLatLng(map_event.originalEvent);
+                newWinery = new L.Marker(latlng, {opacity: 0.5});
+                newWinery.bindPopup("Winery will be placed here").openPopup();
+                newWinery.addTo(markersLayer);
+                javaScriptBridge.setTargetLatLong(`{"lat": ${latlng.lat}, "lng": ${latlng.lng}}`);
+            }
+        });
+
+    }
+
+    /**
+     * Adds the layer where the heatmap data will be displayed.
+     */
+    function addHeatMapLayer(){
+        heat = L.heatLayer([]
+            , {radius: 50}).addTo(map);
+    }
+
+    /**
+     * Adds a marker to the heatmap layer where specified at the provided intensity
+     * @param lat latitude of the marker
+     * @param lng longitude of the marker
+     * @param intensity intensity of the marker
+     */
+    function addHeatMapMarker(lat, lng, intensity){
+        const hm = new L.LatLng(lat, lng, intensity);
+        heat.addLatLng(hm)
+    }
+
+    function toggleMarkerMode(enable) {
+        isMarkerModeEnabled = enable;
+    }
+    /**
+     * Adds a marker to the winery layer where specified
+     * @param title name of the winery
+     * @param lat latitude of the winery
+     * @param lng longitude of the winery
+     */
+    function addWineryMarker(title, lat, lng) {
+        const m = new L.Marker([lat, lng]);
+        m.bindPopup(title).openPopup()
+        m.on("click", (marker_event) => {
+            const marker = marker_event.target;
+            const latlng = marker.getLatLng();
+            const popupContent = marker.getPopup() ? marker.getPopup().getContent() : '';
+            // Pass lat, lng, and pop-up content to the JavaScript bridge
+            javaScriptBridge.passMarkerInfo(`{"lat": ${latlng.lat}, "lng": ${latlng.lng}, "popupContent": ${JSON.stringify(popupContent)}}`);
+        });
+        markers.push(m)
+        m.addTo(markersLayer)
+    }
+
+    /**
+     * removes all the markers from the winery layer
+     */
+    function removeAllMarkers() {
+        markersLayer.clearLayers();
+        markers = []
+    }
+
+    /**
+     * remove the heatmap layer and its corresponding markers
+     */
+    function removeHeatMapLayer() {
+        map.removeLayer(heat)
+    }
+
+    /**
+     * removes the winery marker current selected on the map
+     * based on its name
+     * @param markerName name of the currently selected winery
+     */
+    function removeSelectedMarker(markerName) {
+        for (let i = 1; i < markers.length; i++) {
+            const marker = markers[i];
+            const popupContent = marker.getPopup() ? marker.getPopup().getContent() : '';
+            if (popupContent === markerName) {
+                map.removeLayer(marker);
+                markers.splice(i, 1);
+                return;
+            }
+        }
+    }
+
+
+
+</script>
+
+</body>
+</html>

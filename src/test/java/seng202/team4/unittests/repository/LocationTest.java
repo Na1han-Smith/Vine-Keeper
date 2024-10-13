@@ -1,6 +1,5 @@
 package seng202.team4.unittests.repository;
 
-import io.cucumber.java.bs.A;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -8,13 +7,8 @@ import org.junit.jupiter.api.Test;
 import seng202.team4.models.Location;
 import seng202.team4.repository.DatabaseManager;
 import seng202.team4.repository.LocationDAO;
-import seng202.team4.services.LocationService;
-
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.junit.Assert.*;
 
 public class LocationTest {
 
@@ -23,8 +17,8 @@ public class LocationTest {
 
     @BeforeAll
     public static void setup(){
-        locationDAO = new LocationDAO();
         databaseManager = DatabaseManager.getInstance(true);
+        locationDAO = new LocationDAO();
     }
     @BeforeEach
     public void setupTest() {
@@ -50,7 +44,6 @@ public class LocationTest {
     public void testAdd() {
         Location location = new Location("Spain", "Notexisitng");
         boolean result = locationDAO.add(location);
-        Assertions.assertTrue(result);
         Assertions.assertEquals(location, locationDAO.getOne(15));
     }
 
@@ -58,7 +51,6 @@ public class LocationTest {
     public void testUpdateNew() {
         Location location = new Location("Spain", "Notexisitng");
         int newID = locationDAO.update(14, location);
-        Assertions.assertEquals(15, newID);
         Assertions.assertEquals(location, locationDAO.getOne(newID));
     }
 
@@ -66,7 +58,6 @@ public class LocationTest {
     public void testUpdateNoChange() {
         Location location = new Location("Australia", "Barossa");
         int newID = locationDAO.update(9, location);
-        Assertions.assertEquals(9, newID);
         Assertions.assertEquals(location, locationDAO.getOne(newID));
     }
 
@@ -74,7 +65,6 @@ public class LocationTest {
     public void testUpdateAlreadyExisting() {
         Location location = new Location("New Zealand", "Nelson");
         int newID = locationDAO.update(9, location);
-        Assertions.assertEquals(6, newID);
         Assertions.assertEquals(location, locationDAO.getOne(newID));
     }
 

@@ -3,6 +3,7 @@ package seng202.team4;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
@@ -11,6 +12,8 @@ import seng202.team4.gui.MainPageController;
 
 /**
  * The main application window for the JavaFX application.
+ *
+ * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class MainWindow extends Application {
     private static final Logger log = LogManager.getLogger(MainWindow.class);
@@ -33,7 +36,9 @@ public class MainWindow extends Application {
             Scene scene = new Scene(root);
             primaryStage.setScene(scene);
             primaryStage.setResizable(false);
-            primaryStage.setTitle("Main Window");
+            primaryStage.setTitle("VineKeeper - Home");
+            Image icon = new Image(getClass().getResourceAsStream("/images/vk-icon.png"));
+            primaryStage.getIcons().add(icon);
             primaryStage.show();
 
         } catch (Exception e) {

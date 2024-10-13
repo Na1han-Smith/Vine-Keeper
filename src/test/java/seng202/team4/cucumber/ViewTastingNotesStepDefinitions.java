@@ -1,0 +1,32 @@
+package seng202.team4.cucumber;
+
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import seng202.team4.models.Wine;
+import seng202.team4.repository.DatabaseManager;
+import seng202.team4.services.WineService;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class ViewTastingNotesStepDefinitions {
+    static DatabaseManager databaseManager = DatabaseManager.getInstance(true);
+    static WineService wineService = new WineService();
+    Wine entry;
+
+    @Given("The user is on tasting notes page")
+    public void userIsOnTastingNotesPage() {
+        databaseManager.resetDB();
+        databaseManager.populateDB("/sql/populateTests.sql");
+    }
+    @When("The user clicks once on a wine in the tasting notes page") // AT_31
+    public void userClicksOnTastingNote() {
+        entry = wineService.getOne(25);
+        entry.setNote("Success");
+        wineService.update(25, entry);
+    }
+    @Then("The tasting note is displayed for that wine") // AT_31
+    public void tastingNoteDisplayed() {
+        assertEquals("Success", wineService.getOne(25).getNote());
+    }
+}

@@ -21,8 +21,8 @@ public class WineRepositoryTest {
      static DatabaseManager databaseManager;
     @BeforeAll
     public static void setup(){
-        wineDAO = new WineDAO();
         databaseManager = DatabaseManager.getInstance(true);
+        wineDAO = new WineDAO();
     }
     @BeforeEach
     public void setupTest() {
@@ -80,45 +80,60 @@ public class WineRepositoryTest {
     }
     @Test
     public void testDelete() {
-        int id = 15;
+        int id = 14;
         boolean result = wineDAO.delete(id);
-        Assertions.assertTrue(result);
+        int id2 = 45;
+        boolean result2 = wineDAO.delete(id2);
+        Assertions.assertTrue(result && result2);
     }
 
     @Test
     public void testUpdate() {
 
         // Retrieve an existing wine entry
-        Wine originalWine = wineDAO.getOne(4);
-        assertNotNull(originalWine, "The wine should exist before the update.");
+        Wine originalWine = wineDAO.getOne(0);
 
-        // Update the wine entry
+        // Update the wine entry name and note
         originalWine.setName("Updated Name");
-        int updateResult = wineDAO.update(4, originalWine);
-        assertEquals(0, updateResult, "Update method should return 0 for success.");
+        originalWine.setNote("Updated Note");
+        int updateResult = wineDAO.update(0, originalWine);
 
         // Retrieve the updated wine entry
-        Wine updatedWine = wineDAO.getOne(4);
-        assertNotNull(updatedWine, "The updated wine should not be null.");
+        Wine updatedWine = wineDAO.getOne(0);
+        assertEquals(originalWine, updatedWine);
     }
 
-    /**
-     * Tests if the getBatch() method works correctly when given basic search parameters
-     */
     @Test
-    public void testGetBatch() {
-        List<String> parameters = new ArrayList<>(Arrays.asList(
-                null, "Giesen Group Sauvignon Blanc", null, null, null, null, null, null, null, null, null));
-        Assertions.assertEquals(3, wineDAO.getBatch(parameters).size());
+    public void testUpdateToRemoveTastingNote() {
+        Wine originalWine = wineDAO.getOne(0);
+
+        // Update the wine entry name and note
+        originalWine.setNote(null);
+        int updateResult = wineDAO.update(0, originalWine);
+
+        // Retrieve the updated wine entry
+        Wine updatedWine = wineDAO.getOne(0);
+        assertEquals(originalWine, updatedWine);
     }
 
-    /**
-     * Tests getSearchWords() function using reflection to ensure it parses the search bar string correctly, delimiting by whitespace.
-     */
+    @Test
+    public void testGetBatchNoFilters() {
+        List<String> parameters = new ArrayList<>(Arrays.asList(
+                null, null, null, null, null, null, null, null));
+        Assertions.assertEquals(50, wineDAO.getBatch(parameters).size());
+    }
+
+    @Test
+    public void testGetBatchAllFilters() {
+        List<String> parameters = new ArrayList<>(Arrays.asList(
+                "Giesen Group Sauvignon Blanc", "New Zealand", "Marlborough", "Sauvignon Blanc", "2021", "2021", "24", "24"));
+        Assertions.assertEquals(1, wineDAO.getBatch(parameters).size());
+    }
+
     @Test
     public void testGetSearchWords() throws InvocationTargetException, IllegalAccessException, NoSuchMethodException {
         List<String> parameters = new ArrayList<>(Arrays.asList(
-                null, "Giesen Group  Sauvignon Blanc", null, null, null, null, null, null, null, null, null));
+                "Giesen Group  Sauvignon Blanc", null, null, null, null, null, null, null, null));
         List<String> expected = new ArrayList<>(Arrays.asList("Giesen", "Group", "Sauvignon", "Blanc"));
 
         Method method = wineDAO.getClass().getDeclaredMethod("getSearchWords", List.class);
@@ -130,19 +145,6 @@ public class WineRepositoryTest {
 
         Assertions.assertEquals(expected, result);
     }
-
-//    /**
-//     * Tests getSearchWords() function to ensure it parses the search bar string correctly, delimiting by whitespace.
-//     */
-//    @Test
-//    public void testGetBatchFilters() {
-//        List<String> parameters = new ArrayList<>(Arrays.asList(
-//                null, "Giesen Group  Sauvignon Blanc", "New Zealand", null, null, "2021", "2021", null, "16", null));
-//        List<String> expected = new ArrayList<>(Arrays.asList("Giesen", "Group", "Sauvignon", "Blanc"));
-//        List<Wine> expectedWines;
-//        Assertions.assertEquals(expected, wineDAO.getSearchWords(parameters));
-//        // 4 expected. LocID < 8, Price < 16
-//    }
 
     @Test
     public void testFavourites() {
@@ -160,5 +162,46 @@ public class WineRepositoryTest {
     public void testGetNotes() {
         List<Wine> notedWines = wineDAO.getNotedWines();
         assertEquals(9, notedWines.size());
+    }
+    @Test
+    public void testGetLastID() {
+        int lastID = wineDAO.getLastID();
+        assertEquals(49, lastID);
+    }
+
+
+    @Test
+    public void testNumWinesFromRegion() {
+        String region = "Wairarapa";
+        int wineries = wineDAO.getNumWinesFromRegion(region);
+        assertEquals(5, wineries);
+    }
+
+    @Test
+    public void testGetGraphBatchNoFilters() {
+        List<String> axisFields = Arrays.asList("Country", "Score");
+        List<String> parameters = new ArrayList<>(Arrays.asList(
+                null, null, null, null, null, null, null, null));
+        Assertions.assertEquals(3, wineDAO.getGraphBatch(parameters, axisFields).size());
+    }
+
+    @Test
+    public void testGetBatchAvgAllFilters() {
+        List<String> axisFields = Arrays.asList("Country", "Score");
+        List<String> parameters = new ArrayList<>(Arrays.asList(
+                "Giesen Group Sauvignon Blanc", "New Zealand", "Marlborough", "Sauvignon Blanc", "2021", "2021", "24", "24"));
+        Assertions.assertEquals(1, wineDAO.getGraphBatch(parameters, axisFields).size());
+    }
+
+    @Test
+    public void testGetVarietyAttributes() {
+        List<String> varieties = wineDAO.getUniqueAttributes("Variety");
+        Assertions.assertEquals(7, varieties.size());
+    }
+
+    @Test
+    public void testGetPriceAttributes() {
+        List<String> varieties = wineDAO.getUniqueAttributes("Price");
+        Assertions.assertEquals(15, varieties.size());
     }
 }

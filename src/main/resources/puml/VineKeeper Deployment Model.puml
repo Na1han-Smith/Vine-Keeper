@@ -1,0 +1,30 @@
+@startuml
+'https://plantuml.com/deployment-diagram
+
+left to right direction
+
+' Deploys app
+
+node "Web Server" <<device>> {
+node "Nominatim Geolocation API"
+}
+
+node "Web server" <<device>> {
+node "UC OpenStreetMap Server"
+}
+node "Local PC" <<device>> {
+node "Linux Mint" <<OS>> {
+node "JRE version 21.0" <<executive environment>>
+artifact "SQL Database" <<artifact>> {
+}
+artifact "myApp.jar"<<artifact>>{
+}
+}
+
+}
+
+"Web Server" -- "Local PC" : "HTTP"
+
+"Web server" -- "Local PC" : "HTTP"
+
+@enduml
