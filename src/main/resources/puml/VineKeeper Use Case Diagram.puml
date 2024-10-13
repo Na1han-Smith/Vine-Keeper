@@ -1,0 +1,57 @@
+@startuml
+'https://plantuml.com/use_case_diagram
+
+left to right direction
+
+' Define Actors
+Actor "User" as u
+
+Actor "Map API" as api
+
+' Define use cases
+Package Application {
+(UC_1 Database Viewing) as (UC_1)
+(UC_2: Data Source Upload) as (UC_2)
+(UC_3: Table Filter) as (UC_3)
+(UC_4: Data Sorting) as (UC_4)
+(UC_5: Favourite Selection) as (UC_5)
+(UC_6: Wishlist Selection) as (UC_6)
+(UC_7: Wine Record Data Manipulation) as (UC_7)
+(UC_8: Database Wine Record Removal) as (UC_8)
+(UC_9: Graph Interaction) as (UC_9)
+(UC_10: Map Interaction) as (UC_10)
+(UC_11: Wine Guide) as (UC_11)
+(UC_12: Tasting Notes Manipulation) as (UC_12)
+(UC_13: View Tasting Notes) as (UC_13)
+(UC_14: Enhanced Wine Information) as (UC_14)
+(UC_15: Wishlist/Favourite List Viewing) as (UC_15)
+
+u --> (UC_1)
+u --> (UC_9)
+u --> (UC_10)
+u --> (UC_11)
+u --> (UC_13)
+u --> (UC_15)
+
+(UC_1) <.. (UC_4) : <<extends>>
+(UC_1) <.. (UC_8) : <<extends>>
+(UC_1) <.. (UC_3) : <<extends>>
+(UC_1) <.. (UC_2) : <<extends>>
+(UC_1) <.. (UC_14) : <<extends>>
+
+(UC_14) <.. (UC_5) : <<extends>>
+(UC_14) <.. (UC_6) : <<extends>>
+(UC_14) <.. (UC_7) : <<extends>>
+
+(UC_13) <.. (UC_12) : <<extends>>
+
+(UC_10) <--- api
+
+'(UC_02) .right.> (UC_01) : <<include>>
+'(UC_03) ..> (UC_01) : <<include>>
+'(UC_07) ..> (UC_01) : <<include>>
+'(UC_08) ..> (UC_01) : <<include>>
+
+}
+
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+'https://plantuml.com/deployment-diagram
+
+left to right direction
+
+' Deploys app
+
+node "Web Server" <<device>> {
+node "Google Maps API"
+}
+
+node "Local PC" <<device>> {
+node "Linux Mint" <<OS>> {
+node "JRE version 21.0" <<executive environment>>
+artifact "SQL Database" <<artifact>> {
+}
+artifact "myApp.jar"<<artifact>>{
+}
+}
+
+}
+
+"Web Server" -- "Local PC" : "HTTP"
+
+@enduml
