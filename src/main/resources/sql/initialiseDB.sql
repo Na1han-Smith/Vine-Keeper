@@ -67,3 +67,13 @@ CREATE TABLE IF NOT EXISTS "WineType" (
                                           "Colour"	TEXT,
                                           PRIMARY KEY("WineTypeID")
 );
+
+DROP TABLE IF EXISTS "WineCharacteristic";
+CREATE TABLE IF NOT EXISTS "WineCharacteristic" (
+                                         "CharacteristicID"	INTEGER,
+                                         "WCName"	TEXT,
+                                         "Definition"	TEXT,
+                                         "SecondaryInfo"	TEXT,
+                                         "Examples"	TEXT,
+                                         PRIMARY KEY("CharacteristicID")
+);
