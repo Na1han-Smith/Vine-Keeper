@@ -48,7 +48,7 @@ public class CSVImportService {
     private String taster = "Unknown";
     private List<Integer> colNumPerDBAttribute = new ArrayList<>();
     private File csvFile;
-    private static final Logger logger = LogManager.getLogger(MappingController.class);
+    private static final Logger logger = LogManager.getLogger(CSVImportService.class);
     /**
      * Constructs a new CSVImportService with the specified WineService and Logger.
      * @param wineService The WineService used for adding Wines to the database
@@ -120,8 +120,8 @@ public class CSVImportService {
                     try {
                         vintage = Integer.parseInt(dataList.get(vintageCol));
                     } catch (NumberFormatException e) {
-                        vintage = 0000;
-                        logger.info("Non-integer record detected for vintage - replaced with default value 0000");
+                        logger.info("Non-integer record detected for vintage");
+                        continue;
                     }
                 }
                 if (descriptionCol != -1) {
