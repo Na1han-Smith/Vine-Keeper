@@ -91,11 +91,15 @@ public class WineGuideController implements Initializable, Originator {
      */
     public void setWineTypeInfo(WineType wineType) {
         wineTypeLabel.setText(wineType.wineTypeName());
-        pronunciationLabel.setText(wineType.pronunciation());
+        pronunciationLabel.setText("'" + wineType.pronunciation() + "'");
         descriptionLabel.setText(wineType.description());
         tryWithLabel.setText(wineType.tryWith());
     }
 
+    /**
+     * Sets label text for the right-hand-side wine characters information pane
+     * @param wineCharacteristic The wine characteristic to be displayed.
+     */
     public void setWineCharacteristicInfo(WineCharacteristic wineCharacteristic) {
         wineCharacteristicLabel.setText(wineCharacteristic.name());
         definitionLabel.setText(wineCharacteristic.definition());
@@ -167,41 +171,65 @@ public class WineGuideController implements Initializable, Originator {
         setWineTypeInfo(cabernet);
     }
 
+    /**
+     * Loads right-hand-side pane with information on wine tannins.
+     */
     public void onTanninsPressed() {
         WineCharacteristic tannins = wineGuideService.getWineCharacteristic("What are Tannins?");
         setWineCharacteristicInfo(tannins);
     }
 
+    /**
+     * Loads right-hand-side pane with information on wine body.
+     */
     public void onBodyPressed() {
         WineCharacteristic body = wineGuideService.getWineCharacteristic("What is Body?");
         setWineCharacteristicInfo(body);
     }
 
+    /**
+     * Loads right-hand-side pane with information on wine acidity.
+     */
     public void onAcidityPressed() {
         WineCharacteristic acidity = wineGuideService.getWineCharacteristic("What is Acidity?");
         setWineCharacteristicInfo(acidity);
     }
 
+    /**
+     * Loads right-hand-side pane with information on wine vintage.
+     */
     public void onVintagePressed() {
         WineCharacteristic vintage = wineGuideService.getWineCharacteristic("What is Vintage?");
         setWineCharacteristicInfo(vintage);
     }
 
+    /**
+     * Loads right-hand-side pane with information on oaked and unoaked wines.
+     */
     public void onOakPressed() {
         WineCharacteristic oak = wineGuideService.getWineCharacteristic("What is Oak?");
         setWineCharacteristicInfo(oak);
     }
 
+    /**
+     * Loads right-hand-side pane with information on wine legs.
+     */
     public void onWineLegsPressed() {
         WineCharacteristic wineLegs = wineGuideService.getWineCharacteristic("What are Wine Legs?");
         setWineCharacteristicInfo(wineLegs);
     }
 
+    /**
+     * Loads right-hand-side pane with information on sweetness and dryness of wines.
+     */
     public void onSweetVsDryPressed() {
         WineCharacteristic sweetVsDry = wineGuideService.getWineCharacteristic("Sweet vs Dry");
         setWineCharacteristicInfo(sweetVsDry);
     }
 
+    /**
+     * Loads right-hand-side pane with information on fortified wines.
+     */
     public void onFortifiedPressed() {
         WineCharacteristic fortified = wineGuideService.getWineCharacteristic("Fortified Wines");
         setWineCharacteristicInfo(fortified);

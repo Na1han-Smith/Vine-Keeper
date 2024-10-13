@@ -21,6 +21,11 @@ public class WineGuideService {
     DatabaseManager manager = DatabaseManager.getInstance(false);
     private static final Logger log = LogManager.getLogger(WineGuideController.class);
 
+    /**
+     * Queries database to retrieve the tuple of the given wine type.
+     * @param name Name of the wine type (e.g. 'Riesling')
+     * @return A WineType record containing the name, pronunciation, description, colour and recommended food pairings.
+     */
     public WineType getWineType(String name) {
         
         String query = "SELECT * FROM WineType WHERE WTName = ?;";
@@ -47,6 +52,11 @@ public class WineGuideService {
         return wineType;
     }
 
+    /**
+     * Queries database to retrieve the tuple of the given wine characteristic.
+     * @param name Name of the wine characteristic (e.g. 'Sweet vs Dry')
+     * @return A WineCharacteristic record containing two paragraphs of information and examples of the characteristic.
+     */
     public WineCharacteristic getWineCharacteristic(String name) {
 
         String query = "SELECT * FROM WineCharacteristic WHERE WCName = ?;";
