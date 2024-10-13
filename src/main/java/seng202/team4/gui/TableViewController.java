@@ -106,7 +106,6 @@ public class TableViewController implements Initializable, Originator, Filters {
             FXCollections.observableArrayList("None", "Vintage (Low to High)","Vintage (High to Low)",
                     "Price (Low to High)", "Price (High to Low)", "Score (Low to High)", "Score (High to Low)");
     private  ObservableList<Wine> wines;
-    private Desktop desktop = Desktop.getDesktop();
     private final double pageSize = 14.0;
     private int startIndex;
     private int endIndex;
