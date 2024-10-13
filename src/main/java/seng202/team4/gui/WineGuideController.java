@@ -90,17 +90,17 @@ public class WineGuideController implements Initializable, Originator {
      * @param wineType The type of wine to be displayed.
      */
     public void setWineTypeInfo(WineType wineType) {
-        wineTypeLabel.setText(wineType.getWineTypeName());
-        pronunciationLabel.setText(wineType.getPronunciation());
-        descriptionLabel.setText(wineType.getDescription());
-        tryWithLabel.setText(wineType.getTryWith());
+        wineTypeLabel.setText(wineType.wineTypeName());
+        pronunciationLabel.setText(wineType.pronunciation());
+        descriptionLabel.setText(wineType.description());
+        tryWithLabel.setText(wineType.tryWith());
     }
 
     public void setWineCharacteristicInfo(WineCharacteristic wineCharacteristic) {
-        wineCharacteristicLabel.setText(wineCharacteristic.getName());
-        definitionLabel.setText(wineCharacteristic.getDefinition());
-        secondaryInfoLabel.setText(wineCharacteristic.getSecondaryInfo());
-        examplesLabel.setText(wineCharacteristic.getExamples());
+        wineCharacteristicLabel.setText(wineCharacteristic.name());
+        definitionLabel.setText(wineCharacteristic.definition());
+        secondaryInfoLabel.setText(wineCharacteristic.secondaryInfo());
+        examplesLabel.setText(wineCharacteristic.examples());
     }
 
     /**
