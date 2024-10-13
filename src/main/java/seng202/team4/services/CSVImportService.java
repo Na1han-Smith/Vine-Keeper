@@ -178,4 +178,23 @@ public class CSVImportService {
             wineService.add(wine);
         }
     }
+
+    /**
+     * Validates the dropdowns to ensure they are not null, are part of the column options, and are not double ups
+     * @param selection dropdown contents
+     * @return true if valid selection
+     */
+    public boolean validSelection(Object selection, List<String> chosenAttributes, List<String> headerFields) {
+        if (selection == null) { // field cannot be null
+            return false;
+        } else {
+            String selectionString = (String) selection;
+            // check that chosen column is not already selected and is a valid option from the columns in csv
+            if (!chosenAttributes.contains(selectionString) && headerFields.contains(selectionString)) {
+                return true;
+            } else {
+                return false;
+            }
+        }
+    }
 }
