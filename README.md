@@ -1,27 +1,5 @@
 # VineKeeper: SENG202 Project Overview
 VineKeeper is a powerful tool designed to help you manage, explore, and expand your knowledge of wine. Built specifically for Linux systems, VineKeeper offers a comprehensive range of features aimed at both casual enthusiasts and dedicated collectors.
-## Key Features
-
-### 1. **Advanced Wine Filtering and Search**
-- **Filter Wines**: Find the perfect wine by filtering based on country, region, price, or vintage.
-- **Keyword Search**: Quickly access wines from our extensive database using keyword-based search.
-
-### 2. **Personalized Wine Lists**
-- **Favorites List**: Curate your own collection of favorite wines to keep track of the ones you love.
-- **Wishlist**: Save wines you'd like to try in the future to your wishlist, helping you track of wines you'd love to try.
-
-### 3. **Tasting Notes**
-- **Wine Journey Tracking**: Document and manage your wine tasting experiences by writing personalized tasting notes for the wines you've tried. This feature helps you record details like flavors, aromas, and your overall impressions of each wine.
-
-### 4. **Wine Database Management**
-- **Custom Wine Entries**: Seamlessly add, edit, and delete wine entries to keep your database tailored to your personal needs.
-
-### 5. **Data Visualisation**
-- **Custom Graphs**: Visualize your data by creating custom graphs based on wine attributes, allowing you to better understand trends and preferences in your collection.
-- **Winery Mapping**: Plot wineries on an integrated map, making it easy to locate and explore wine-producing regions and vineyards.
-
-### 6. **CSV Data Import**
-- **Data Expansion**: If you need additional data, VineKeeper allows you to import wine information from external CSV files, ensuring your database stays up to date with the latest trends.
 
 
 ## Running the App
