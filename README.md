@@ -3,7 +3,7 @@ VineKeeper is a powerful tool designed to help you manage, explore, and expand y
 
 
 ## Running the App
-To run the application navigate to the directory where the file is stored via the terminal. The app can be launched with the command "java -jar VineKeeper.jar". This will launch the app with the data we provide 
+To run the application navigate to the directory where the file is stored via the terminal. The app can be launched with the command "java -jar seng202_2024_team4_phase3.jar". This will launch the app with the data we provide 
 which includes around 126,000 wines for you to view. A file called appData will be generated containing the wine data from the application. A second artifact generated is the logs directory. You don’t need to concern 
 yourself with either of these and to ensure the smooth running of the application we ask that you not alter these.
 
