@@ -6,7 +6,7 @@ import java.util.List;
  * the type of the DTO it is associated with and S is the type
  * of the key
  * @param <T> the type of the entity that this DAO will manage
- *
+ * @param <S> the type of the entity's primary key (e.g. Integer)
  * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public interface DAOInterface<T, S> {

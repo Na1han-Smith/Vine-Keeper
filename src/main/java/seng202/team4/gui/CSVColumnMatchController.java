@@ -8,7 +8,6 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.stage.Stage;
 import seng202.team4.models.Wine;
-import seng202.team4.repository.DatabaseManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import seng202.team4.services.CSVImportService;
@@ -16,6 +15,7 @@ import seng202.team4.services.WineService;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -66,18 +66,20 @@ public class CSVColumnMatchController {
     private WineService wineService;
     CSVImportService csvImportService;
     Stage stage;
+    private MainPageController mainPageController;
 
     /**
      * Initialises the dropdown lists containing column names from the imported CSV file.
      * @param headerFields List of CSV column names
      */
-    public void init(List<String> headerFields, File file, WineService wineService, Stage stage) {
+    public void init(List<String> headerFields, File file, WineService wineService, Stage stage, MainPageController mainPageController) {
         this.headerFields = headerFields;
         this.csvFile = file;
         this.wineService = wineService;
         this.csvImportService = new CSVImportService(wineService);
         this.stage = stage;
         setColumnNameDropdowns();
+        this.mainPageController = mainPageController;
     }
 
     /**
@@ -123,6 +125,11 @@ public class CSVColumnMatchController {
                 csvImportService.addToDatabase(colNumPerDBAttribute, csvFile);
                 Alert winesAddedAlert = new Alert(Alert.AlertType.INFORMATION, "Wines successfully extracted from CSV file.");
                 winesAddedAlert.show();
+                ObservableList<Wine> wines = FXCollections.observableArrayList();
+                List<String> parameters = new ArrayList<>(Collections.nCopies(8, null));
+                wines.setAll((wineService.getBatch(parameters)));
+                mainPageController.setWines(wines);
+                mainPageController.checkTableView();
                 stage.close();
             }
         } else {
@@ -192,6 +199,10 @@ public class CSVColumnMatchController {
         this.wineService = wineService;
     }
 
+    /**
+     * Gets the {@code CSVImportService} instance associated with this controller.
+     * @return The {@code CSVImportService} used for importing CSV files.
+     */
     public CSVImportService getCsvImportService() {
         return csvImportService;
     }

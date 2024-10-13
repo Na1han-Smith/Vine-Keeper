@@ -8,6 +8,12 @@ package seng202.team4.models;
 public class HeatMapMarker extends Position{
     private double intensity;
 
+    /**
+     * Constructs a HeatMapMarker with the specified parameters.
+     * @param latitude The latitude of the heatmap marker
+     * @param longitude The longitude of the heatmap marker
+     * @param intensity The intensity level of the heatmap marker
+     */
     public HeatMapMarker(double latitude, double longitude, double intensity) {
         super(latitude, longitude);
         this.intensity = intensity;

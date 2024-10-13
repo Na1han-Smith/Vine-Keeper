@@ -6,6 +6,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import seng202.team4.services.AddEntryService;
 
+/**
+ * Unit tests for the {@code AddEntryService} class.
+ * This class contains test cases that verify the behaviour and functionality of the {@code AddEntryService}.
+ */
 public class AddEntryServiceTest {
 
     @ParameterizedTest

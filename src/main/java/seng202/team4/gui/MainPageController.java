@@ -250,6 +250,14 @@ public class MainPageController {
         stage.setTitle("VineKeeper - Home");
     }
 
+    public void checkTableView() {
+        if (currentController instanceof TableViewController) {
+            ((TableViewController) currentController).setRefreshPageTrue();
+            ((TableViewController) currentController).refreshPage();
+            ((TableViewController) currentController).setRefreshPageFalse();
+        }
+    }
+
     @FXML
     private void onFavouritesIconPressed() {
         launchFavourites();
