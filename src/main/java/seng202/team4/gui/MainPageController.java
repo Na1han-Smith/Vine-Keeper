@@ -91,7 +91,6 @@ public class MainPageController {
     }
 
     public void setWines(ObservableList<Wine> wines) {
-        System.out.println("setting wines");
         this.wines.setAll(wines);
     }
 
