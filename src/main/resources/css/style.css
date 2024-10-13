@@ -172,12 +172,19 @@ Off white: #f7f3f3
     -fx-text-fill: #e6cdc4;
 }
 
-.wineTypeButton:hover {
+.characteristicsButton {
+    -fx-pref-width: 170;
+    -fx-pref-height: 50;
+    -fx-background-color: linear-gradient(to bottom, #e6cdc4, #f7f3f3);
+    -fx-text-fill: #290a08;
+}
+
+.wineTypeButton:hover, .characteristicsButton:hover {
     -fx-background-color: #e6cdc4;
     -fx-cursor: hand;
 }
 
-#wineTypeDisplayPane {
+.wineInfoDisplayPane {
     -fx-background-color: #f7f3f3;
 }
 

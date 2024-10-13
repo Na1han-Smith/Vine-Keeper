@@ -70,29 +70,42 @@
                   </center>
                </BorderPane>
             </Tab>
-            <Tab fx:id="wineLabelsTab" text="Reading Wine Labels">
+            <Tab fx:id="wineLabelsTab" text="Wine Characteristics">
                <BorderPane prefHeight="200.0" prefWidth="200.0">
-                  <center>
-                     <TextFlow prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
-                        <BorderPane.margin>
-                           <Insets bottom="20.0" left="20.0" right="200.0" top="20.0" />
-                        </BorderPane.margin>
-                        <padding>
-                           <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-                        </padding>
-                        <VBox prefHeight="100.0" prefWidth="900.0" spacing="20.0">
-                           <padding>
-                              <Insets left="40.0" />
-                           </padding>
-                           <Text strokeType="OUTSIDE" strokeWidth="0.0" styleClass="title" text="How to Read Wine Labels">
+                  <left>
+                     <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="463.0" prefWidth="404.0" BorderPane.alignment="CENTER">
+                        <children>
+                           <Button layoutX="22.0" layoutY="172.0" mnemonicParsing="false" onAction="#onTanninsPressed" prefWidth="130.0" styleClass="characteristicsButton" text="What are Tannins?" />
+                           <Button layoutX="206.0" layoutY="172.0" mnemonicParsing="false" onAction="#onBodyPressed" prefWidth="130.0" styleClass="characteristicsButton" text="What is Body?" />
+                           <Button layoutX="206.0" layoutY="241.0" mnemonicParsing="false" onAction="#onVintagePressed" prefWidth="130.0" styleClass="characteristicsButton" text="What is Vintage?" />
+                           <Button layoutX="22.0" layoutY="241.0" mnemonicParsing="false" onAction="#onAcidityPressed" prefWidth="130.0" styleClass="characteristicsButton" text="What is Acidity?" />
+                           <Button layoutX="22.0" layoutY="311.0" mnemonicParsing="false" onAction="#onOakPressed" prefWidth="130.0" styleClass="characteristicsButton" text="What is Oak?" />
+                           <Button layoutX="206.0" layoutY="380.0" mnemonicParsing="false" onAction="#onFortifiedPressed" prefWidth="150.0" styleClass="characteristicsButton" text="Fortified Wines" />
+                           <Button layoutX="22.0" layoutY="380.0" mnemonicParsing="false" onAction="#onSweetVsDryPressed" prefWidth="150.0" styleClass="characteristicsButton" text="Sweet vs Dry" />
+                           <Button layoutX="206.0" layoutY="311.0" mnemonicParsing="false" onAction="#onWineLegsPressed" prefHeight="29.0" prefWidth="150.0" styleClass="characteristicsButton" text="What are Wine Legs?" />
+                           <Label layoutX="26.0" layoutY="79.0" prefHeight="73.0" prefWidth="338.0" text="Learning about the different characteristics of wine is a great step to help you distinguish between different varieties and enhance your tasting notes!" wrapText="true" />
+                           <Label layoutX="25.0" layoutY="46.0" text="About Your Glass">
                               <font>
                                  <Font name="System Bold" size="24.0" />
                               </font>
-                           </Text>
-                           <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Flying in soon!" wrappingWidth="600.0" />
-                           <Text strokeType="OUTSIDE" strokeWidth="0.0" wrappingWidth="600.0" />
-                        </VBox>
-                     </TextFlow>
+                           </Label>
+                        </children>
+                     </AnchorPane>
+                  </left>
+                  <center>
+                     <AnchorPane fx:id="wineTypeDisplayPane1" prefHeight="463.0" prefWidth="809.0" styleClass="wineInfoDisplayPane" BorderPane.alignment="CENTER">
+                        <children>
+                           <Label fx:id="wineCharacteristicLabel" layoutX="38.0" layoutY="49.0" text="What are Tannins?">
+                              <font>
+                                 <Font name="System Bold" size="24.0" />
+                              </font>
+                           </Label>
+                           <Label fx:id="definitionLabel" layoutX="38.0" layoutY="82.0" prefHeight="142.0" prefWidth="490.0" text="Tannins are a bitter, astringent, naturally occurring phenolic compound found in a grape’s skins and seeds. Tannins determine how “grippy” or “structured” a wine is, and are often confused with dryness as tannins tend to dry out your tongue and leave a lingering bitterness and dryness in your mouth. Not only do tannins add structure and complexity to a wine, they also help the wine last longer." wrapText="true" />
+                           <Label fx:id="secondaryInfoLabel" layoutX="38.0" layoutY="197.0" prefHeight="143.0" prefWidth="486.0" text="Tannins are also present in black tea. To understand the feel of tannins, make three cups of black tea and steep them for different periods: one for a minute, one for five minutes, and one for ten minutes. Taste each and notice how dry your mouth feels. " wrapText="true" />
+                           <Text layoutX="38.0" layoutY="373.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Examples:" />
+                           <Label fx:id="examplesLabel" alignment="TOP_LEFT" layoutX="38.0" layoutY="381.0" prefHeight="71.0" prefWidth="490.0" text="Highly tannic wines include Cabernet Sauvignon, Syrah/Shiraz, and Malbec." wrapText="true" />
+                        </children>
+                     </AnchorPane>
                   </center>
                </BorderPane>
             </Tab>
@@ -217,7 +230,7 @@
                      </AnchorPane>
                   </left>
                   <center>
-                     <AnchorPane fx:id="wineTypeDisplayPane" prefHeight="463.0" prefWidth="809.0" BorderPane.alignment="CENTER">
+                     <AnchorPane prefHeight="463.0" prefWidth="809.0" styleClass="wineInfoDisplayPane" BorderPane.alignment="CENTER">
                         <children>
                            <Text layoutX="38.0" layoutY="353.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Try it with: " />
                            <Label fx:id="wineTypeLabel" layoutX="38.0" layoutY="49.0" text="Riesling">

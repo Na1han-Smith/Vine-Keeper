@@ -3,6 +3,7 @@ package seng202.team4.services;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import seng202.team4.gui.WineGuideController;
+import seng202.team4.models.WineCharacteristic;
 import seng202.team4.models.WineType;
 import seng202.team4.repository.DatabaseManager;
 
@@ -44,6 +45,31 @@ public class WineGuideService {
             log.error("Error occurred while searching", e);
         }
         return wineType;
+    }
+
+    public WineCharacteristic getWineCharacteristic(String name) {
+
+        String query = "SELECT * FROM WineCharacteristic WHERE WCName = ?;";
+        WineCharacteristic wineCharacteristic = null;
+        ResultSet rs;
+        try (Connection conn = manager.connect();
+             PreparedStatement stmt = conn.prepareStatement(query)) {
+            stmt.setString(1, name);
+            rs = stmt.executeQuery();
+
+            if (rs != null && rs.next()) {
+                String definition = rs.getString("Definition");
+                String secondaryInfo = rs.getString("SecondaryInfo");
+                String examples = rs.getString("Examples");
+
+                wineCharacteristic = new WineCharacteristic(name, definition, secondaryInfo, examples);
+            } else {
+                log.error("WineType is null");
+            }
+        } catch (SQLException e) {
+            log.error("Error occurred while searching", e);
+        }
+        return wineCharacteristic;
     }
 
 }
