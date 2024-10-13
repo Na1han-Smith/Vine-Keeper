@@ -8,11 +8,11 @@ package seng202.team4.models;
  * @author amc525, bir17, for21, hgr82, nsm96, the82
  */
 public class WineType {
-    private String wineTypeName;
-    private String pronunciation;
-    private String description;
-    private String tryWith;
-    private String colour;
+    private final String wineTypeName;
+    private final String pronunciation;
+    private final String description;
+    private final String tryWith;
+    private final String colour;
 
     /**
      * Constructor for creating a WineType object to use in WineGuideController
