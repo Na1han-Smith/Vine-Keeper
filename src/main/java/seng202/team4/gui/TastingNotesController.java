@@ -13,6 +13,9 @@ import seng202.team4.utils.History;
 import seng202.team4.utils.Memento;
 import seng202.team4.utils.Originator;
 import seng202.team4.utils.StandardMemento;
+
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -101,7 +104,7 @@ public class TastingNotesController implements Originator {
             return row;
         });
         List<Wine> wines = wineService.getNotedWines();
-        if (select) {
+        if (select && !wines.contains(selected)) {
             wines.add(selected);
         }
         ObservableList<Wine> goodWines = FXCollections.observableArrayList(wines);
@@ -129,12 +132,16 @@ public class TastingNotesController implements Originator {
             backAlert.setContentText("Are you sure you want to delete this note?");
             Optional<ButtonType> result = backAlert.showAndWait();
             if (result.get() == ButtonType.OK) {
-                selected.setNote(null);
                 wineName.setText("Select a wine");
                 noteMainText.setText("");
+                selected.setNote(null);
                 wineService.update(selected.getId(), selected);
                 selected = null;
                 messageLabel.setText("Note has been deleted");
+                ObservableList<Wine> wines = FXCollections.observableArrayList();
+                List<String> parameters = new ArrayList<>(Collections.nCopies(8, null));
+                wines.setAll((wineService.getBatch(parameters)));
+                mainPageController.setWines(wines);
             }
         }
         setRows(false);

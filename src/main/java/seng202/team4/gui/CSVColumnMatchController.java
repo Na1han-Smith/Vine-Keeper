@@ -141,6 +141,11 @@ public class CSVColumnMatchController {
                             Alert winesAddedAlert = new Alert(Alert.AlertType.INFORMATION, "Wines successfully extracted from CSV file.");
                             winesAddedAlert.show();
                             loadingPane.setVisible(false);
+                            ObservableList<Wine> wines = FXCollections.observableArrayList();
+                            List<String> parameters = new ArrayList<>(Collections.nCopies(8, null));
+                            wines.setAll((wineService.getBatch(parameters)));
+                            mainPageController.setWines(wines);
+                            mainPageController.checkTableView();
                             stage.close();
                             logger.info("Finished uploading");
                         });

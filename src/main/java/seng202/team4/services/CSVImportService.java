@@ -119,7 +119,7 @@ public class CSVImportService {
                     try {
                         vintage = Integer.parseInt(dataList.get(vintageCol));
                     } catch (NumberFormatException e) {
-                        logger.info("Non-integer record detected for vintage");
+                        logger.info("Non-integer record detected for vintage, skipping entry");
                         continue;
                     }
                 }
